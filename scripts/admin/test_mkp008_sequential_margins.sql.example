@@ -74,7 +74,7 @@ FROM accepted a WHERE p.product_id=a.product_id;
 -- Critical distinction: identical UUID + changed request MUST be rejected,
 -- not silently ignored by ON CONFLICT DO NOTHING.
 -- This is an isolated fixture assertion, not the production RPC.
-DO $
+DO $$
 DECLARE
   stored record;
   rejected boolean := false;
@@ -102,7 +102,7 @@ BEGIN
     RAISE EXCEPTION 'Conflicting replay changed stock, cost or UUID ledger';
   END IF;
   RAISE NOTICE 'MKP-008 conflicting UUID payload denied without mutation';
-END $;
+END $$;
 
 -- Sell 2 after the second receipt: new snapshot is 132.
 INSERT INTO mkp008_fixture_sales
