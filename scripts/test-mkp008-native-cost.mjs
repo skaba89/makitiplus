@@ -35,6 +35,25 @@ try {
   );
   assert.equal(check.cleaned, true, 'Temporary test relation survived rollback');
   console.log('MKP-008 nine SQL arithmetic cases PASS; transaction rolled back on local Supabase');
+
+  // Second independent transaction: sequential receipts, idempotent replay
+  // and historical sale-cost snapshot, all on temporary synthetic tables.
+  const marginsSql = readFileSync(
+    new URL('./admin/test_mkp008_sequential_margins.sql.example', import.meta.url),
+    'utf8',
+  );
+  assert.match(marginsSql, /^BEGIN;/m);
+  assert.match(marginsSql, /^ROLLBACK;/m);
+  assert.match(marginsSql, /CREATE TEMP TABLE mkp008_fixture_product/);
+  await db.query(marginsSql);
+  for (const table of ['mkp008_fixture_product', 'mkp008_fixture_receipts', 'mkp008_fixture_sales']) {
+    const { rows: [after] } = await db.query(
+      'SELECT to_regclass($1) IS NULL AS cleaned',
+      [`pg_temp.${table}`],
+    );
+    assert.equal(after.cleaned, true, `Temporary test relation survived rollback: ${table}`);
+  }
+  console.log('MKP-008 sequential WAC, UUID replay and historical margin fixtures PASS');
 } finally {
   await db.end();
 }
