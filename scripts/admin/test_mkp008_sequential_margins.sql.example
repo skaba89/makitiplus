@@ -1,0 +1,101 @@
+-- MKP-008: synthetic reference sequence for stock, WAC and historical margins.
+-- TEMP tables only. No application schema/RPC modifications. No client data.
+-- This is a CHARACTERIZATION of expected behavior, not a production implementation.
+BEGIN;
+CREATE TEMP TABLE mkp008_fixture_product (
+  product_id integer PRIMARY KEY,
+  stock_quantity numeric NOT NULL CHECK (stock_quantity >= 0),
+  cost_price numeric NOT NULL CHECK (cost_price >= 0)
+) ON COMMIT DROP;
+CREATE TEMP TABLE mkp008_fixture_receipts (
+  receipt_id text PRIMARY KEY,
+  product_id integer NOT NULL,
+  quantity numeric NOT NULL,
+  unit_cost numeric NOT NULL
+) ON COMMIT DROP;
+CREATE TEMP TABLE mkp008_fixture_sales (
+  sale_id integer PRIMARY KEY,
+  quantity numeric NOT NULL,
+  unit_price numeric NOT NULL,
+  cost_snapshot numeric NOT NULL
+) ON COMMIT DROP;
+INSERT INTO mkp008_fixture_product VALUES (1,10,100);
+
+-- Receipt A: +5 at 160: (10*100 + 5*160) / 15 = 120.
+WITH accepted AS (
+  INSERT INTO mkp008_fixture_receipts VALUES ('A',1,5,160)
+  ON CONFLICT (receipt_id) DO NOTHING
+  RETURNING product_id,quantity,unit_cost
+)
+UPDATE mkp008_fixture_product p
+SET cost_price=(p.stock_quantity*p.cost_price+a.quantity*a.unit_cost)
+               /(p.stock_quantity+a.quantity),
+    stock_quantity=p.stock_quantity+a.quantity
+FROM accepted a WHERE p.product_id=a.product_id;
+
+DO $$
+DECLARE p record;
+BEGIN
+  SELECT stock_quantity,cost_price INTO p FROM mkp008_fixture_product WHERE product_id=1;
+  IF p.stock_quantity<>15 OR p.cost_price<>120 THEN
+    RAISE EXCEPTION 'Receipt A failed: stock %, cost %',p.stock_quantity,p.cost_price;
+  END IF;
+END $$;
+
+-- Sell 3 at 200; historical cost must be frozen at 120.
+INSERT INTO mkp008_fixture_sales
+SELECT 1,3,200,cost_price FROM mkp008_fixture_product WHERE product_id=1;
+UPDATE mkp008_fixture_product SET stock_quantity=stock_quantity-3 WHERE product_id=1;
+
+-- Receipt B: +8 at 150: (12*120 + 8*150) / 20 = 132.
+WITH accepted AS (
+  INSERT INTO mkp008_fixture_receipts VALUES ('B',1,8,150)
+  ON CONFLICT (receipt_id) DO NOTHING
+  RETURNING product_id,quantity,unit_cost
+)
+UPDATE mkp008_fixture_product p
+SET cost_price=(p.stock_quantity*p.cost_price+a.quantity*a.unit_cost)
+               /(p.stock_quantity+a.quantity),
+    stock_quantity=p.stock_quantity+a.quantity
+FROM accepted a WHERE p.product_id=a.product_id;
+
+-- Replay UUID B must have no second effect, even if same payload arrives.
+WITH accepted AS (
+  INSERT INTO mkp008_fixture_receipts VALUES ('B',1,8,150)
+  ON CONFLICT (receipt_id) DO NOTHING
+  RETURNING product_id,quantity,unit_cost
+)
+UPDATE mkp008_fixture_product p
+SET cost_price=(p.stock_quantity*p.cost_price+a.quantity*a.unit_cost)
+               /(p.stock_quantity+a.quantity),
+    stock_quantity=p.stock_quantity+a.quantity
+FROM accepted a WHERE p.product_id=a.product_id;
+
+-- Sell 2 after the second receipt: new snapshot is 132.
+INSERT INTO mkp008_fixture_sales
+SELECT 2,2,200,cost_price FROM mkp008_fixture_product WHERE product_id=1;
+
+DO $$
+DECLARE p record; old_margin numeric; new_margin numeric; receipt_count integer;
+BEGIN
+  SELECT stock_quantity,cost_price INTO p
+  FROM mkp008_fixture_product WHERE product_id=1;
+  SELECT count(*) INTO receipt_count FROM mkp008_fixture_receipts;
+  SELECT quantity*(unit_price-cost_snapshot) INTO old_margin
+    FROM mkp008_fixture_sales WHERE sale_id=1;
+  SELECT quantity*(unit_price-cost_snapshot) INTO new_margin
+    FROM mkp008_fixture_sales WHERE sale_id=2;
+  IF p.stock_quantity<>20 OR p.cost_price<>132
+     OR receipt_count<>2 OR old_margin<>240 OR new_margin<>136
+     OR (SELECT cost_snapshot FROM mkp008_fixture_sales WHERE sale_id=1)<>120
+     OR (SELECT cost_snapshot FROM mkp008_fixture_sales WHERE sale_id=2)<>132
+  THEN
+    RAISE EXCEPTION 'MKP-008 sequence failed: stock %, cost %, receipts %, historical margin %, new margin %',
+       p.stock_quantity,p.cost_price,receipt_count,old_margin,new_margin;
+  END IF;
+  RAISE NOTICE 'MKP-008 sequential fixture PASS: stock=20, WAC=132, receipts=2, margins=240/136';
+END $$;
+ROLLBACK;
+
+-- The scenario is intentionally sequential, NOT proof of tenant authorization,
+-- transaction atomicity of real RPCs or concurrent receipt serialization.
