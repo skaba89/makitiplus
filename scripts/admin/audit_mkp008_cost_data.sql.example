@@ -1,0 +1,77 @@
+-- MKP-008 — Financial data-quality preflight for weighted average receiving.
+-- STRICT READ ONLY. Run only on an explicitly authorized environment using
+-- an account with SELECT privileges; this makes NO database changes.
+-- Aggregated counts only: no customer, order, product, or merchant identifiers.
+-- All nonzero counts require review; no automated repair / backfill.
+WITH issues AS (
+  SELECT 'product_negative_stock' AS code, COUNT(*)::bigint AS affected_rows,
+    'Weighted average is undefined under proposed rule for negative opening stock' AS meaning
+  FROM public.products WHERE stock_quantity < 0
+  UNION ALL
+  SELECT 'product_unknown_stock',COUNT(*)::bigint,
+    'Opening stock must be known before computing weighted average'
+  FROM public.products WHERE stock_quantity IS NULL
+  UNION ALL
+  SELECT 'product_negative_cost',COUNT(*)::bigint,
+    'Negative opening purchase cost requires manual financial review'
+  FROM public.products WHERE cost_price < 0
+  UNION ALL
+  SELECT 'product_missing_cost_with_stock',COUNT(*)::bigint,
+    'Products with positive stock and NULL cost cannot be valued reliably'
+  FROM public.products WHERE stock_quantity > 0 AND cost_price IS NULL
+  UNION ALL
+  SELECT 'po_line_negative_unit_cost',COUNT(*)::bigint,
+    'Negative purchase order unit cost must be resolved before receipt'
+  FROM public.purchase_order_items WHERE unit_cost < 0
+  UNION ALL
+  SELECT 'po_line_unknown_unit_cost',COUNT(*)::bigint,
+    'NULL unit cost makes future weighted average ambiguous'
+  FROM public.purchase_order_items WHERE unit_cost IS NULL
+  UNION ALL
+  SELECT 'po_line_invalid_quantities',COUNT(*)::bigint,
+    'Invalid ordered/received amounts require PO reconciliation'
+  FROM public.purchase_order_items
+  WHERE quantity_ordered IS NULL OR quantity_ordered <= 0
+     OR quantity_received IS NULL OR quantity_received < 0
+     OR quantity_received > quantity_ordered
+  UNION ALL
+  SELECT 'po_line_missing_product',COUNT(*)::bigint,
+    'Cannot apply weighted purchase cost without a linked product'
+  FROM public.purchase_order_items li
+  LEFT JOIN public.products p ON p.id=li.product_id
+  WHERE p.id IS NULL
+  UNION ALL
+  SELECT 'po_line_cross_tenant_product',COUNT(*)::bigint,
+    'Purchase order and product organizations disagree'
+  FROM public.purchase_order_items li
+  JOIN public.purchase_orders po ON po.id=li.purchase_order_id
+  JOIN public.products p ON p.id=li.product_id
+  WHERE po.organization_id IS DISTINCT FROM p.organization_id
+  UNION ALL
+  SELECT 'po_line_cross_store_product',COUNT(*)::bigint,
+    'Purchase order and product stores disagree (NULL differences included)'
+  FROM public.purchase_order_items li
+  JOIN public.purchase_orders po ON po.id=li.purchase_order_id
+  JOIN public.products p ON p.id=li.product_id
+  WHERE po.store_id IS DISTINCT FROM p.store_id
+  UNION ALL
+  SELECT 'po_duplicate_product_lines',COUNT(*)::bigint,
+    'Multiple lines for the same order/product need explicit cost allocation'
+  FROM (
+    SELECT purchase_order_id,product_id
+    FROM public.purchase_order_items
+    WHERE product_id IS NOT NULL
+    GROUP BY purchase_order_id,product_id
+    HAVING COUNT(*)>1
+  ) duplicates
+  UNION ALL
+  SELECT 'historical_sale_negative_cost',COUNT(*)::bigint,
+    'Negative cost in historical snapshots requires report investigation'
+  FROM public.sale_items WHERE cost_price < 0
+  UNION ALL
+  SELECT 'historical_sale_missing_cost',COUNT(*)::bigint,
+    'NULL historical sale cost can distort margins; do not auto-backfill'
+  FROM public.sale_items WHERE cost_price IS NULL
+)
+SELECT code, affected_rows, affected_rows=0 AS passed, meaning
+FROM issues ORDER BY code;
