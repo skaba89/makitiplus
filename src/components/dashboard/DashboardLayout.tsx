@@ -22,6 +22,7 @@ import {
   Store,
   Shield,
   GitMerge,
+  MonitorSmartphone,
   Truck,
   BarChart3 as AnalyticsIcon,
   CreditCard,
@@ -194,6 +195,12 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       name: "Ventes offline",
       href: "/dashboard/offline-sales",
       icon: GitMerge,
+      roles: MANAGEMENT_ROLES,
+    },
+    {
+      name: "Supervision offline",
+      href: "/dashboard/offline-supervision",
+      icon: MonitorSmartphone,
       roles: MANAGEMENT_ROLES,
     },
     {
