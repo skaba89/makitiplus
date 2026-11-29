@@ -15,6 +15,7 @@
 
 import { STORES, getDB, type StoreName } from "./indexedDBStorage";
 import type { DynamicSupabaseQuery } from "./supabaseDynamicQuery";
+import { isAmbiguousNetworkFailure } from "./networkError";
 import { logger } from "@/lib/logger";
 
 // Re-export STORES for backward compatibility with consumers
@@ -43,7 +44,11 @@ export interface QueuedMutation {
   status: "pending" | "syncing" | "failed";
   error?: string;
   /** MKP-002: persisted reason for manual stock-conflict review. */
-  reviewReason?: "stock_insufficient";
+  /** MKP-A: "ambiguous_network" — an INSERT whose outcome is unknown (the
+   *  request may have committed server-side before the response was lost).
+   *  Replaying it blindly could duplicate the row, so it waits for a manual
+   *  re-arm instead of an automatic retry. */
+  reviewReason?: "stock_insufficient" | "ambiguous_network";
   reviewAt?: string;
   /** Historical attempts remain visible after a manager-authorized retry. */
   totalRetryCount?: number;
@@ -106,6 +111,25 @@ export function isStockConflict(m: Pick<QueuedMutation, "operation" | "rpcName" 
 
 /** A "syncing" entry older than this is assumed orphaned (app killed mid-sync). */
 export const SYNCING_STALE_MS = 2 * 60 * 1000;
+
+/** MKP-A: an INSERT whose failure was ambiguous (network-level). The server may
+ * have already committed the row before the response was lost, so an automatic
+ * retry could duplicate it. Unlike UPDATE/DELETE (idempotent by filter) and
+ * unlike sales RPCs (idempotent by sale_number), a plain INSERT has no server
+ * deduplication key yet — human review first, explicit re-arm then.
+ *
+ * The classification is made ONCE, live, by flushMutationQueue (which sees the
+ * real thrown error) and persisted via reviewReason. Deliberately NO regex
+ * fallback on the stored message for legacy entries: generic strings like
+ * "Network error" or "Timeout" would freeze benign legacy entries forever
+ * (never auto-retried, never cleaned). Legacy data keeps its previous
+ * behavior; only failures observed from now on can be parked as ambiguous.
+ */
+export function isAmbiguousInsertConflict(m: Pick<QueuedMutation, "operation" | "status" | "error" | "reviewReason">): boolean {
+  return m.status === "failed" &&
+    m.operation === "INSERT" &&
+    m.reviewReason === "ambiguous_network";
+}
 
 const MAX_AUTO_RETRIES = 5;
 
@@ -225,12 +249,15 @@ export async function getPendingCount(): Promise<{ count: number }> {
 
 /**
  * Update a mutation's status in the queue.
+ * reviewReasonOverride: persisted explicit reason (e.g. "ambiguous_network")
+ * set by the flush path — takes precedence over the automatic stock-conflict mark.
  */
 async function updateMutationStatus(
   id: string,
   status: QueuedMutation["status"],
   error?: string,
-  isRPC: boolean = false
+  isRPC: boolean = false,
+  reviewReasonOverride?: QueuedMutation["reviewReason"]
 ): Promise<void> {
   const db = await getDB();
   const storeName = isRPC ? STORES.RPC_QUEUE : STORES.MUTATION_QUEUE;
@@ -253,6 +280,10 @@ async function updateMutationStatus(
       if (error) entry.error = error;
       if (status === "failed" && isStockConflict(entry)) {
         entry.reviewReason = "stock_insufficient";
+        entry.reviewAt ??= new Date().toISOString();
+      }
+      if (status === "failed" && reviewReasonOverride) {
+        entry.reviewReason = reviewReasonOverride;
         entry.reviewAt ??= new Date().toISOString();
       }
       store.put(entry);
@@ -371,7 +402,14 @@ async function flushMutationQueue(
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      await updateMutationStatus(mutation.id, "failed", message, false);
+      // MKP-A: an INSERT thrown on a network-level failure is ambiguous — the
+      // row may already exist server-side. Park it for manual review instead
+      // of burning retries that could duplicate the row.
+      if (mutation.operation === "INSERT" && isAmbiguousNetworkFailure(err)) {
+        await updateMutationStatus(mutation.id, "failed", message, false, "ambiguous_network");
+      } else {
+        await updateMutationStatus(mutation.id, "failed", message, false);
+      }
       failed++;
     }
   }
@@ -467,18 +505,45 @@ async function flushRPCQueue(
 }
 
 /**
+ * MKP-A: result of a flush attempt. blockedNoSession=true means the queue was
+ * NOT replayed because no authenticated session was available (persistSession:
+ * false) — the entries are intact but the user must sign in again. Callers
+ * (OfflineContext) surface this instead of silently reporting zero activity.
+ */
+export interface FlushResult {
+  synced: number;
+  failed: number;
+  /** True when the flush was skipped entirely for lack of an authenticated session. */
+  blockedNoSession?: boolean;
+  /** Number of queued entries waiting when the flush was blocked (0 when unknown). */
+  pendingCount?: number;
+}
+
+/**
  * Flush all queues: regular mutations + RPC mutations.
  * Returns stats about how many succeeded/failed.
  */
-export async function flushQueue(): Promise<{ synced: number; failed: number }> {
+export async function flushQueue(): Promise<FlushResult> {
   const { supabase } = await import("@/integrations/supabase/client");
   const pending = await getPendingMutations();
 
   // Security: Get current user's organization_id to validate mutations
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
-    logger.warn("[flushQueue] No authenticated user — skipping flush");
-    return { synced: 0, failed: 0 };
+    const { count: pendingCount } = await getPendingCount();
+    if (pendingCount > 0) {
+      logger.warn(`[flushQueue] No authenticated session — ${pendingCount} queued operation(s) held until sign-in`);
+      // MKP-A: surface the block instead of silently doing nothing. With
+      // persistSession:false, a queue captured offline shortly before the
+      // session expiry would otherwise stall invisibly until a manual flush
+      // after re-login.
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("mkp:offline-flush-blocked", {
+          detail: { pendingCount },
+        }));
+      }
+    }
+    return { synced: 0, failed: 0, blockedNoSession: true, pendingCount };
   }
 
   const { data: profile } = await supabase
@@ -732,7 +797,7 @@ export function isFlushInProgress(): boolean {
  * "Synchroniser" button click could both call flushQueue()
  * simultaneously, leading to duplicate mutations being replayed.
  */
-export async function flushQueueWithMutex(): Promise<{ synced: number; failed: number }> {
+export async function flushQueueWithMutex(): Promise<FlushResult> {
   if (flushInProgress) {
     logger.info("[flushQueue] Flush already in progress — skipping");
     return { synced: 0, failed: 0 };
@@ -779,7 +844,9 @@ export async function cleanupExpiredMutations(): Promise<{ removed: number }> {
       getAllReq.onsuccess = () => {
         const mutations = getAllReq.result as QueuedMutation[];
         for (const m of mutations) {
-          if (m.status === "failed" && !isCriticalMutation(m)) {
+          // MKP-A: never silently delete an ambiguous INSERT — the row may
+          // already exist server-side; deletion would destroy the only trace.
+          if (m.status === "failed" && !isCriticalMutation(m) && !isAmbiguousInsertConflict(m)) {
             const age = now - new Date(m.createdAt).getTime();
             // Remove if older than retention period OR permanently stuck
             if (age > FAILED_RETENTION_MS || m.retryCount >= MAX_RETRIES) {
@@ -826,8 +893,10 @@ export async function retryFailedMutations(): Promise<{ retried: number }> {
       getAllReq.onsuccess = () => {
         const mutations = getAllReq.result as QueuedMutation[];
         for (const m of mutations) {
+          // MKP-A: ambiguous INSERT conflicts need a human decision — an
+          // automatic retry could duplicate a row that was already committed.
           const critical = isCriticalMutation(m);
-          if (m.status === "failed" && !isStockConflict(m) && (critical || m.retryCount < MAX_RETRIES)) {
+          if (m.status === "failed" && !isStockConflict(m) && !isAmbiguousInsertConflict(m) && (critical || m.retryCount < MAX_RETRIES)) {
             m.status = "pending";
             m.error = undefined;
             // Re-arm critical entries (sales/credits) for a fresh round of
@@ -906,6 +975,46 @@ export async function rearmOneFailedMutation(
       mutation.error = undefined;
       mutation.reviewReason = undefined;
       // History is preserved while a fresh attempt budget is granted.
+      mutation.totalRetryCount ??= mutation.retryCount;
+      mutation.retryCount = 0;
+      store.put(mutation);
+      changed = true;
+    };
+    tx.oncomplete = () => resolve(changed);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+/**
+ * MKP-A: re-arm exactly one INSERT parked as ambiguous_network, after a human
+ * confirmed the row was not created server-side (or accepted the duplicate
+ * risk knowingly). Only the creator, in their own organization, can re-arm —
+ * the server RLS remains the final authority at replay time. The payload is
+ * never rewritten; history is preserved (totalRetryCount) while a fresh
+ * automatic attempt budget is granted.
+ */
+export async function rearmAmbiguousInsertMutation(
+  id: string, userId: string, organizationId: string
+): Promise<boolean> {
+  const db = await getDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORES.MUTATION_QUEUE, "readwrite");
+    const store = tx.objectStore(STORES.MUTATION_QUEUE);
+    const request = store.get(id);
+    let changed = false;
+    request.onsuccess = () => {
+      const mutation = request.result as QueuedMutation | undefined;
+      if (!mutation ||
+          mutation.operation !== "INSERT" ||
+          mutation.status !== "failed" ||
+          !isAmbiguousInsertConflict(mutation) ||
+          mutation.userId !== userId ||
+          mutation.organizationId !== organizationId) return;
+      mutation.status = "pending";
+      mutation.error = undefined;
+      mutation.reviewReason = undefined;
+      mutation.reviewAt = undefined;
       mutation.totalRetryCount ??= mutation.retryCount;
       mutation.retryCount = 0;
       store.put(mutation);
