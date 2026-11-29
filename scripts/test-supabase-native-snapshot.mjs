@@ -163,6 +163,109 @@ async function testFinalTransactions(db) {
   assert.deepEqual(await state(a,'NATIVE-STORE-PROBE'),{sales:0,items:0,credits:0,stock:18});
   assert.deepEqual(await state(a,'NATIVE-STORE-OWN'),{sales:0,items:0,credits:0,stock:18});
   assert.deepEqual(await state(b,'NATIVE-STORE-NONE'),{sales:0,items:0,credits:0,stock:19});
+  // MKP-008: integration of the actual cost-journal writer and UUID wrapper.
+  // This entire setup and all synthetic commercial data are rolled back.
+  await db.query('SAVEPOINT mkp008_atomic_journal_probe');
+  try {
+    for (const file of [
+      './admin/mkp008_cost_history_schema.sql.example',
+      './admin/mkp008_atomic_cost_history_guard.sql.example',
+      './admin/mkp008_atomic_cost_history_once.sql.example',
+    ]) await db.query(readFileSync(new URL(file,import.meta.url),'utf8'));
+    const [actor, foreign]=tenants;
+    const storeId=(await db.query(
+      'SELECT current_store_id AS id FROM public.profiles WHERE user_id=$1',
+      [actor.user],
+    )).rows[0].id;
+    const supplierId=randomUUID(),orderId=randomUUID(),lineId=randomUUID();
+    const receiptId=randomUUID();
+    await db.query('UPDATE public.products SET cost_price=100 WHERE id=$1',[actor.product]);
+    await db.query(
+      "INSERT INTO public.suppliers(id,user_id,organization_id,name) VALUES ($1,$2,$3,'Atomic journal native supplier')",
+      [supplierId,actor.user,actor.org],
+    );
+    await db.query(
+      "INSERT INTO public.purchase_orders(id,organization_id,store_id,supplier_id,order_number,status) VALUES ($1,$2,$3,$4,'NATIVE-MKP008-ATOMIC','sent')",
+      [orderId,actor.org,storeId,supplierId],
+    );
+    await db.query(
+      "INSERT INTO public.purchase_order_items(id,purchase_order_id,product_id,product_name,quantity_ordered,unit_cost) VALUES ($1,$2,$3,'Atomic journal native product',10,160)",
+      [lineId,orderId,actor.product],
+    );
+    const apply=(id,qty)=>()=>db.query(
+      'SELECT public.receive_purchase_order_once($1,$2::jsonb,$3,$4)',
+      [orderId,JSON.stringify([{product_id:actor.product,quantity:qty}]),id,null],
+    );
+    const readStock=async()=>(await db.query(
+      'SELECT stock_quantity,cost_price FROM public.products WHERE id=$1',
+      [actor.product],
+    )).rows[0];
+    const initial=await readStock();
+    const initialCost=Number(initial.cost_price);
+    assert.equal(initialCost,100);
+    const initialQty=Number(initial.stock_quantity);
+    await asTenant(actor,apply(receiptId,2));
+    const afterFirst=await readStock();
+    assert.equal(afterFirst.stock_quantity,initialQty+2);
+    assert.ok(Math.abs(Number(afterFirst.cost_price)-
+      (initialQty*initialCost+2*160)/(initialQty+2))<0.0000001);
+    const historySql='SELECT * FROM public.purchase_receipt_cost_history WHERE receipt_id=$1';
+    const {rows:[logged]}=await db.query(historySql,[receiptId]);
+    assert.equal(logged.organization_id,actor.org);
+    assert.equal(logged.product_id,actor.product);
+    assert.equal(logged.previous_stock_quantity,initialQty);
+    assert.equal(logged.new_stock_quantity,initialQty+2);
+    assert.equal(logged.received_quantity,2);
+    assert.equal(Number(logged.previous_unit_cost),100);
+    assert.equal(Number(logged.received_unit_cost),160);
+    assert.equal(Number(logged.new_weighted_unit_cost),Number(afterFirst.cost_price));
+    await asTenant(actor,apply(receiptId,2));
+    await asTenant(actor,apply(receiptId,3),{code:'23505'});
+    assert.deepEqual(await readStock(),afterFirst);
+    assert.equal((await db.query('SELECT count(*)::int AS n FROM public.purchase_receipt_cost_history WHERE receipt_id=$1',[receiptId])).rows[0].n,1);
+    await asTenant(foreign,apply(randomUUID(),1),{code:'42501'});
+    await asTenant(actor,()=>db.query(
+      'SELECT public.receive_purchase_order_logged_guarded($1,$2::jsonb,$3,$4)',
+      [orderId,JSON.stringify([{product_id:actor.product,quantity:1}]),randomUUID(),null],
+    ),{code:'42501'});
+    await db.query('UPDATE public.purchase_order_items SET unit_cost=-1 WHERE id=$1',[lineId]);
+    const failedId=randomUUID();
+    await asTenant(actor,apply(failedId,1),{code:'22023'});
+    assert.equal((await db.query('SELECT count(*)::int AS n FROM public.purchase_order_receipt_requests WHERE receipt_id=$1',[failedId])).rows[0].n,0);
+    assert.deepEqual(await readStock(),afterFirst);
+    await db.query('UPDATE public.purchase_order_items SET unit_cost=160 WHERE id=$1',[lineId]);
+
+    // Inject an already occupied financial journal slot. A new UUID wrapper
+    // key must also roll back when the cost ledger rejects its insertion.
+    const collisionId=randomUUID();
+    await db.query(`INSERT INTO public.purchase_receipt_cost_history(
+      receipt_id,purchase_order_id,purchase_order_item_id,product_id,
+      organization_id,store_id,actor_id,received_quantity,
+      previous_stock_quantity,new_stock_quantity,previous_unit_cost,
+      received_unit_cost,new_weighted_unit_cost
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7,1,$8,$9,$10,160,$11)`,[
+      collisionId,orderId,lineId,actor.product,actor.org,storeId,actor.user,
+      afterFirst.stock_quantity,afterFirst.stock_quantity+1,
+      afterFirst.cost_price,
+      (Number(afterFirst.stock_quantity)*Number(afterFirst.cost_price)+160)/
+       (Number(afterFirst.stock_quantity)+1),
+    ]);
+    await asTenant(actor,apply(collisionId,1),{code:'23505'});
+    assert.deepEqual(await readStock(),afterFirst);
+    assert.equal((await db.query(
+      'SELECT count(*)::int AS n FROM public.purchase_order_receipt_requests WHERE receipt_id=$1',
+      [collisionId],
+    )).rows[0].n,0);
+    assert.equal((await db.query(
+      'SELECT quantity_received FROM public.purchase_order_items WHERE id=$1',
+      [lineId],
+    )).rows[0].quantity_received,2);
+    console.log('MKP-008 actual atomic candidate PASS: UUID, weighted cost, journal, tenant isolation, collision and rollback');
+  } finally {
+    await db.query('ROLLBACK TO SAVEPOINT mkp008_atomic_journal_probe');
+    await db.query('RELEASE SAVEPOINT mkp008_atomic_journal_probe');
+  }
+
   // MKP-008: validate the real review-only cost-history DDL on the final
   // disposable Supabase schema. All fixtures and DDL vanish on SAVEPOINT rollback.
   await db.query('SAVEPOINT mkp008_cost_history_probe');
