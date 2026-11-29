@@ -1,0 +1,88 @@
+-- ============================================================================
+-- MKP-006 / P0-2 — Kit de vérification production (LECTURE SEULE)
+-- ============================================================================
+--
+-- À exécuter par le PROPRIÉTAIRE sur le projet Supabase de production
+-- (exxntkuursgwhxvehekr), via le SQL Editor du dashboard Supabase.
+--
+-- ⚠️  RÈGLES ABSOLUES (mission) :
+--   - Ce fichier ne contient que des SELECT. Aucun INSERT/UPDATE/DELETE/DDL.
+--   - Ne jamais l'exécuter depuis une session avec un rôle de service.
+--   - Conserver les résultats (copie d'écran ou export) dans le journal des
+--     preuves : docs/production/MKP006_DEPLOYMENT_ALIGNMENT.md §5.
+--
+-- Ce fichier est un .sql.example : il ne fait PAS partie du pipeline
+-- supabase/migrations (voir MIGRATION_SAFETY_MKP025.md).
+--
+-- Durée totale : < 5 minutes. Chaque requête est indépendante.
+-- ============================================================================
+
+-- ---------------------------------------------------------------------------
+-- 1) Dernières migrations appliquées en production (alignement schéma)
+-- Attendu : les versions correspondent aux fichiers de supabase/migrations/
+-- du SHA prouvé côté Render (voir runbook MKP-006 §3.1-3.2).
+-- ---------------------------------------------------------------------------
+SELECT version, name, applied_at
+FROM supabase_migrations.schema_migrations
+ORDER BY applied_at DESC
+LIMIT 10;
+
+-- ---------------------------------------------------------------------------
+-- 2) Présence des RPC critiques du frontend (P0-2)
+-- Attendu : create_sale_with_limit ET create_credit_sale_atomic présents.
+-- Si create_credit_sale_atomic est absente : ventes à crédit cassées en
+-- production → correctif P0 immédiat.
+-- ---------------------------------------------------------------------------
+SELECT proname, pg_get_function_identity_arguments(oid) AS arguments
+FROM pg_proc
+WHERE pronamespace = 'public'::regnamespace
+  AND proname IN ('create_sale_with_limit', 'create_credit_sale_atomic')
+ORDER BY proname;
+
+-- ---------------------------------------------------------------------------
+-- 3) Comptes de test historiques encore actifs (P0-2)
+-- Les comptes à mots de passe publics ont été neutralisés dans le dépôt par
+-- la PR #114 (MKP-025) ; vérifier qu'ils sont désactivés ou supprimés côté
+-- production. Attendu : liste vide OU comptes tous désactivés.
+-- ---------------------------------------------------------------------------
+SELECT email, email_confirmed_at, last_sign_in_at, banned_until
+FROM auth.users
+WHERE email ILIKE '%test%'
+   OR email ILIKE '%demo%'
+   OR email ILIKE '%pilot+%'
+ORDER BY email
+LIMIT 50;
+
+-- ---------------------------------------------------------------------------
+-- 4) RLS de la table stripe_events (P1-1 — constat du 2026-07-24)
+-- Attendu : au moins une politique RLS active. rowsecurity = true.
+-- Si rowsecurity = false : table exposée → correctif P0.
+-- ---------------------------------------------------------------------------
+SELECT c.relname, c.relrowsecurity AS rls_active,
+       (SELECT count(*) FROM pg_policies p
+         WHERE p.schemaname = 'public' AND p.tablename = c.relname) AS policy_count
+FROM pg_class c
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public' AND c.relname = 'stripe_events';
+
+-- ---------------------------------------------------------------------------
+-- 5) Santé du périmètre tenant des ventes (audit code Phase 0)
+-- Ventes sans organization_id (devraient être rares/anciennes) et ventes
+-- en file offline depuis plus de 24 h (mesure MKP-001 demandée par
+-- docs/strategy/MAKITIPLUS_GAP_ANALYSIS.md).
+-- ---------------------------------------------------------------------------
+SELECT
+  (SELECT count(*) FROM sales WHERE organization_id IS NULL) AS ventes_sans_org,
+  (SELECT max(created_at) FROM sales WHERE organization_id IS NULL) AS derniere_vente_sans_org;
+
+-- ---------------------------------------------------------------------------
+-- 6) Contexte d'activité récente (lecture seule)
+-- NB : les files offline vivent dans l'IndexedDB des appareils et ne sont PAS
+-- visibles côté serveur — la mesure « zéro perte » MKP-001 nécessite de la
+-- télémétrie client (Sentry), voir diagnostic Phase 0 P0-4. Cette requête
+-- donne simplement l'activité de vente récente du pilote.
+-- ---------------------------------------------------------------------------
+SELECT
+  count(*) FILTER (WHERE created_at > now() - interval '7 days') AS ventes_7j,
+  max(created_at) AS derniere_vente
+FROM sales;

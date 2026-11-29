@@ -46,6 +46,11 @@ jobs:
       - name: Build
         run: npx vite build
 
+      - name: Prove the build carries the deployment SHA (MKP-006)
+        run: node scripts/check-build-sha.mjs
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+
       - name: Unit tests
         run: npx vitest run --reporter=verbose
         env:
