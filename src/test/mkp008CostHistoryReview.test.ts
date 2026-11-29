@@ -48,6 +48,22 @@ describe('MKP-008 cost-history journal review contract', () => {
     expect(schema).toContain('CREATE TRIGGER trg_mkp008_cost_history_append_only');
     expect(schema).toContain('BEFORE UPDATE OR DELETE ON public.purchase_receipt_cost_history');
     expect(schema).toContain('mkp008_reject_cost_history_mutation');
+    expect(schema).toContain('AS $mkp008_trigger
+    expect(schema).toContain("USING ERRCODE = '42501'");
+  });
+
+  it('is deliberately not an executable production migration', () => {
+    expect(schema).toContain('NOT a numbered migration');
+    expect(schema).toContain('DO NOT RUN on real/pilot/customer databases');
+    expect(schema).toContain('NOT a completed feature');
+  });
+
+  it('uses an existing purchase order item unit cost type in the repository', () => {
+    expect(poMigration).toMatch(/unit_cost\s+NUMERIC\(12,2\)/i);
+  });
+});
+);
+    expect(schema).toContain('$mkp008_trigger$;');
     expect(schema).toContain("USING ERRCODE = '42501'");
   });
 
