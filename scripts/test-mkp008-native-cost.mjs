@@ -54,6 +54,26 @@ try {
     assert.equal(after.cleaned, true, `Temporary test relation survived rollback: ${table}`);
   }
   console.log('MKP-008 sequential WAC, UUID replay and historical margin fixtures PASS');
+  // Independent PostgreSQL transaction fixture for ledger uniqueness and
+  // the rollback of both stock and journal after a failing constraint.
+  const ledgerSql = readFileSync(
+    new URL('./admin/test_mkp008_journal_rollback.sql.example', import.meta.url),
+    'utf8',
+  );
+  assert.match(ledgerSql, /^BEGIN;/m);
+  assert.match(ledgerSql, /^ROLLBACK;/m);
+  assert.match(ledgerSql, /CREATE TEMP TABLE mkp008_journal_history/);
+  // Catch malformed PL/pgSQL dollar quotes before connecting to PostgreSQL.
+  assert.doesNotMatch(ledgerSql, /(?:^|\n)(?:DO \$|END \$;)(?:\r?\n|$)/);
+  await db.query(ledgerSql);
+  for (const table of ['mkp008_journal_product', 'mkp008_journal_history']) {
+    const { rows: [after] } = await db.query(
+      'SELECT to_regclass($1) IS NULL AS cleaned',
+      [`pg_temp.${table}`],
+    );
+    assert.equal(after.cleaned, true, `Temporary ledger fixture survived rollback: ${table}`);
+  }
+  console.log('MKP-008 duplicate UUID journal and atomic rollback fixture PASS');
 } finally {
   await db.end();
 }
