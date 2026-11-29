@@ -5,7 +5,8 @@ CREATE TEMP TABLE mkp008_journal_product (
   id integer PRIMARY KEY,
   org_id integer NOT NULL,
   stock_quantity integer NOT NULL CHECK (stock_quantity >= 0),
-  cost_price numeric NOT NULL CHECK (cost_price >= 0)
+  cost_price numeric NOT NULL CHECK (cost_price >= 0),
+  UNIQUE (id, org_id)
 ) ON COMMIT DROP;
 CREATE TEMP TABLE mkp008_journal_history (
   receipt_id text NOT NULL,
@@ -18,8 +19,16 @@ CREATE TEMP TABLE mkp008_journal_history (
   received_cost numeric NOT NULL,
   new_cost numeric NOT NULL,
   PRIMARY KEY(receipt_id,product_id),
+  FOREIGN KEY (product_id,org_id)
+    REFERENCES mkp008_journal_product (id,org_id),
   CHECK (new_qty = previous_qty + received_qty),
-  CHECK (old_cost >= 0 AND received_cost >= 0 AND new_cost >= 0)
+  CHECK (old_cost >= 0 AND received_cost >= 0 AND new_cost >= 0),
+  CHECK (new_cost =
+    CASE WHEN previous_qty=0 THEN received_cost
+      ELSE (previous_qty::numeric * old_cost
+          + received_qty::numeric * received_cost)
+           / (previous_qty::numeric + received_qty::numeric)
+    END)
 ) ON COMMIT DROP;
 INSERT INTO mkp008_journal_product VALUES (1,10,10,100);
 
@@ -50,6 +59,41 @@ BEGIN
   END IF;
 END $$;
 
+-- Synthetic cross-tenant journal insert must be refused by composite FK.
+-- Real tenant authorization is STILL the responsibility of the guarded RPC.
+DO $
+DECLARE denied boolean := false;
+BEGIN
+  BEGIN
+    INSERT INTO mkp008_journal_history
+      (receipt_id,product_id,org_id,previous_qty,new_qty,received_qty,
+       old_cost,received_cost,new_cost)
+    VALUES ('other-org',1,20,10,15,5,100,160,120);
+  EXCEPTION WHEN foreign_key_violation THEN
+    denied := true;
+  END;
+  IF NOT denied THEN
+    RAISE EXCEPTION 'Cross-tenant journal row was accepted';
+  END IF;
+END $;
+
+-- A plausible quantity balance must still fail if the computed WAC is wrong.
+DO $
+DECLARE denied boolean := false;
+BEGIN
+  BEGIN
+    INSERT INTO mkp008_journal_history
+      (receipt_id,product_id,org_id,previous_qty,new_qty,received_qty,
+       old_cost,received_cost,new_cost)
+    VALUES ('wrong-wac',1,10,15,20,5,120,150,999);
+  EXCEPTION WHEN check_violation THEN
+    denied := true;
+  END;
+  IF NOT denied THEN
+    RAISE EXCEPTION 'Incorrect weighted average journal row was accepted';
+  END IF;
+END $;
+
 -- Simulate failed second receipt after a product update; PL/pgSQL
 -- exception subtransaction must roll back BOTH product and failed journal.
 DO $$
@@ -79,7 +123,7 @@ BEGIN
      OR EXISTS (SELECT 1 FROM mkp008_journal_history WHERE receipt_id='B') THEN
      RAISE EXCEPTION 'Ledger rollback failed: stock %, cost %',p.stock_quantity,p.cost_price;
   END IF;
-  RAISE NOTICE 'MKP-008 temp ledger duplicate + rollback PASS';
+  RAISE NOTICE 'MKP-008 temp ledger duplicate, tenant, WAC and rollback PASS';
 END $$;
 ROLLBACK;
 
