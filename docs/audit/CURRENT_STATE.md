@@ -32,7 +32,7 @@ mesures de performance et d'accessibilité, recherche concurrentielle nouvelle
 | Règles appliquées aux admins | ❌ `enforce_admins: false` | un admin peut fusionner malgré une CI rouge |
 | Job `e2e` complet | 🔧 en échec sur `main`, `continue-on-error` | 2 tests instables (scénarios 6 et 7 de `e2e/pilot-critical.spec.ts`), réussis au 2ᵉ essai, mais l'étape sort en erreur |
 | Migrations exécutées sur un vrai PostgreSQL en CI | ❌ | tous les contrôles SQL sont statiques (`validate_sql_migrations.py`, `check_undefined_functions.py`, garde MKP-007) |
-| Schéma reconstructible depuis le dépôt | ❌ **22/160 migrations échouent** sur base vierge | doublons avec l'instantané `00000_initial_schema.sql`, extensions `pg_cron`/`supabase_realtime`, `stripe_events` absent, changements de type de retour, `app_role` vs `text` |
+| Schéma reconstructible depuis le dépôt | ⚠️ **reconstruit en CI avec adaptations documentées** (run vert : 2 migrations réconciliées, 7 wrappers de transaction adaptés, 4 vérifiées no-op, 1 inscription cron non exécutée) | les mêmes causes (doublons avec l'instantané `00000_initial_schema.sql`, extensions `pg_cron`/`supabase_realtime`, `stripe_events` absent, changements de type de retour, `app_role` vs `text`) sont traitées par des adaptations explicites et revues, bloquantes si une nouvelle défaillance apparaît ; le drill réel sur projet neuf reste à exécuter (MKP-005) |
 
 ## 3. Réconciliation des tickets MKP fusionnés le 2026-11-03
 
