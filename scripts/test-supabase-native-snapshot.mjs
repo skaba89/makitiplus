@@ -373,6 +373,62 @@ async function testFinalTransactions(db) {
     assert.equal(await received(),6);
     console.log('Native receipt cutover PASS: all Go/No-Go gates true, both legacy overloads denied and new UUID RPC remains idempotent');
 
+    // MKP-008: execute the ACTUAL review-only weighted receipt candidate
+    // over final reconstructed Supabase schema, inside a disposable savepoint.
+    // No cost-history writing exists yet; the finance release remains NO-GO.
+    await db.query('SAVEPOINT weighted_receipt_candidate_probe');
+    try {
+      await db.query(readFileSync(
+        new URL('./admin/receive_purchase_order_weighted_cost_candidate.sql.example',import.meta.url),
+        'utf8',
+      ));
+      await db.query('UPDATE public.products SET cost_price=100 WHERE id=$1',[actor.product]);
+      await db.query('UPDATE public.purchase_order_items SET unit_cost=160 WHERE id=$1',[orderLineId]);
+      const {rows:[start]}=await db.query(
+        'SELECT stock_quantity,cost_price FROM public.products WHERE id=$1',[actor.product],
+      );
+      assert.equal(Number(start.cost_price),100);
+      const firstWeightedId=randomUUID();
+      const oldMoves=await movementCount();
+      const oldReceived=await received();
+      await asTenant(actor,invoke(firstWeightedId,line(actor.product,2)));
+      const {rows:[weighted]}=await db.query(
+        'SELECT stock_quantity,cost_price FROM public.products WHERE id=$1',[actor.product],
+      );
+      const reference=(Number(start.stock_quantity)*100+2*160)/(Number(start.stock_quantity)+2);
+      assert.equal(weighted.stock_quantity,Number(start.stock_quantity)+2);
+      assert.ok(Math.abs(Number(weighted.cost_price)-reference)<0.0000001,
+        'Actual guarded receipt did not compute expected weighted average');
+      assert.equal(await received(),oldReceived+2);
+      assert.equal(await movementCount(),oldMoves+1);
+      await asTenant(actor,invoke(firstWeightedId,line(actor.product,2)));
+      assert.deepEqual((await db.query(
+        'SELECT stock_quantity,cost_price FROM public.products WHERE id=$1',[actor.product],
+      )).rows[0],weighted,'Replaying UUID must not recompute weighted cost');
+      await asTenant(actor,invoke(firstWeightedId,line(actor.product,1)),{code:'23505'});
+      await asTenant(foreign,invoke(randomUUID(),line(actor.product,1)),{code:'42501'});
+      assert.deepEqual((await db.query(
+        'SELECT stock_quantity,cost_price FROM public.products WHERE id=$1',[actor.product],
+      )).rows[0],weighted,'Rejected requests changed guarded weighted cost');
+      await db.query('UPDATE public.purchase_order_items SET unit_cost=-1 WHERE id=$1',[orderLineId]);
+      const failedId=randomUUID();
+      await asTenant(actor,invoke(failedId,line(actor.product,1)),{code:'22023'});
+      assert.deepEqual((await db.query(
+        'SELECT stock_quantity,cost_price FROM public.products WHERE id=$1',[actor.product],
+      )).rows[0],weighted,'Invalid supplier cost changed product valuation');
+      assert.equal((await db.query(
+        'SELECT count(*)::int AS n FROM public.purchase_order_receipt_requests WHERE receipt_id=$1',
+        [failedId],
+      )).rows[0].n,0,'Failed receipt must not persist a UUID key');
+      assert.equal(await received(),oldReceived+2);
+      assert.equal(await movementCount(),oldMoves+1);
+      console.log('MKP-008 actual guarded weighted receipt candidate PASS: WAC, UUID idempotence, tenant and invalid-cost rollback');
+    } finally {
+      await db.query('ROLLBACK TO SAVEPOINT weighted_receipt_candidate_probe');
+      await db.query('RELEASE SAVEPOINT weighted_receipt_candidate_probe');
+    }
+
+
   } finally {
     await db.query('ROLLBACK TO SAVEPOINT purchase_receipt_probe');
     await db.query('RELEASE SAVEPOINT purchase_receipt_probe');
