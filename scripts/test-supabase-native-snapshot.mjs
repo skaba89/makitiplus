@@ -260,6 +260,72 @@ async function testFinalTransactions(db) {
       'SELECT quantity_received FROM public.purchase_order_items WHERE id=$1',
       [lineId],
     )).rows[0].quantity_received,2);
+
+    // Sequential receipts must use the latest committed valuation, not the
+    // original PO cost snapshot or stale first-receipt inventory values.
+    await db.query('SAVEPOINT mkp008_sequential_native');
+    try {
+      await db.query('UPDATE public.purchase_order_items SET unit_cost=200 WHERE id=$1',[lineId]);
+      const sequentialId=randomUUID();
+      const beforeSequential=await readStock();
+      await asTenant(actor,apply(sequentialId,3));
+      const afterSequential=await readStock();
+      const expected=(Number(beforeSequential.stock_quantity)*Number(beforeSequential.cost_price)+3*200)/
+        (Number(beforeSequential.stock_quantity)+3);
+      assert.equal(afterSequential.stock_quantity,beforeSequential.stock_quantity+3);
+      assert.ok(Math.abs(Number(afterSequential.cost_price)-expected)<0.0000001);
+      const sequentialJournal=(await db.query(historySql,[sequentialId])).rows[0];
+      assert.equal(sequentialJournal.previous_stock_quantity,beforeSequential.stock_quantity);
+      assert.equal(Number(sequentialJournal.previous_unit_cost),Number(beforeSequential.cost_price));
+      assert.equal(Number(sequentialJournal.received_unit_cost),200);
+      assert.equal(Number(sequentialJournal.new_weighted_unit_cost),Number(afterSequential.cost_price));
+      assert.equal((await db.query(
+        'SELECT count(*)::int AS n FROM public.purchase_receipt_cost_history WHERE receipt_id IN ($1,$2)',
+        [receiptId,sequentialId],
+      )).rows[0].n,2);
+      await asTenant(actor,apply(sequentialId,3));
+      assert.deepEqual(await readStock(),afterSequential,'Repeated sequential receipt changed stock or cost');
+      assert.equal((await db.query(
+        'SELECT quantity_received FROM public.purchase_order_items WHERE id=$1',[lineId],
+      )).rows[0].quantity_received,5);
+    } finally {
+      await db.query('ROLLBACK TO SAVEPOINT mkp008_sequential_native');
+      await db.query('RELEASE SAVEPOINT mkp008_sequential_native');
+    }
+    assert.deepEqual(await readStock(),afterFirst,
+      'Sequential scenario rollback did not restore first valuation');
+
+    // Zero opening inventory: incoming supplier unit cost must become the
+    // new valuation even if old cost_price is nonzero.
+    await db.query('SAVEPOINT mkp008_zero_stock_native');
+    try {
+      await db.query('UPDATE public.products SET stock_quantity=0,cost_price=73 WHERE id=$1',
+        [actor.product]);
+      await db.query('UPDATE public.purchase_order_items SET unit_cost=160 WHERE id=$1',[lineId]);
+      const zeroId=randomUUID();
+      await asTenant(actor,apply(zeroId,1));
+      const zeroResult=await readStock();
+      assert.equal(zeroResult.stock_quantity,1);
+      assert.equal(Number(zeroResult.cost_price),160);
+      const zeroJournal=(await db.query(historySql,[zeroId])).rows[0];
+      assert.equal(zeroJournal.previous_stock_quantity,0);
+      assert.equal(zeroJournal.new_stock_quantity,1);
+      assert.equal(Number(zeroJournal.previous_unit_cost),73);
+      assert.equal(Number(zeroJournal.received_unit_cost),160);
+      assert.equal(Number(zeroJournal.new_weighted_unit_cost),160);
+      await asTenant(actor,apply(zeroId,1));
+      assert.deepEqual(await readStock(),zeroResult);
+    } finally {
+      await db.query('ROLLBACK TO SAVEPOINT mkp008_zero_stock_native');
+      await db.query('RELEASE SAVEPOINT mkp008_zero_stock_native');
+    }
+    assert.deepEqual(await readStock(),afterFirst,
+      'Zero-stock test rollback did not restore original valuation');
+    assert.equal((await db.query(
+      'SELECT count(*)::int AS n FROM public.purchase_receipt_cost_history WHERE receipt_id=$1',
+      [receiptId],
+    )).rows[0].n,1,'Separate receipt probes contaminated durable ledger fixture');
+    console.log('MKP-008 native sequential and zero-stock receipt PASS: WAC, immutable journal and rollback');
     console.log('MKP-008 actual atomic candidate PASS: UUID, weighted cost, journal, tenant isolation, collision and rollback');
   } finally {
     await db.query('ROLLBACK TO SAVEPOINT mkp008_atomic_journal_probe');
