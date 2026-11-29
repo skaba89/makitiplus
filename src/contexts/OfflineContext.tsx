@@ -147,6 +147,15 @@ export const OfflineProvider = ({ children }: { children: ReactNode }) => {
       // H1 fix: Use mutex-protected flush to prevent concurrent sync operations
       const { flushQueueWithMutex } = await import("@/lib/offlineQueue");
       const result = await flushQueueWithMutex();
+      // MKP-A: a blocked flush is not a "nothing happened" — the queue holds
+      // physically-completed operations that need a session to be replayed.
+      if (result.blockedNoSession && (result.pendingCount ?? 0) > 0) {
+        toast({
+          variant: "destructive",
+          title: "Session expirée",
+          description: `${result.pendingCount} opération(s) en attente (dont des ventes) — reconnectez-vous pour synchroniser.`,
+        });
+      }
       if (result.synced > 0) {
         setLastSyncAt(new Date());
         toast({
