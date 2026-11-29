@@ -37,6 +37,25 @@ try {
   assert.equal(check.cleaned, true, 'Temporary test relation survived rollback');
   console.log('MKP-008 nine SQL arithmetic cases PASS; transaction rolled back on local Supabase');
 
+  // The published precision fixture must actually execute against NUMERIC,
+  // not merely pass static Vitest string checks. A local transaction rolls
+  // back every temporary table; no financial production policy is implied.
+  const precisionSql = readFileSync(
+    new URL('./admin/test_mkp008_rounding_boundaries.sql.example', import.meta.url),
+    'utf8',
+  );
+  assert.match(precisionSql, /^BEGIN;/m);
+  assert.match(precisionSql, /^ROLLBACK;/m);
+  assert.match(precisionSql, /CREATE TEMP TABLE mkp008_precision_cases/);
+  assert.match(precisionSql, /DO \$mkp008_precision\$/);
+  await db.query(precisionSql);
+  const { rows: [precisionCleanup] } = await db.query(
+    "SELECT to_regclass('pg_temp.mkp008_precision_cases') IS NULL AS cleaned",
+  );
+  assert.equal(precisionCleanup.cleaned,true,'NUMERIC precision fixture survived rollback');
+  console.log('MKP-008 native NUMERIC precision boundaries PASS (rounding policy still NO-GO)');
+
+
   // Second independent transaction: sequential receipts, idempotent replay
   // and historical sale-cost snapshot, all on temporary synthetic tables.
   const marginsSql = readFileSync(
