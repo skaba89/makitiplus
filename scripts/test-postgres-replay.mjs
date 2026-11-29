@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { Client } from 'pg';
 import { testCreditTransactions } from './test-postgres-credit.mjs';
+import { testCreditConcurrencyReal } from './test-credit-concurrency-real.mjs';
 import { repairNames, repairHistoricalMigration } from './postgres-replay-repairs.mjs';
 
 // Intentionally no DATABASE_URL, PGHOST, or production credentials accepted.
@@ -80,7 +81,11 @@ try {
   if (!Object.values(contracts).every(Boolean)) throw new Error(`Missing critical schema contracts: ${JSON.stringify(contracts)}`);
   console.log(JSON.stringify({ total: files.length, passed: files.length - failures.length - repaired.length - isolated.length, repaired, isolated, failures, unexpected, resolved, missingRepairs }, null, 2));
   if (failures.length || resolved.length || missingRepairs.length || isolated.length!==1 || (process.argv.includes('--strict') && (repaired.length || isolated.length))) process.exitCode = 1;
-  else await testCreditTransactions(client, async () => { const c = new Client(settings); await c.connect(); return c; });
+  else {
+    const openSession = async () => { const c = new Client(settings); await c.connect(); return c; };
+    await testCreditTransactions(client, openSession);
+    await testCreditConcurrencyReal(client, openSession);
+  }
 } finally {
   await client.end();
 }
