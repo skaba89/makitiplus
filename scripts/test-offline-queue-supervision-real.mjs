@@ -114,11 +114,14 @@ export async function testOfflineQueueSupervisionReal(db, connect) {
     assert.equal(Number(rowsA[0].pending_mutations_total), a1.n + 2);
     assert.ok(Number(rowsA[0].devices_reporting_24h) >= 2, 'both devices reported in the last 24h');
     assert.ok(rowsA[0].last_report_at && rowsA[0].oldest_pending_mutation_at, 'timestamps must be present');
-    const { rows: allRowsForA } = await c1.query(
-      'SELECT device_id FROM public.offline_queue_supervision'); // view is org-scoped per caller
-    // After the row-level scoping, org A cannot see org B's device anywhere.
-    assert.ok(!allRowsForA.some(r => r.device_id === 'dev-superv-b1'),
-      'org A must not see org B devices through the view');
+    // The consolidated view groups by organization/store (no device_id by
+    // design); its scoping is proven on organization_id: every row returned
+    // to a session belongs to that session's organization.
+    const { rows: scopedA } = await c1.query(
+      'SELECT organization_id, pending_mutations_total FROM public.offline_queue_supervision');
+    assert.ok(scopedA.length >= 1, 'org A must see its own consolidated rows');
+    assert.ok(scopedA.every(r => r.organization_id === oa),
+      'the view must expose only the calling organization rows — org B must be invisible');
     const { rows: rowsB } = await viewRow(cB, ob, storeB.id);
     assert.ok(rowsB.length >= 1, 'org B must see its own consolidated row');
     assert.equal(Number(rowsB[0].pending_mutations_total), 7, 'org B device reported 7 pending mutations');
