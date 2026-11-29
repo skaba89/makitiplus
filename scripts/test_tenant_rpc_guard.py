@@ -47,6 +47,24 @@ WHERE store_id = p_store_id AND organization_id = v_org;""")
         self.assertEqual(guard.audit_change("", sql_no_org_param(body).replace(
             "SECURITY DEFINER", "SECURITY INVOKER")), [])
 
+    # H3: the scope equality must protect the write itself, not only a read
+    # or a check elsewhere in the body.
+    def test_rejects_write_not_scoped_by_equality(self):
+        body = ("IF p_organization_id = public.get_user_organization_id() THEN "
+                "UPDATE public.products SET stock_quantity = 0 "
+                "WHERE store_id = p_store_id; END IF;")
+        self.assertEqual(len(guard.audit_change("", sql(body))), 1)
+
+    def test_accepts_write_scoped_by_equality(self):
+        body = ("""v_org := public.get_user_organization_id();
+UPDATE public.products SET stock_quantity = 0
+WHERE organization_id = p_organization_id AND store_id = p_store_id;""")
+        self.assertEqual(guard.audit_change("", sql(body)), [])
+
+    def test_accepts_readonly_with_equality(self):
+        body = "PERFORM 1 WHERE p_organization_id = public.get_user_organization_id();"
+        self.assertEqual(guard.audit_change("", sql(body)), [])
+
     def test_rejects_missing_guard(self):
         self.assertEqual(len(guard.audit_change("", sql("PERFORM 1;"))), 1)
 

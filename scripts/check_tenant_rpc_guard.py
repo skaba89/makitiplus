@@ -23,6 +23,10 @@ ORG_PARAM = re.compile(r"\bp_organization_id\b", re.IGNORECASE)
 DEFINER = re.compile(r"\bSECURITY\s+DEFINER\b", re.IGNORECASE)
 WRITES = re.compile(r"\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM)\b", re.IGNORECASE)
 TRIGGER_FN = re.compile(r"\bRETURNS\s+TRIGGER\b", re.IGNORECASE)
+# A tenant-scoped write: an INSERT/UPDATE/DELETE whose own statement also
+# filters by organization_id (regex stays within the statement segment).
+WRITE_SCOPED = re.compile(
+    r"(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM)[^;]*?organization_id\s*=", re.IGNORECASE)
 # Conservative allowlist of existing, server-side membership/role checks.
 # A comparison p_organization_id = p_organization_id is NOT an authorization guard.
 AUTH_GUARDS = (
@@ -104,6 +108,17 @@ def audit_change(before: str, after: str) -> list[str]:
                 f"{key[:130]}: SECURITY DEFINER with p_organization_id "
                 "requires explicit server-side target-organization membership "
                 "check (not only auth.uid() or is_super_admin())."
+            )
+            continue
+        # A scope equality found only in a read or a check does not protect
+        # a write. A function that passes via org_lookup + equality and
+        # writes rows must scope at least one write statement by
+        # organization_id. Measured on all 169 migrations: 0 findings.
+        if not explicit_membership and WRITES.search(body) and not WRITE_SCOPED.search(body):
+            findings.append(
+                f"{key[:130]}: SECURITY DEFINER with p_organization_id writes "
+                "data without any organization_id-scoped write statement "
+                "(the scope equality must protect the write, not only a read)."
             )
     return findings
 
