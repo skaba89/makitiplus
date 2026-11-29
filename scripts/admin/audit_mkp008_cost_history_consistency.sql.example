@@ -1,0 +1,47 @@
+-- MKP-008 READ-ONLY financial cost journal reconciliation candidate.
+-- DO NOT RUN ON LIVE/PILOT DATABASES until schema is deployed and reviewed.
+-- Not a migration. Uses historical rows, never compares cost against the
+-- product's CURRENT cost_price because subsequent receipts legitimately differ.
+-- Rows are issues only; an empty result is not proof of end-to-end safety.
+WITH checks AS (
+ SELECT h.id, h.receipt_id, h.organization_id, h.product_id,
+   h.purchase_order_id, h.purchase_order_item_id,
+   h.recorded_at,
+   CASE
+     WHEN h.new_stock_quantity <> h.previous_stock_quantity+h.received_quantity
+       THEN 'stock_balance_mismatch'
+     WHEN h.previous_stock_quantity=0
+       AND h.new_weighted_unit_cost IS DISTINCT FROM h.received_unit_cost
+       THEN 'zero_stock_cost_mismatch'
+     WHEN h.previous_stock_quantity>0 AND
+       abs(h.new_weighted_unit_cost-
+         (h.previous_stock_quantity::numeric*h.previous_unit_cost+
+          h.received_quantity::numeric*h.received_unit_cost)/
+         (h.previous_stock_quantity::numeric+h.received_quantity::numeric))>0.000001
+       THEN 'weighted_cost_arithmetic_mismatch'
+     WHEN po.id IS NULL OR po.organization_id IS DISTINCT FROM h.organization_id
+       THEN 'order_tenant_mismatch'
+     WHEN poi.id IS NULL OR poi.purchase_order_id IS DISTINCT FROM h.purchase_order_id
+       OR poi.product_id IS DISTINCT FROM h.product_id
+       THEN 'order_line_mismatch'
+     WHEN prod.id IS NULL OR prod.organization_id IS DISTINCT FROM h.organization_id
+       THEN 'product_tenant_mismatch'
+     WHEN po.store_id IS DISTINCT FROM h.store_id
+       THEN 'order_store_mismatch'
+     WHEN request.receipt_id IS NULL
+       OR request.organization_id IS DISTINCT FROM h.organization_id
+       OR request.purchase_order_id IS DISTINCT FROM h.purchase_order_id
+       THEN 'receipt_uuid_ledger_mismatch'
+     ELSE NULL
+   END AS issue_code
+ FROM public.purchase_receipt_cost_history h
+ LEFT JOIN public.purchase_orders po ON po.id=h.purchase_order_id
+ LEFT JOIN public.purchase_order_items poi ON poi.id=h.purchase_order_item_id
+ LEFT JOIN public.products prod ON prod.id=h.product_id
+ LEFT JOIN public.purchase_order_receipt_requests request ON request.receipt_id=h.receipt_id
+)
+SELECT issue_code,id,receipt_id,organization_id,product_id,
+       purchase_order_id,purchase_order_item_id,recorded_at
+FROM checks
+WHERE issue_code IS NOT NULL
+ORDER BY recorded_at,id;
