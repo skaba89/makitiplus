@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Client } from 'pg';
+import { execFileSync } from 'node:child_process';
 
 assert.equal(process.argv.length, 3, 'Usage: node test-mkp008-native-cost.mjs <supabase-local-status.json>');
 const status = JSON.parse(readFileSync(process.argv[2], 'utf8'));
@@ -77,3 +78,10 @@ try {
 } finally {
   await db.end();
 }
+// Two independent connections check transaction-lock contention on this
+// exact same disposable local DB; no persistence or real receipt RPC involved.
+execFileSync(process.execPath,[
+  new URL('./test-mkp008-two-sessions.mjs',import.meta.url).pathname,
+  process.argv[2],
+],{stdio:'inherit',timeout:20000});
+
