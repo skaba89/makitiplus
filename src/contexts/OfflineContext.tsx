@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, useCallback, useRef, Re
 import { toast } from "@/hooks/use-toast";
 import { reportError } from "@/lib/sentry";
 import { logger } from "@/lib/logger";
+import { publishOfflineQueueSnapshot } from "@/lib/offlineQueueSupervision";
 
 interface OfflineContextType {
   isOnline: boolean;
@@ -60,6 +61,11 @@ export const OfflineProvider = ({ children }: { children: ReactNode }) => {
       setPendingCount(count);
       const { count: failed } = await offlineQueue.getFailedCount();
       setFailedCount(failed);
+      // MKP-004: publish this device's queue snapshot for the consolidated
+      // multi-device supervision — same moments as the counter refresh
+      // (mount, 30 s heartbeat, after each flush/retry). Fire-and-forget:
+      // never blocks the counters and never throws.
+      void publishOfflineQueueSnapshot();
     } catch {
       // IndexedDB may not be available
     }

@@ -37,6 +37,7 @@ interface DynamicSupabaseQuery extends Promise<SupabaseResult> {
   select(columns?: string, options?: { count?: "exact" | "planned" | "estimated" }): DynamicSupabaseQuery;
   insert(data: unknown): DynamicSupabaseQuery;
   update(data: unknown): DynamicSupabaseQuery;
+  upsert(data: unknown, options?: { onConflict?: string }): DynamicSupabaseQuery;
   delete(): DynamicSupabaseQuery;
 
   // Pagination & ordering
