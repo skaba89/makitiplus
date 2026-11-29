@@ -1,9 +1,30 @@
 import { defineConfig, loadEnv } from "vite";
 import { verifyReceiptCutoverViteBuild } from "./scripts/check-po-receipt-build-gate.mjs";
+import { execSync } from "node:child_process";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
+
+/**
+ * MKP-006 — resolve the commit this build was produced from.
+ * Priority: RENDER_GIT_COMMIT (injected by Render on deploy) > GITHUB_SHA
+ * (injected by GitHub Actions) > local git HEAD. "unknown" means no traceable
+ * source was available; scripts/check-build-sha.mjs refuses such builds in CI.
+ */
+function resolveDeploymentSha(): string {
+  if (process.env.RENDER_GIT_COMMIT) return process.env.RENDER_GIT_COMMIT;
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
+  try {
+    return execSync("git rev-parse HEAD", { stdio: ["pipe", "pipe", "ignore"] })
+      .toString()
+      .trim();
+  } catch {
+    return "unknown";
+  }
+}
+
+const deploymentSha = resolveDeploymentSha();
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -85,6 +106,23 @@ export default defineConfig(({ mode }) => ({
       },
     },
     react(),
+    // MKP-006: stamp every production build with the exact commit it was built
+    // from, as a <meta name="x-app-commit"> tag in dist/index.html. This makes
+    // production alignment externally provable with a plain `curl` on the
+    // deployed site — no JS execution, no authenticated endpoint. Runbook:
+    // docs/production/MKP006_DEPLOYMENT_ALIGNMENT.md; CI gate:
+    // scripts/check-build-sha.mjs.
+    {
+      name: "inject-deployment-sha",
+      apply: "build" as const,
+      transformIndexHtml(html: string) {
+        if (html.includes('name="x-app-commit"')) return html;
+        return html.replace(
+          /<head([^>]*)>/i,
+          (m) => `${m}\n    <meta name="x-app-commit" content="${deploymentSha}">`
+        );
+      },
+    },
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
