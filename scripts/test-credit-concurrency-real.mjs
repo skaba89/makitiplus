@@ -27,7 +27,7 @@ export async function testCreditConcurrencyReal(db, connect) {
     await c.query('SET ROLE authenticated');
     await c.query("SELECT set_config('request.jwt.claim.sub',$1,false)", [user]);
     // Any unexpected lock deadlock must fail fast, never hang the replay job.
-    await c.query('SET statement_timeout = 30s');
+    await c.query("SET statement_timeout = '30s'");
     return c;
   }
   const c1 = await session(a), c2 = await session(a);
@@ -42,7 +42,7 @@ export async function testCreditConcurrencyReal(db, connect) {
     return r;
   }
   const salesCount = async (numbers) => (await db.query(
-    'SELECT count(*)::int AS sales FROM public.sales WHERE organization_id=$1 AND sale_number = ANY($2)',
+    'SELECT count(*)::int AS sales FROM public.sales WHERE organization_id=$1 AND sale_number = ANY($2::text[])',
     [oa, numbers])).rows[0].sales;
   try {
     // Race 1 — two simultaneous submissions of the same sale number. The

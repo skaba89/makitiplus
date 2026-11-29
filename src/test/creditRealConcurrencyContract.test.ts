@@ -20,7 +20,7 @@ describe("MKP-D credit sale real concurrency contract", () => {
   it("runs as two authenticated sessions of the same tenant, with a lock timeout", () => {
     expect(probe).toContain("SET ROLE authenticated");
     expect(probe).toContain("set_config('request.jwt.claim.sub'");
-    expect(probe).toContain("SET statement_timeout = 30s");
+    expect(probe).toContain("SET statement_timeout = '30s'");
   });
   it("asserts the deterministic end state: one sale, one ledger line, exact balance, no oversell", () => {
     expect(probe).toContain("{ stock: 19, balance: 100 }");
