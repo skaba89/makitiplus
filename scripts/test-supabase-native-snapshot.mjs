@@ -1164,6 +1164,9 @@ try {
     ['20261121222237_restrict_password_reset_token_access.sql','d34c81c0bb95fa8d72e7920a5c89ea726bd8df29982f604378c568932535620f'],
     ['20261122220633_harden_sale_product_store_scope.sql','1b80cc7284c7ad570ea861a95fcdd5b83cf69b69794218ca4337d0c477089edb'],
     ['20261122231130_harden_cash_sale_replay.sql','a0ea8b181f57a33d075bfbf498d1a3d7edf9490724ba74a930d649a71d70ac4e'],
+    // MKP-004 lot T (#223): new table + consolidated view, no definer-rights,
+    // org default filled server-side; exercised and rolled back like the rest.
+    ['20261129210000_offline_queue_snapshots_supervision.sql','eb3c7ad73bb558dcbda92ccc2cb817f3f028e00066406c7013de0913c2e217a5'],
   ];
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');
   const policyState=async()=> (await db.query(`SELECT p.polname, c.relname, p.polcmd, p.polroles,
@@ -1515,7 +1518,7 @@ try {
   const {rows:[rolledBack]}=await db.query("SELECT to_regclass('public.idx_single_admin') IS NULL AS clean");
   assert.ok(rolledBack.clean,'Historical constraint escaped transaction');
   assert.equal((await db.query('SELECT count(*)::int AS count FROM auth.users')).rows[0].count,0,'Final transaction fixtures escaped rollback');
-  console.log('Native historical coverage PASS: 169 migrations accounted for, 2 reconciled persistently in local snapshot, 166 exercised and rolled back (7 transaction wrappers adapted, 4 verified no-ops), 1 cron registration not executed');
+  console.log('Native historical coverage PASS: 170 migrations accounted for, 2 reconciled persistently in local snapshot, 167 exercised and rolled back (7 transaction wrappers adapted, 4 verified no-ops), 1 cron registration not executed');
 
   const fixtures=[];
   for (const suffix of ['a','b']) {

@@ -69,6 +69,7 @@ KNOWN_TABLES = {
     "store_settings", "subscription_events", "subscriptions",
     "stock_transfer_items", "audit_logs", "usage_counters",
     "cash_register_sessions",
+    "device_offline_queue_snapshots",
 }
 
 # Fonctions dont le nom suit un pattern de type table (à ignorer si elles
