@@ -235,6 +235,59 @@ async function testFinalTransactions(db) {
     assert.deepEqual(await readStock(),afterFirst);
     await db.query('UPDATE public.purchase_order_items SET unit_cost=160 WHERE id=$1',[lineId]);
 
+
+    // MKP-008: a valid first PO line followed by a rejected second line
+    // must roll back its product update, cost, journal, stock movement,
+    // PO receipt counter and UUID request key as one PostgreSQL transaction.
+    const multiBaseline=await readStock();
+    const multiReceived=(await db.query(
+      'SELECT quantity_received FROM public.purchase_order_items WHERE id=$1',[lineId],
+    )).rows[0].quantity_received;
+    const movementCountBefore=(await db.query(
+      'SELECT count(*)::int AS n FROM public.stock_movements WHERE organization_id=$1 AND reason=$2',
+      [actor.org,'Réception commande NATIVE-MKP008-ATOMIC'],
+    )).rows[0].n;
+    const baselineJournal=(await db.query(
+      'SELECT count(*)::int AS n FROM public.purchase_receipt_cost_history WHERE purchase_order_id=$1',
+      [orderId],
+    )).rows[0].n;
+    for (const badSecondLine of [
+      {product_id:foreign.product,quantity:1},
+      {product_id:actor.product,quantity:1},
+    ]) {
+      const multiId=randomUUID();
+      const items=[
+        {product_id:actor.product,quantity:1},
+        badSecondLine,
+      ];
+      await asTenant(actor,()=>db.query(
+        'SELECT public.receive_purchase_order_once($1,$2::jsonb,$3,$4)',
+        [orderId,JSON.stringify(items),multiId,null],
+      ),{code:'22023'});
+      assert.deepEqual(await readStock(),multiBaseline,
+        'Failed multi-line receipt changed stock or weighted cost');
+      assert.equal((await db.query(
+        'SELECT quantity_received FROM public.purchase_order_items WHERE id=$1',[lineId],
+      )).rows[0].quantity_received,multiReceived,
+      'Failed multi-line receipt changed order line received quantity');
+      assert.equal((await db.query(
+        'SELECT count(*)::int AS n FROM public.stock_movements WHERE organization_id=$1 AND reason=$2',
+        [actor.org,'Réception commande NATIVE-MKP008-ATOMIC'],
+      )).rows[0].n,movementCountBefore,
+      'Failed multi-line receipt persisted a movement');
+      assert.equal((await db.query(
+        'SELECT count(*)::int AS n FROM public.purchase_receipt_cost_history WHERE purchase_order_id=$1',
+        [orderId],
+      )).rows[0].n,baselineJournal,
+      'Failed multi-line receipt persisted financial history');
+      assert.equal((await db.query(
+        'SELECT count(*)::int AS n FROM public.purchase_order_receipt_requests WHERE receipt_id=$1',
+        [multiId],
+      )).rows[0].n,0,
+      'Failed multi-line receipt reserved a UUID key');
+    }
+    console.log('MKP-008 native multi-line rollback PASS: no partial stock, cost, journal, movement, PO counter or UUID key');
+
     // Inject an already occupied financial journal slot. A new UUID wrapper
     // key must also roll back when the cost ledger rejects its insertion.
     const collisionId=randomUUID();
