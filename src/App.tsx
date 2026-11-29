@@ -74,6 +74,7 @@ const Suppliers = lazyWithRecovery(() => import("./pages/Suppliers"));
 const Users = lazyWithRecovery(() => import("./pages/Users"));
 const SyncConflicts = lazyWithRecovery(() => import("./pages/SyncConflicts"));
 const OfflineSalesQueue = lazyWithRecovery(() => import("./pages/OfflineSalesQueue"));
+const OfflineQueueSupervision = lazyWithRecovery(() => import("./pages/OfflineQueueSupervision"));
 const Stores = lazyWithRecovery(() => import("./pages/Stores"));
 const AdminAnalytics = lazyWithRecovery(() => import("./pages/AdminAnalytics"));
 const Settings = lazyWithRecovery(() => import("./pages/Settings"));
@@ -413,6 +414,14 @@ const App = () => {
               element={
                 <ProtectedRoute allowedRoles={MANAGEMENT_ROLES}>
                   <SafePage><OfflineSalesQueue /></SafePage>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/offline-supervision"
+              element={
+                <ProtectedRoute allowedRoles={MANAGEMENT_ROLES}>
+                  <SafePage><OfflineQueueSupervision /></SafePage>
                 </ProtectedRoute>
               }
             />
