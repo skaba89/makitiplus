@@ -44,6 +44,13 @@ describe('MKP-008 cost-history journal review contract', () => {
     expect(schema).not.toMatch(/^\s*CREATE POLICY\b/im);
   });
 
+  it('refuses direct updates and deletes through an append-only trigger', () => {
+    expect(schema).toContain('CREATE TRIGGER trg_mkp008_cost_history_append_only');
+    expect(schema).toContain('BEFORE UPDATE OR DELETE ON public.purchase_receipt_cost_history');
+    expect(schema).toContain('mkp008_reject_cost_history_mutation');
+    expect(schema).toContain("USING ERRCODE = '42501'");
+  });
+
   it('is deliberately not an executable production migration', () => {
     expect(schema).toContain('NOT a numbered migration');
     expect(schema).toContain('DO NOT RUN on real/pilot/customer databases');
