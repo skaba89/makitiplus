@@ -1,0 +1,38 @@
+-- MKP-008 precision characterization ONLY. Use disposable PostgreSQL.
+-- Not a production rounding policy; numeric storage precision remains to approve.
+BEGIN;
+CREATE TEMP TABLE mkp008_precision_cases(
+ label text PRIMARY KEY, qty integer NOT NULL, opening_cost numeric NOT NULL,
+ incoming_qty integer NOT NULL, incoming_cost numeric NOT NULL,
+ expected_exact numeric NOT NULL
+) ON COMMIT DROP;
+INSERT INTO mkp008_precision_cases VALUES
+ ('zero-stock',0,73,1,160,160),
+ ('exact-fraction',2,100,1,101,100+1::numeric/3),
+ ('tiny-price',1,0.01,1,0.02,0.015),
+ ('large-quantity',1000000,125,1,126,125+1::numeric/1000001),
+ ('free-incoming',3,80,1,0,60),
+ ('zero-opening-cost',3,0,1,20,5);
+DO $mkp008_precision$
+DECLARE
+ row_value record;
+ computed numeric;
+BEGIN
+ FOR row_value IN SELECT * FROM mkp008_precision_cases LOOP
+   computed:=CASE WHEN row_value.qty=0 THEN row_value.incoming_cost
+     ELSE (row_value.qty::numeric*row_value.opening_cost+
+       row_value.incoming_qty::numeric*row_value.incoming_cost)/
+       (row_value.qty::numeric+row_value.incoming_qty::numeric)
+     END;
+   IF abs(computed-row_value.expected_exact)>0.000000000000001 THEN
+     RAISE EXCEPTION 'Incorrect exact weighted average for %',row_value.label;
+   END IF;
+ END LOOP;
+ -- Characterize, but DO NOT choose a monetary currency-rounding policy here.
+ IF round(0.015::numeric,2)<>0.02 OR trunc(0.015::numeric,2)<>0.01 THEN
+   RAISE EXCEPTION 'PostgreSQL numeric rounding characterization changed';
+ END IF;
+ RAISE NOTICE 'MKP-008 NUMERIC precision characterization PASS';
+END;
+$mkp008_precision$;
+ROLLBACK;
