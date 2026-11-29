@@ -72,7 +72,7 @@ export async function testCreditConcurrencyReal(db, connect) {
     // the exact sum (no lost update) and both stock decrements must apply.
     const race2 = await Promise.allSettled([sale(c1, 'SQL-RACE-2', pa), sale(c2, 'SQL-RACE-3', pa)]);
     for (const p of race2) if (p.status === 'rejected') throw p.reason;
-    assert.deepEqual(await state(pa), { stock: 18, balance: 300 });
+    assert.deepEqual(await state(pa), { stock: 17, balance: 300 });
     assert.equal((await db.query(
       "SELECT count(*)::int AS credits FROM public.customer_credits WHERE organization_id=$1 AND sale_number IN ('SQL-RACE-2','SQL-RACE-3') AND type='credit'",
       [oa])).rows[0].credits, 2);

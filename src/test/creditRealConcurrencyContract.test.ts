@@ -24,7 +24,7 @@ describe("MKP-D credit sale real concurrency contract", () => {
   });
   it("asserts the deterministic end state: one sale, one ledger line, exact balance, no oversell", () => {
     expect(probe).toContain("{ stock: 19, balance: 100 }");
-    expect(probe).toContain("{ stock: 18, balance: 300 }");
+    expect(probe).toContain("{ stock: 17, balance: 300 }");
     expect(probe).toContain("{ stock: 0, balance: 400 }");
     expect(probe).toContain("Stock insuffisant");
     expect(probe).toContain("23505");
