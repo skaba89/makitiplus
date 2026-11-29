@@ -30,6 +30,12 @@ describe("MKP-004 offline queue supervision contract", () => {
     expect(migration).toContain("(organization_id, device_id)");
     expect(migration).not.toMatch(/SECURITY\s+DEFINER/i);
   });
+  it("grants the Supabase roles the exact ACL the publication needs (no delete)", () => {
+    expect(migration).toContain("GRANT SELECT, INSERT, UPDATE ON public.device_offline_queue_snapshots TO authenticated;");
+    expect(migration).toContain("GRANT SELECT ON public.offline_queue_supervision TO authenticated;");
+    expect(migration).not.toMatch(/GRANT DELETE ON public\.device_offline_queue_snapshots/i);
+    expect(migration).not.toMatch(/GRANT[^;]*TO\s+anon/i);
+  });
   it("exposes a security_invoker view so the table RLS always applies", () => {
     expect(migration).toContain("CREATE VIEW public.offline_queue_supervision");
     expect(migration).toContain("WITH (security_invoker = true)");

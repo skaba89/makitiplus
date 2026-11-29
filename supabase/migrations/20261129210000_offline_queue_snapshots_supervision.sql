@@ -74,3 +74,13 @@ SELECT
   max(d.reported_at) AS last_report_at
 FROM public.device_offline_queue_snapshots d
 GROUP BY d.organization_id, d.store_id;
+
+-- ─── ACL ─────────────────────────────────────────────────────
+-- Tables created by raw migrations have no default ACL for the Supabase
+-- roles: without an explicit grant, authenticated gets "permission denied"
+-- even before the RLS is evaluated. The device publishes (upsert) its own
+-- snapshot and reads the consolidated view; anonymous gets nothing —
+-- publication requires an authenticated session by design. No DELETE grant:
+-- the snapshot is an upsert, not a log.
+GRANT SELECT, INSERT, UPDATE ON public.device_offline_queue_snapshots TO authenticated;
+GRANT SELECT ON public.offline_queue_supervision TO authenticated;
