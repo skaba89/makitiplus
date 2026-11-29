@@ -232,7 +232,19 @@ test.describe("Scénario 6 — Billing selon rôle", () => {
     // du Scénario 5 : persistSession: false rend page.goto() destructeur pour
     // la session en mémoire.
     await openMobileMenuIfNeeded(page);
-    await page.getByRole("link", { name: "Abonnement" }).first().click();
+    // Cause racine de l'instabilité (audit P0, scénarios 6 et 7) : le lien
+    // "Abonnement" est rendu DEUX fois — sidebar <aside> (DashboardLayout) et
+    // MobileBottomNav (<nav class="... lg:hidden">). Un getByRole non scopé
+    // avec .first() dépend de l'ordre du DOM et du rendu différé de la liste
+    // filtrée par rôle (filteredMenuItems) : sur mobile-chrome les deux liens
+    // coexistent dans l'arbre d'accessibilité, sur chromium le second est
+    // display:none. On scope sur la navigation de la sidebar avec exact:true,
+    // comme le Scénario 7 (déjà durci). Différence assumée : ADMIN_ROLES
+    // inclut super_admin, donc le lien DOIT exister pour le compte de test —
+    // son absence est une régression du filtrage de menu, pas un cas valide.
+    const billingMenuLink = page.locator("aside nav").getByRole("link", { name: "Abonnement", exact: true });
+    await expect(billingMenuLink).toBeVisible();
+    await billingMenuLink.click();
     await expect(page).toHaveURL(/\/dashboard\/billing$/);
 
     // Wait for the actual page heading, not a possibly hidden sidebar label.

@@ -165,13 +165,17 @@ jobs:
         if: always()
         run: echo "Pilot critical E2E tests completed"
 
-  # Full E2E tests — optional job, won't break CI if secrets are missing
+  # Full E2E tests — blocking job.
+  # Secrets are configured (the blocking pilot-e2e job above proves it) and
+  # every spec skips cleanly when its own credentials are missing (test.skip
+  # guards at the top of each describe). A real failure here is a regression:
+  # it must be fixed at the root cause, never hidden behind continue-on-error
+  # (audit Phase 0 P0-7: the two unstable pilot scenarios were fixed, not
+  # silenced — e2e/pilot-critical.spec.ts).
   e2e:
     runs-on: ubuntu-latest
     needs: build-and-test
     timeout-minutes: 20
-    # Don't block the pipeline if this job fails (secrets may not be configured yet)
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - name: Setup Node.js
@@ -190,4 +194,4 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - name: E2E summary
         if: always()
-        run: echo "E2E tests completed (optional — failures don't block CI)"
+        run: echo "E2E tests completed — failures block CI (root-cause fixes required)"
