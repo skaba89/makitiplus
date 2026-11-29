@@ -1,0 +1,54 @@
+-- MKP-008: REVIEW-ONLY immutable financial cost journal candidate.
+-- NOT a numbered migration. DO NOT RUN on real/pilot/customer databases.
+-- Intended solely for code review and later disposable Supabase integration tests.
+-- No privileges are granted to anon/authenticated/PUBLIC.
+--
+-- IMPORTANT: This is NOT a completed feature. A journal table without a
+-- corresponding atomic insert inside receive_purchase_order_once -> guarded
+-- receive_purchase_order is insufficient. A separate implementation and test
+-- gate is mandatory.
+CREATE TABLE IF NOT EXISTS public.purchase_receipt_cost_history (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  receipt_id uuid NOT NULL,
+  purchase_order_id uuid NOT NULL REFERENCES public.purchase_orders(id),
+  purchase_order_item_id uuid NOT NULL REFERENCES public.purchase_order_items(id),
+  product_id uuid NOT NULL REFERENCES public.products(id),
+  organization_id uuid NOT NULL REFERENCES public.organizations(id),
+  store_id uuid,
+  actor_id uuid NOT NULL REFERENCES auth.users(id),
+  received_quantity integer NOT NULL CHECK (received_quantity > 0),
+  previous_stock_quantity integer NOT NULL CHECK (previous_stock_quantity >= 0),
+  new_stock_quantity integer NOT NULL CHECK (new_stock_quantity >= 0),
+  previous_unit_cost numeric NOT NULL CHECK (previous_unit_cost >= 0),
+  received_unit_cost numeric NOT NULL CHECK (received_unit_cost >= 0),
+  new_weighted_unit_cost numeric NOT NULL CHECK (new_weighted_unit_cost >= 0),
+  recorded_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT po_cost_history_stock_balance
+    CHECK (new_stock_quantity = previous_stock_quantity + received_quantity),
+  CONSTRAINT po_cost_history_receipt_product_once
+    UNIQUE (receipt_id, product_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_po_cost_history_tenant_product_date
+  ON public.purchase_receipt_cost_history
+  (organization_id, product_id, recorded_at DESC);
+CREATE INDEX IF NOT EXISTS idx_po_cost_history_order
+  ON public.purchase_receipt_cost_history (organization_id, purchase_order_id);
+
+ALTER TABLE public.purchase_receipt_cost_history ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.purchase_receipt_cost_history FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.purchase_receipt_cost_history
+  FROM PUBLIC, anon, authenticated;
+
+-- No direct user-facing access policy is defined here.
+-- A future, reviewed SECURITY DEFINER writer must explicitly validate
+-- caller auth, same-tenant order/product/store, UUID replay, and role.
+-- Do not GRANT INSERT or UPDATE to clients or expose a generic writer.
+
+-- Inserts into this ledger MUST be committed atomically with product stock,
+-- product cost and purchase_order_items.quantity_received, under lock.
+-- After the transaction, independently assert computed weighted cost,
+-- exact quantity change and consistency with receipt UUID ledger.
+--
+-- Caveat: This is not cryptographically immutable; a database superuser/
+-- migration owner can still alter it. Restrict migration and service privileges.
