@@ -50,7 +50,9 @@ DO $$
 DECLARE denied boolean := false;
 BEGIN
   BEGIN
-    INSERT INTO mkp008_journal_history VALUES ('A',1,10,15,20,5,120,180,132);
+    -- Correct WAC for 15 @ 120 plus 5 @ 180 is 135; otherwise the
+    -- check constraint masks the UUID uniqueness constraint under test.
+    INSERT INTO mkp008_journal_history VALUES ('A',1,10,15,20,5,120,180,135);
   EXCEPTION WHEN unique_violation THEN
     denied := true;
   END;
