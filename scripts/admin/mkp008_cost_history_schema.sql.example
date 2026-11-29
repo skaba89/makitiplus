@@ -3,9 +3,10 @@
 -- Intended solely for code review and later disposable Supabase integration tests.
 -- No privileges are granted to anon/authenticated/PUBLIC.
 --
--- IMPORTANT: A journal table without a corresponding atomic insert inside
--- receive_purchase_order_once -> guarded receive_purchase_order is NOT a
--- completed feature. A separate implementation and test gate is mandatory.
+-- IMPORTANT: This is NOT a completed feature. A journal table without a
+-- corresponding atomic insert inside receive_purchase_order_once -> guarded
+-- receive_purchase_order is insufficient. A separate implementation and test
+-- gate is mandatory.
 CREATE TABLE IF NOT EXISTS public.purchase_receipt_cost_history (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   receipt_id uuid NOT NULL,
