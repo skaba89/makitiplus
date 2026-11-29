@@ -40,6 +40,28 @@ ALTER TABLE public.purchase_receipt_cost_history FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.purchase_receipt_cost_history
   FROM PUBLIC, anon, authenticated;
 
+-- Defense in depth: append-only for application SQL, including any
+-- future SECURITY DEFINER writer that accidentally attempts an UPDATE/DELETE.
+-- A schema owner or superuser can still replace/drop this trigger; backup
+-- controls and restricted migration permissions remain mandatory.
+CREATE OR REPLACE FUNCTION public.mkp008_reject_cost_history_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public
+AS $mkp008_trigger$
+BEGIN
+  RAISE EXCEPTION 'Journal financier append-only : modification interdite'
+    USING ERRCODE = '42501';
+END;
+$mkp008_trigger$;
+REVOKE ALL ON FUNCTION public.mkp008_reject_cost_history_mutation()
+  FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS trg_mkp008_cost_history_append_only
+  ON public.purchase_receipt_cost_history;
+CREATE TRIGGER trg_mkp008_cost_history_append_only
+BEFORE UPDATE OR DELETE ON public.purchase_receipt_cost_history
+FOR EACH ROW EXECUTE FUNCTION public.mkp008_reject_cost_history_mutation();
+
 -- No direct user-facing access policy is defined here.
 -- A future, reviewed SECURITY DEFINER writer must explicitly validate
 -- caller auth, same-tenant order/product/store, UUID replay, and role.
