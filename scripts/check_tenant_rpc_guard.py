@@ -21,6 +21,8 @@ FUNCTION = re.compile(
 DOLLAR = re.compile(r"\$[A-Za-z_0-9]*\$")
 ORG_PARAM = re.compile(r"\bp_organization_id\b", re.IGNORECASE)
 DEFINER = re.compile(r"\bSECURITY\s+DEFINER\b", re.IGNORECASE)
+WRITES = re.compile(r"\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM)\b", re.IGNORECASE)
+TRIGGER_FN = re.compile(r"\bRETURNS\s+TRIGGER\b", re.IGNORECASE)
 # Conservative allowlist of existing, server-side membership/role checks.
 # A comparison p_organization_id = p_organization_id is NOT an authorization guard.
 AUTH_GUARDS = (
@@ -69,10 +71,26 @@ def audit_change(before: str, after: str) -> list[str]:
         if old.get(key) == definition:
             continue
         header = definition[:definition.find("AS")]
-        if not (DEFINER.search(header) and ORG_PARAM.search(header)):
+        # Trigger functions run inside the caller's already-RLS-checked
+        # statement; the lint only targets callable RPCs.
+        if not DEFINER.search(header) or TRIGGER_FN.search(header):
             continue
         body = definition[definition.find("AS"):]
         guards = [pattern for pattern in AUTH_GUARDS if pattern.search(body)]
+        if not ORG_PARAM.search(header):
+            # Functions without p_organization_id used to escape the audit
+            # entirely (documented gap). A SECURITY DEFINER that writes rows
+            # must reference a server-side identity guard; without one it
+            # executes with elevated rights for whatever context the caller
+            # forges. Read-only helpers stay out of scope.
+            if WRITES.search(body) and not guards:
+                findings.append(
+                    f"{key[:130]}: SECURITY DEFINER function writes data "
+                    "without any server-side identity guard (use "
+                    "get_user_organization_id(), is_member_of_organization(...), "
+                    "is_super_admin() or auth.uid())."
+                )
+            continue
         # A generic auth.uid() or super_admin check is not sufficient on its own:
         # require explicit target-org scoping, or a combination of authenticated
         # user identity and organization-scoped comparison.

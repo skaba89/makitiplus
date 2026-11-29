@@ -15,7 +15,38 @@ p_organization_id UUID, p_amount NUMERIC)
 RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
 AS {delim} BEGIN {body} RETURN gen_random_uuid(); END; {delim};"""
 
+def sql_no_org_param(body, delim="$$"):
+    return f"""CREATE OR REPLACE FUNCTION public.rebuild_store_stats(
+p_store_id UUID)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS {delim} BEGIN {body} RETURN; END; {delim};"""
+
 class TenantGuardTests(unittest.TestCase):
+    # Functions without p_organization_id: writing without any server-side
+    # identity guard is now captured too (previously escaped the audit).
+    def test_rejects_write_without_param_or_guard(self):
+        body = ("UPDATE public.products SET stock_quantity = stock_quantity + 1 "
+                "WHERE store_id = p_store_id;")
+        self.assertEqual(len(guard.audit_change("", sql_no_org_param(body))), 1)
+
+    def test_rejects_delete_without_param_or_guard(self):
+        body = "DELETE FROM public.products WHERE store_id = p_store_id;"
+        self.assertEqual(len(guard.audit_change("", sql_no_org_param(body))), 1)
+
+    def test_accepts_write_without_param_with_server_guard(self):
+        body = ("""v_org := public.get_user_organization_id();
+UPDATE public.products SET stock_quantity = 0
+WHERE store_id = p_store_id AND organization_id = v_org;""")
+        self.assertEqual(guard.audit_change("", sql_no_org_param(body)), [])
+
+    def test_accepts_readonly_without_param(self):
+        self.assertEqual(guard.audit_change("", sql_no_org_param("PERFORM 1;")), [])
+
+    def test_write_without_param_and_no_definer_ignored(self):
+        body = "UPDATE public.products SET stock_quantity = 0 WHERE store_id = p_store_id;"
+        self.assertEqual(guard.audit_change("", sql_no_org_param(body).replace(
+            "SECURITY DEFINER", "SECURITY INVOKER")), [])
+
     def test_rejects_missing_guard(self):
         self.assertEqual(len(guard.audit_change("", sql("PERFORM 1;"))), 1)
 
