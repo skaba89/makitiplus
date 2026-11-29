@@ -63,6 +63,8 @@ try {
   assert.match(ledgerSql, /^BEGIN;/m);
   assert.match(ledgerSql, /^ROLLBACK;/m);
   assert.match(ledgerSql, /CREATE TEMP TABLE mkp008_journal_history/);
+  // Catch malformed PL/pgSQL dollar quotes before connecting to PostgreSQL.
+  assert.doesNotMatch(ledgerSql, /(?:^|\n)(?:DO \$|END \$;)(?:\r?\n|$)/);
   await db.query(ledgerSql);
   for (const table of ['mkp008_journal_product', 'mkp008_journal_history']) {
     const { rows: [after] } = await db.query(
