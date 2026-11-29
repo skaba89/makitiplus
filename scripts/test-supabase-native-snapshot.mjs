@@ -163,6 +163,93 @@ async function testFinalTransactions(db) {
   assert.deepEqual(await state(a,'NATIVE-STORE-PROBE'),{sales:0,items:0,credits:0,stock:18});
   assert.deepEqual(await state(a,'NATIVE-STORE-OWN'),{sales:0,items:0,credits:0,stock:18});
   assert.deepEqual(await state(b,'NATIVE-STORE-NONE'),{sales:0,items:0,credits:0,stock:19});
+  // MKP-008: validate the real review-only cost-history DDL on the final
+  // disposable Supabase schema. All fixtures and DDL vanish on SAVEPOINT rollback.
+  await db.query('SAVEPOINT mkp008_cost_history_probe');
+  try {
+    await db.query(readFileSync(
+      new URL('./admin/mkp008_cost_history_schema.sql.example',import.meta.url),
+      'utf8',
+    ));
+    const [actor] = tenants;
+    const storeId=(await db.query(
+      'SELECT current_store_id AS id FROM public.profiles WHERE user_id=$1',
+      [actor.user],
+    )).rows[0].id;
+    const supplierId=randomUUID(), orderId=randomUUID(), lineId=randomUUID();
+    const receiptId=randomUUID();
+    await db.query(
+      "INSERT INTO public.suppliers(id,user_id,organization_id,name) VALUES ($1,$2,$3,'Native cost journal supplier')",
+      [supplierId,actor.user,actor.org],
+    );
+    await db.query(
+      "INSERT INTO public.purchase_orders(id,organization_id,store_id,supplier_id,order_number,status) VALUES ($1,$2,$3,$4,'NATIVE-MKP008-HISTORY','sent')",
+      [orderId,actor.org,storeId,supplierId],
+    );
+    await db.query(
+      "INSERT INTO public.purchase_order_items(id,purchase_order_id,product_id,product_name,quantity_ordered,unit_cost) VALUES ($1,$2,$3,'Native cost journal',5,160)",
+      [lineId,orderId,actor.product],
+    );
+    const journalInsert=`INSERT INTO public.purchase_receipt_cost_history
+      (receipt_id,purchase_order_id,purchase_order_item_id,product_id,
+       organization_id,store_id,actor_id,received_quantity,
+       previous_stock_quantity,new_stock_quantity,previous_unit_cost,
+       received_unit_cost,new_weighted_unit_cost)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,5,10,15,100,160,120)`;
+    const args=[receiptId,orderId,lineId,actor.product,actor.org,storeId,actor.user];
+    await db.query(journalInsert,args);
+    const {rows:[saved]}=await db.query(
+      'SELECT previous_unit_cost,received_unit_cost,new_weighted_unit_cost FROM public.purchase_receipt_cost_history WHERE receipt_id=$1',
+      [receiptId],
+    );
+    assert.equal(Number(saved.previous_unit_cost),100);
+    assert.equal(Number(saved.received_unit_cost),160);
+    assert.equal(Number(saved.new_weighted_unit_cost),120);
+
+    async function rejectJournalMutation(sql,parameters,code) {
+      await db.query('SAVEPOINT mkp008_cost_history_denied');
+      try {
+        await assert.rejects(db.query(sql,parameters),{code});
+      } finally {
+        await db.query('ROLLBACK TO SAVEPOINT mkp008_cost_history_denied');
+        await db.query('RELEASE SAVEPOINT mkp008_cost_history_denied');
+      }
+    }
+    await rejectJournalMutation(journalInsert,args,'23505');
+    await rejectJournalMutation(
+      'UPDATE public.purchase_receipt_cost_history SET received_unit_cost=999 WHERE receipt_id=$1',
+      [receiptId],'42501',
+    );
+    await rejectJournalMutation(
+      'DELETE FROM public.purchase_receipt_cost_history WHERE receipt_id=$1',
+      [receiptId],'42501',
+    );
+    await rejectJournalMutation(
+      `INSERT INTO public.purchase_receipt_cost_history
+       (receipt_id,purchase_order_id,purchase_order_item_id,product_id,
+        organization_id,store_id,actor_id,received_quantity,
+        previous_stock_quantity,new_stock_quantity,previous_unit_cost,
+        received_unit_cost,new_weighted_unit_cost)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,5,10,99,100,160,120)`,
+      [randomUUID(),orderId,lineId,actor.product,actor.org,storeId,actor.user],
+      '23514',
+    );
+    await asTenant(actor,()=>db.query(
+      'SELECT * FROM public.purchase_receipt_cost_history WHERE receipt_id=$1',
+      [receiptId],
+    ),{code:'42501'});
+    await asTenant(actor,()=>db.query(journalInsert,[
+      randomUUID(),orderId,lineId,actor.product,actor.org,storeId,actor.user,
+    ]),{code:'42501'});
+    assert.equal((await db.query(
+      'SELECT count(*)::int AS n FROM public.purchase_receipt_cost_history',
+    )).rows[0].n,1);
+    console.log('MKP-008 native journal DDL PASS: insert, UUID unique, stock check, append-only and denied authenticated access');
+  } finally {
+    await db.query('ROLLBACK TO SAVEPOINT mkp008_cost_history_probe');
+    await db.query('RELEASE SAVEPOINT mkp008_cost_history_probe');
+  }
+
   // Test both review-only receipt SQL candidates in a disposable savepoint.
   // This does not install a migration or modify production.
   await db.query('SAVEPOINT purchase_receipt_probe');
