@@ -61,7 +61,7 @@ END $$;
 
 -- Synthetic cross-tenant journal insert must be refused by composite FK.
 -- Real tenant authorization is STILL the responsibility of the guarded RPC.
-DO $
+DO $$
 DECLARE denied boolean := false;
 BEGIN
   BEGIN
@@ -75,10 +75,10 @@ BEGIN
   IF NOT denied THEN
     RAISE EXCEPTION 'Cross-tenant journal row was accepted';
   END IF;
-END $;
+END $$;
 
 -- A plausible quantity balance must still fail if the computed WAC is wrong.
-DO $
+DO $$
 DECLARE denied boolean := false;
 BEGIN
   BEGIN
@@ -92,7 +92,7 @@ BEGIN
   IF NOT denied THEN
     RAISE EXCEPTION 'Incorrect weighted average journal row was accepted';
   END IF;
-END $;
+END $$;
 
 -- Simulate failed second receipt after a product update; PL/pgSQL
 -- exception subtransaction must roll back BOTH product and failed journal.
