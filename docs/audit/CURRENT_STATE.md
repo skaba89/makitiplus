@@ -111,8 +111,10 @@ Classés par gravité (perte d'argent ou de données, puis sécurité).
 
 Aucun score global n'est donné : il n'existe pas encore de méthode
 reproductible ni de mesures de production (latence de vente, taux de
-synchronisation, incidents, rétention). Les indicateurs sont à instrumenter
-d'abord (`COMMERCIAL_KPI_FRAMEWORK.md`, à créer).
+synchronisation, incidents, rétention). Le framework de mesure est créé
+(`docs/commercial/COMMERCIAL_KPI_FRAMEWORK.md` : définitions, requêtes SQL
+exactes, cadence) ; la première collecte de production reste à faire par le
+propriétaire — aucune valeur chiffrée n'existe encore.
 
 ## 7. Décisions attendues du propriétaire
 
@@ -125,6 +127,6 @@ d'abord (`COMMERCIAL_KPI_FRAMEWORK.md`, à créer).
 ## 8. Prochaines actions techniques (ordre proposé)
 
 1. ~~**Harnais PostgreSQL jetable en CI**~~ **Fait (PRs #220, #222, #224)** : harnais PostgreSQL jetable + stack Supabase natif, construction du schéma avec liste explicite des migrations non rejouables et adaptations justifiées (toute nouvelle défaillance bloque), courses SQL réelles de MKP-003 (atomicité, idempotence, concurrence, isolement tenant, sessions concurrentes) puis cash et supervision multi-sessions. Traite P0-4 et prépare P0-5.
-2. **Tests RLS inter-organisations sur ce harnais — faits par les courses réelles** : chaque course s'exécute sous des sessions authentifiées de deux organisations (organisation B rejetée 42501 et incapable de lire ou écrire les lignes de A, PRs #220, #222, #224) ; reste à étendre aux tables non sondées.
+2. **Tests RLS inter-organisations sur ce harnais — faits par les courses réelles** : chaque course s'exécute sous des sessions authentifiées de deux organisations (organisation B rejetée 42501 et incapable de lire ou écrire les lignes de A, PRs #220, #222, #224) ; l'extension aux cinq tables métier critiques (products, customers, sales, sale_items, stock_movements : faits pg_catalog ENABLE+FORCED, forge 42501, lectures et écritures inter-organisations refusées) est le probe natif en revue (#227, 2026-11-30).
 3. Rendre le schéma reconstructible (P0-5, adaptations documentées ci-dessus), puis drill de restauration MKP-005 (décision et coût propriétaire).
-4. Stabiliser les 2 E2E instables (cause, pas suppression).
+4. ~~Stabiliser les 2 E2E instables~~ : aucun échec e2e mesuré sur les 100 derniers runs CI (vérifié 2026-11-30) ; la cause historique n'est pas reproductible depuis la stabilisation #225–#229 — l'item reste ouvert en collecte de données, sans correctif aveugle.
