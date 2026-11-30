@@ -57,7 +57,7 @@ export async function testRlsBatch3Real(db, connect) {
   // The admin roles both fixture policies rely on come from batch 2. Assert
   // rather than duplicate: a duplicate would mask a probe-ordering accident.
   const { rows: roles } = await db.query(
-    `SELECT user_id FROM public.user_roles WHERE user_id = ANY($1::text[]) AND role = 'admin'::app_role`,
+    `SELECT user_id FROM public.user_roles WHERE user_id = ANY($1::uuid[]) AND role = 'admin'::app_role`,
     [[a, b]]);
   assert.ok(roles.length >= 2, 'batch-3 fixture users must already carry the admin role (batch 2 runs first)');
 
