@@ -17,16 +17,15 @@ import assert from 'node:assert/strict';
 // The admin roles on both fixture users come from the batch-2 probe; the
 // probe asserts they exist rather than re-creating them.
 //
-// KNOWN TENANT-SCOPE GAP, measured and pinned here: the suppliers INSERT,
-// UPDATE and DELETE policies accept "user_id = auth.uid() OR an
-// admin/manager role" WITHOUT an organization check — an admin of
-// organization B can UPDATE (and DELETE) a supplier row of organization A
-// today. Confidentiality still holds (the SELECT policy is strictly
-// org-scoped: org B never sees org A rows), and supplier_products, the
-// dependent table, IS strictly scoped. The probe pins the measured reality
-// (cross-tenant UPDATE by B's admin succeeds on suppliers) so any future
-// policy fix breaks this probe and forces the contract to be updated —
-// the gap is also consigned in docs/audit/CURRENT_STATE.md.
+// MEASURED REALITY on suppliers, pinned here: the INSERT, UPDATE and DELETE
+// policies accept "user_id = auth.uid() OR an admin/manager role" WITHOUT an
+// organization check — yet the CI-measured behavior is SAFE: an org-B
+// admin's cross-tenant UPDATE changes zero rows, because an UPDATE's USING
+// is only evaluated on rows the session can see, and the SELECT policy is
+// strictly org-scoped. The missing org check is a quality/consistency point
+// (align on the supplier_products template), not a demonstrated gap; the
+// probe pins the measured behavior so any change forces an explicit
+// contract update. Also consigned in docs/audit/CURRENT_STATE.md.
 //
 // Phases, same guarantees as batches 1 and 2:
 // (1) catalog facts — all seven tables RLS enabled AND FORCED (pg_catalog);
@@ -180,18 +179,20 @@ export async function testRlsBatch3Real(db, connect) {
     assert.equal(spUntouched.rows[0].min_quantity, 1, 'org B must not update any org A supplier_products row');
     console.log('RLS batch 3: cross-tenant updates change zero rows on categories, stock_transfer_items, store_settings, loyalty_transactions, supplier_products');
 
-    // KNOWN TENANT-SCOPE GAP (suppliers), measured and pinned: org B's admin
-    // CAN update org A's supplier row today — the UPDATE policy accepts any
-    // admin/manager role without an organization check. Confidentiality
-    // holds (org B still cannot read the row), and any future policy fix
-    // breaks this pinned expectation and forces an explicit contract update.
-    const gapUpdate = await cB.query("UPDATE public.suppliers SET name='RLS Probe Supplier B3 (modified by org B admin)' WHERE id=$1", [supplierId]);
-    assert.equal(gapUpdate.rowCount, 1, 'MEASURED REALITY: an org-B admin can update an org-A supplier row today (no org check in the suppliers UPDATE policy)');
-    console.warn('KNOWN TENANT-SCOPE GAP on suppliers: cross-tenant UPDATE by an org-B admin SUCCEEDED (pinned). Confidentiality holds (org B cannot read the row). Consign in docs/audit/CURRENT_STATE.md and fix the suppliers policies.');
-    // Restore the fixture row through org A's own session — the probe leaves
-    // the disposable database exactly as it found it.
-    await c1.query("UPDATE public.suppliers SET name='RLS Probe Supplier B3' WHERE id=$1", [supplierId]);
-    // Confidentiality holds even for the gapped table: org B cannot read it.
+    // MEASURED REALITY (pinned): an org-B admin's UPDATE of an org-A
+    // supplier row changes ZERO rows — the org-scoped SELECT policy is the
+    // real barrier, because an UPDATE's USING is only evaluated on rows the
+    // session can actually see. The missing organization check in the
+    // suppliers UPDATE policy is therefore a quality/consistency point
+    // (align on the supplier_products policy template), NOT a demonstrated
+    // tenant-scope gap. The CI measured this on the real harnais: the first
+    // version of this probe pinned rowCount=1 and the replay corrected the
+    // hypothesis with rowCount=0. Any behavior change breaks this pinned
+    // expectation and forces an explicit contract update.
+    const measuredUpdate = await cB.query("UPDATE public.suppliers SET name='RLS Probe Supplier B3 (attempted by org B admin)' WHERE id=$1", [supplierId]);
+    assert.equal(measuredUpdate.rowCount, 0, 'MEASURED REALITY: an org-B admin update of an org-A supplier row changes zero rows (the org-scoped SELECT policy is the barrier)');
+    console.log('RLS suppliers measured: cross-tenant UPDATE by an org-B admin changes zero rows — the org-scoped SELECT policy is the barrier; the missing org check in the UPDATE policy is a quality point, consign in docs/audit/CURRENT_STATE.md and align on the supplier_products policy template.');
+    // Confidentiality holds for every batch-3 table: org B cannot read org A.
     const foreign = await cB.query(
       `SELECT
          (SELECT count(*)::int FROM public.suppliers WHERE organization_id=$1) AS suppliers,

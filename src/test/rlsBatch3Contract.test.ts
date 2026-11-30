@@ -8,13 +8,13 @@
  * own-organization writes visible, cross-tenant forgery rejected 42501,
  * cross-tenant updates changing zero rows, cross-tenant reads empty.
  *
- * It also pins the measured tenant-scope gap on suppliers: the INSERT,
- * UPDATE and DELETE policies accept an admin/manager role without an
- * organization check, so an org-B admin can UPDATE an org-A supplier row
- * today. The probe asserts that measured reality (any policy fix breaks
- * this contract and forces an explicit update), asserts confidentiality
- * still holds (org B cannot read the row), and the gap is consigned in
- * docs/audit/CURRENT_STATE.md.
+ * It also pins the CI-measured reality on suppliers: the INSERT, UPDATE
+ * and DELETE policies lack an organization check, yet a cross-tenant
+ * UPDATE by an org-B admin changes ZERO rows — the strictly org-scoped
+ * SELECT policy is the barrier (USING is only evaluated on visible rows).
+ * The missing check is a quality point, not a demonstrated gap; the probe
+ * asserts that measured behavior so any change breaks the contract and
+ * forces an explicit update. Consigned in docs/audit/CURRENT_STATE.md.
  */
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
@@ -50,12 +50,14 @@ describe("RLS batch 3 probe contract", () => {
     expect(script).toContain("forged organization_id inserts rejected (42501)");
   });
 
-  it("pins the measured suppliers tenant-scope gap and asserts confidentiality still holds", () => {
-    expect(script).toContain("KNOWN TENANT-SCOPE GAP on suppliers");
-    expect(script).toContain("MEASURED REALITY: an org-B admin can update an org-A supplier row today");
+  it("pins the CI-measured cross-tenant guarantee on suppliers and asserts confidentiality still holds", () => {
+    expect(script).toContain("MEASURED REALITY: an org-B admin update of an org-A supplier row changes zero rows");
+    expect(script).toContain("the org-scoped SELECT policy is the barrier");
     expect(script).toContain("Consign in docs/audit/CURRENT_STATE.md");
     // The pinned expectation must be explicit, not a silent pass.
-    expect(script).toContain("gapUpdate.rowCount, 1");
+    expect(script).toContain("measuredUpdate.rowCount, 0");
+    // The corrected measurement must not keep the refuted gap language.
+    expect(script).not.toContain("KNOWN TENANT-SCOPE GAP");
   });
 
   it("stays deterministic and disposable (dedicated fixture UUIDs, no cleanup statements)", () => {
