@@ -262,7 +262,7 @@ const PurchaseOrders = () => {
         p_image_url: undefined,
         p_is_active: true,
       });
-      if (error) return [];
+      if (error) throw error;
 
       // Mettre à jour la ligne avec le nouveau produit
       const newItems = [...formItems];
@@ -376,7 +376,7 @@ const PurchaseOrders = () => {
         .from("purchase_orders")
         .update({ status, updated_at: new Date().toISOString() })
         .eq("id", id);
-      if (error) return [];
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["purchase-orders"] });
@@ -399,7 +399,7 @@ const PurchaseOrders = () => {
         .from("purchase_orders")
         .delete()
         .eq("id", id);
-      if (error) return [];
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["purchase-orders"] });

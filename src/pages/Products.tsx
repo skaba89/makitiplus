@@ -169,7 +169,7 @@ const Products = () => {
         p_is_active: product.is_active ?? true,
       });
 
-      if (error) return [];
+      if (error) throw error;
 
       // Fetch the created product for cache update
       const { data: newProduct, error: fetchError } = await supabase
@@ -217,7 +217,7 @@ const Products = () => {
         .select()
         .single();
 
-      if (error) return [];
+      if (error) throw error;
       return data;
     },
     onSuccess: () => {
@@ -244,7 +244,7 @@ const Products = () => {
   const deleteProductMutation = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("products").delete().eq("id", id);
-      if (error) return [];
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
