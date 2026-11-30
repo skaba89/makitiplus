@@ -112,7 +112,7 @@ const Suppliers = () => {
 
   // ─── Récupération des produits (pour compter par fournisseur) ─────────────
   const { data: products } = useQuery({
-    queryKey: ["products", user?.id, effectiveOrgId],
+    queryKey: ["products", "by-supplier", user?.id, effectiveOrgId],
     queryFn: async () => {
       let query = supabase
         .from("products")
