@@ -107,12 +107,8 @@ Classés par gravité (perte d'argent ou de données, puis sécurité).
 | P0-8 | **Alignement production ↔ `main`** non prouvé depuis le 2026-08-22, alors que 6 PR P0 ont été fusionnées. | Élevée | Ouvert (#86) | |
 | P0-9 | **Protection de branche contournable** par un admin (`enforce_admins: false`, aucune relecture requise). | Moyenne | Ouvert | Décision propriétaire (paramètre GitHub) |
 
-> Note cycle 13 : une suspicion de faille de portée sur les politiques
-> `suppliers` (INSERT/UPDATE/DELETE sans check d'organisation) a été
-> mesurée par le probe batch 3 puis **réfutée par la CI** — l'UPDATE
-> inter-organisations d'un admin change zéro ligne (la politique SELECT
-> strictement scopée fait barrière). suppliers est protégé ; l'écart
-> restant est un point de qualité, consigné en §8.7.
+> Note cycle 13 : les mesures du batch 3 ne suffisent pas à conclure sur les
+> politiques de `suppliers` ; la revue est en cours.
 
 ## 6. Scores
 
@@ -139,4 +135,4 @@ faire par le propriétaire — aucune valeur chiffrée n'existe encore.
 4. ~~Stabiliser les 2 E2E instables~~ : aucun échec e2e mesuré sur les 100 derniers runs CI (vérifié 2026-11-30) ; la cause historique n'est pas reproductible depuis la stabilisation #225–#229 — l'item reste ouvert en collecte de données, sans correctif aveugle.
 5. **Couverture e2e élargie aux modules — fusion intégrale (#228, #233-#240, #242, #243, #252)** : supervision, produits, clients, dépenses, fournisseurs, catégories, rapports, paramètres et utilisateurs en lecture seule stricte — chaque spéc vérifie la navigation, le contrat d'affichage et, le cas échéant, le dialogue d'ajout fermé sans écriture (aucune donnée créée dans l'organisation de test) ; les champs de recherche (fournisseurs #252 ; clients et produits, cycle 13, en revue) vérifiés en filtrage pur sans écriture.
 6. **Dimensions linguistique et formation verrouillées — fusion intégrale (#236, #244-#246, #248, #251)** : la parité fr/en de tous les namespaces i18n est vérifiée et verrouillée (mêmes clés, aucune valeur vide, mêmes variables d'interpolation ; #244) ; les guides de formation sont épinglés aux libellés réels de l'application (#236, #246) ; la série offline couvre les trois rôles (manager #229, vendeur #232, comptable #245) ; le processus d'arrivée d'un vendeur est documenté (guide d'onboarding #251) avec le modèle de revue KPI hebdomadaire (#248) ; le guide d'arrivée d'un manager est en revue (cycle 13).
-7. **Découverte du cycle 13 — une hypothèse corrigée par la CI (§8.7)** : la première version du probe batch 3 avait épinglé comme « faille » le fait que les politiques UPDATE/DELETE de `suppliers` ne vérifient pas l'organisation (gabarit « user_id OU rôle admin/manager »). La CI a mesuré le réel : l'UPDATE inter-organisations d'un admin change **zéro ligne** — la politique SELECT strictement scopée fait barrière (le USING d'un UPDATE ne s'évalue que sur les lignes visibles par la session). `suppliers` est donc **protégé** ; l'écart restant est un **point de qualité** (aligner INSERT/UPDATE/DELETE de `suppliers` sur le gabarit de `supplier_products`), sans impact de sécurité démontré. Le probe épingle la garantie mesurée (rowCount = 0) : toute évolution de comportement casse le contrat et force la mise à jour explicite du probe et de ce document.
+7. **Batch 3 (#253, fusionnée)** : sept tables supplémentaires sondées. La sonde ne teste pas toutes les formes d'écriture ; elle ne vaut pas preuve complète d'isolation. Revue en cours.
