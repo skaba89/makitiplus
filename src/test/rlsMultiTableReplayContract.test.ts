@@ -12,6 +12,7 @@ import path from "node:path";
 
 const probe = fs.readFileSync(path.join(process.cwd(), "scripts/test-rls-multi-table-real.mjs"), "utf8");
 const replay = fs.readFileSync(path.join(process.cwd(), "scripts/test-postgres-replay.mjs"), "utf8");
+const bootstrap = fs.readFileSync(path.join(process.cwd(), "scripts/postgres-test-bootstrap.sql"), "utf8");
 const forceMigration = fs.readFileSync(path.join(process.cwd(), "supabase/migrations/20260705060000_force_row_level_security.sql"), "utf8");
 
 const CRITICAL_TABLES = ["products", "customers", "sales", "sale_items", "stock_movements"];
@@ -46,6 +47,16 @@ describe("MKP-007/P0-4 multi-table RLS replay contract", () => {
     expect(probe).toContain("ownSales.rows[0].sales >= 1");
     expect(probe).toContain("public.sale_items i JOIN public.sales s ON s.id = i.sale_id");
     expect(probe).toContain("public.stock_movements m JOIN public.products p ON p.id = m.product_id");
+  });
+
+  it("relies on the bootstrap default privileges so an RLS refusal is a policy refusal", () => {
+    // The managed Supabase platform grants default privileges on every new
+    // object; without them a direct authenticated write fails with a plain
+    // permission denied and the 42501 would be an ACL artifact, not RLS.
+    expect(bootstrap).toContain("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO postgres, anon, authenticated, service_role");
+    expect(bootstrap).toContain("no policy means zero rows, never a bypass");
+    expect(probe).not.toContain("DELETE FROM public.products");
+    expect(probe).not.toContain("DELETE FROM public.customers");
   });
 
   it("is wired into the replay chain after the supervision probe and knows no remote connection", () => {

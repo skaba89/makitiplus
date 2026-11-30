@@ -12,9 +12,11 @@ import assert from 'node:assert/strict';
 // a cross-tenant UPDATE changes zero rows, rows of org A are invisible to
 // org B (including the sales and their line items created by the cash
 // probe), and the legitimate own-organization write stays visible only to
-// its org. Deterministic: dedicated fixture UUIDs are cleaned before use
-// (the replay connection bypasses RLS as superuser, by design of the
-// disposable database — the sessions under test never do).
+// its org. Deterministic: dedicated fixture UUIDs that nothing else creates,
+// on a disposable fresh database (no cleanup needed). Direct authenticated
+// writes are exercised exactly like production does: the bootstrap grants
+// the managed-platform default privileges, so an RLS refusal here is a
+// policy refusal, never a missing ACL.
 export async function testRlsMultiTableReal(db, connect) {
   const a = '10000000-0000-4000-8000-000000000001';
   const oa = '20000000-0000-4000-8000-000000000001';
@@ -46,9 +48,7 @@ export async function testRlsMultiTableReal(db, connect) {
   }
   const c1 = await session(a), cB = await session(b);
   try {
-    // Phase 2 — runtime behavior. Dedicated fixtures, cleaned beforehand.
-    await db.query('DELETE FROM public.products WHERE id=$1', [productId]);
-    await db.query('DELETE FROM public.customers WHERE id=$1', [customerId]);
+    // Phase 2 — runtime behavior. Dedicated fixture UUIDs (fresh database).
     // Own-organization write stays allowed and visible to its own org.
     await c1.query(
       `INSERT INTO public.products (id, user_id, organization_id, store_id, name, price, stock_quantity)
