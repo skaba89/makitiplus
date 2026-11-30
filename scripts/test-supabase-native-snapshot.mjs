@@ -1167,6 +1167,8 @@ try {
     // MKP-004 lot T (#223): new table + consolidated view, no definer-rights,
     // org default filled server-side; exercised and rolled back like the rest.
     ['20261129210000_offline_queue_snapshots_supervision.sql','eb3c7ad73bb558dcbda92ccc2cb817f3f028e00066406c7013de0913c2e217a5'],
+    // MKP-P0-006 (#261): two CREATE OR REPLACE bodies, same signatures and grants.
+    ['20261130210000_stock_ledger_and_credit_payment_integrity.sql','87d1ba39a0816e19f000c853e266c79c5fb35aca5178dddb18f0f51149e85268'],
   ];
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');
   const policyState=async()=> (await db.query(`SELECT p.polname, c.relname, p.polcmd, p.polroles,

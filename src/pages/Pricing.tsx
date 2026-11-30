@@ -6,7 +6,10 @@
  */
 
 import { useTranslation } from "react-i18next";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePlans, useSubscription } from "@/hooks/useSubscription";
+import { Header } from "@/components/landing/Header";
+import { Footer } from "@/components/landing/Footer";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useNavigate } from "react-router-dom";
@@ -35,6 +38,7 @@ const FEATURE_LABEL_KEYS: Record<string, string> = {
 
 export default function Pricing() {
   const { t } = useTranslation("pricing");
+  useDocumentTitle("Tarifs");
   const { data: plans, isLoading } = usePlans();
   const { user } = useAuth();
   const { data: subscription } = useSubscription();
@@ -49,7 +53,9 @@ export default function Pricing() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
+    <>
+    <Header />
+    <main className="min-h-screen bg-background pt-16 sm:pt-20">
       {/* Header */}
       <div className="text-center pt-16 pb-8 px-4">
         <h1 className="text-4xl font-bold mb-4">
@@ -93,7 +99,9 @@ export default function Pricing() {
           </p>
         </div>
       </div>
-    </div>
+    </main>
+    <Footer />
+    </>
   );
 }
 
@@ -177,7 +185,7 @@ function PlanCard({ plan, highlight, isCurrent, onSelect }: PlanCardProps) {
         </Badge>
       )}
       {isEnterprise && (
-        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500">
+        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-800 text-white">
           {t("premium")}
         </Badge>
       )}
@@ -216,7 +224,7 @@ function PlanCard({ plan, highlight, isCurrent, onSelect }: PlanCardProps) {
               ) : (
                 <X className="h-4 w-4 text-muted-foreground/40 shrink-0" />
               )}
-              <span className={feature.included ? "" : "text-muted-foreground/50"}>
+              <span className={feature.included ? "" : "text-muted-foreground"}>
                 {feature.label}
               </span>
             </li>

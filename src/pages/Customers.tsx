@@ -128,7 +128,7 @@ const Customers = () => {
         insertData.organization_id = effectiveOrgId;
       }
       const { error } = await supabase.from("customers").insert(insertData as never);
-      if (error) return [];
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });
@@ -145,7 +145,7 @@ const Customers = () => {
   const updateMutation = useMutation({
     mutationFn: async ({ id, ...data }: CustomerUpdateParams) => {
       const { error } = await supabase.from("customers").update(data).eq("id", id);
-      if (error) return [];
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });
@@ -163,7 +163,7 @@ const Customers = () => {
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("customers").delete().eq("id", id);
-      if (error) return [];
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });

@@ -133,7 +133,7 @@ const Categories = () => {
         .select()
         .single();
 
-      if (error) return [];
+      if (error) throw error;
       return data;
     },
     onSuccess: () => {
@@ -164,7 +164,7 @@ const Categories = () => {
         .select()
         .single();
 
-      if (error) return [];
+      if (error) throw error;
       return data;
     },
     onSuccess: () => {
@@ -189,7 +189,7 @@ const Categories = () => {
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("categories").delete().eq("id", id);
-      if (error) return [];
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["categories"] });

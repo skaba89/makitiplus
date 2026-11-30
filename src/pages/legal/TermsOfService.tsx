@@ -1,3 +1,4 @@
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Header } from "@/components/landing/Header";
 import { Footer } from "@/components/landing/Footer";
 
@@ -10,6 +11,7 @@ import { Footer } from "@/components/landing/Footer";
  * espaces réservés pour l'identité légale de l'entreprise.
  */
 export default function TermsOfService() {
+  useDocumentTitle("Conditions générales d'utilisation");
   return (
     <div className="min-h-screen bg-background">
       <Header />
