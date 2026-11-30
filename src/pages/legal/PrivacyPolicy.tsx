@@ -1,3 +1,4 @@
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Header } from "@/components/landing/Header";
 import { Footer } from "@/components/landing/Footer";
 
@@ -16,6 +17,7 @@ import { Footer } from "@/components/landing/Footer";
  * (le site vitrine public n'est pas encore internationalisé).
  */
 export default function PrivacyPolicy() {
+  useDocumentTitle("Politique de confidentialité");
   return (
     <div className="min-h-screen bg-background">
       <Header />

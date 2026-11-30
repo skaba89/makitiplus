@@ -112,7 +112,7 @@ const Suppliers = () => {
 
   // ─── Récupération des produits (pour compter par fournisseur) ─────────────
   const { data: products } = useQuery({
-    queryKey: ["products", user?.id, effectiveOrgId],
+    queryKey: ["products", "by-supplier", user?.id, effectiveOrgId],
     queryFn: async () => {
       let query = supabase
         .from("products")
@@ -157,7 +157,7 @@ const Suppliers = () => {
         insertData.organization_id = effectiveOrgId;
       }
       const { error } = await supabase.from("suppliers").insert(insertData as never);
-      if (error) return [];
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["suppliers"] });
@@ -184,7 +184,7 @@ const Suppliers = () => {
         .from("suppliers")
         .update(updateFields)
         .eq("id", id);
-      if (error) return [];
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["suppliers"] });
@@ -211,7 +211,7 @@ const Suppliers = () => {
         .from("suppliers")
         .delete()
         .eq("id", id);
-      if (error) return [];
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["suppliers"] });
@@ -238,7 +238,7 @@ const Suppliers = () => {
         .from("suppliers")
         .update({ is_active })
         .eq("id", id);
-      if (error) return [];
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["suppliers"] });
