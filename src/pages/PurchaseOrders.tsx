@@ -174,7 +174,7 @@ const PurchaseOrders = () => {
 
   // ─── Fetch purchase orders ───────────────────────────────────
   const { data: orders, isLoading } = useQuery({
-    queryKey: ["purchase-orders", user?.id, statusFilter],
+    queryKey: ["purchase-orders", user?.id, effectiveOrgId, statusFilter],
     queryFn: async () => {
       let query = supabase
         .from("purchase_orders")
@@ -200,7 +200,7 @@ const PurchaseOrders = () => {
 
   // ─── Fetch suppliers for form ────────────────────────────────
   const { data: suppliers } = useQuery({
-    queryKey: ["suppliers", user?.id, effectiveOrgId],
+    queryKey: ["suppliers", "active-lookup", user?.id, effectiveOrgId],
     queryFn: async () => {
       let query = supabase
         .from("suppliers")
