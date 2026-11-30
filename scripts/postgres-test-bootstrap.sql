@@ -15,3 +15,13 @@ CREATE PUBLICATION supabase_realtime;
 GRANT USAGE ON SCHEMA auth, storage TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION auth.uid(), auth.role() TO anon, authenticated, service_role;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
+-- Default privileges the managed Supabase platform grants to the roles that
+-- create objects (postgres). Without them the replay would reject every
+-- direct authenticated write the real application performs (the POS inserts
+-- products, customers and sales through the authenticated role), and an RLS
+-- refusal would be indistinguishable from a missing ACL. The front line
+-- stays the RLS policies: every user-facing table is ENABLE + FORCED
+-- (20260705060000), so no policy means zero rows, never a bypass.
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO postgres, anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO postgres, anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO postgres, anon, authenticated, service_role;
