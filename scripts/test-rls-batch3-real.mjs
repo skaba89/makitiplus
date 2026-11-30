@@ -114,7 +114,7 @@ export async function testRlsBatch3Real(db, connect) {
       [supplierProductId, supplierId, productId, oa, a]);
     await c1.query(
       `INSERT INTO public.stock_transfers (id, organization_id, transfer_number, from_store_id, to_store_id)
-       VALUES ($1,$2,'RLS-B3-0001',$3,$4)`,
+       VALUES ($1,$2,'TRF-RLS-B3-0001',$3,$4)`,
       [transferId, oa, storeA1, storeA2]);
     await c1.query(
       `INSERT INTO public.stock_transfer_items (id, transfer_id, product_name, quantity) VALUES ($1,$2,'RLS Probe Product B3',5)`,
@@ -151,7 +151,7 @@ export async function testRlsBatch3Real(db, connect) {
     await assert.rejects(
       cB.query(
         `INSERT INTO public.stock_transfers (id, organization_id, transfer_number, from_store_id, to_store_id)
-         VALUES ($1,$2,'RLS-B3-FORGED',$3,$4)`,
+         VALUES ($1,$2,'TRF-RLS-B3-FORGED',$3,$4)`,
         ['9e000000-0000-4000-8000-000000000002', oa, storeA1, storeA2]),
       { code: '42501' });
     await assert.rejects(
