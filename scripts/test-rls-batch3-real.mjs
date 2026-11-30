@@ -191,7 +191,7 @@ export async function testRlsBatch3Real(db, connect) {
     // expectation and forces an explicit contract update.
     const measuredUpdate = await cB.query("UPDATE public.suppliers SET name='RLS Probe Supplier B3 (attempted by org B admin)' WHERE id=$1", [supplierId]);
     assert.equal(measuredUpdate.rowCount, 0, 'MEASURED REALITY: an org-B admin update of an org-A supplier row changes zero rows (the org-scoped SELECT policy is the barrier)');
-    console.log('RLS suppliers measured: cross-tenant UPDATE by an org-B admin changes zero rows — the org-scoped SELECT policy is the barrier; the missing org check in the UPDATE policy is a quality point, consign in docs/audit/CURRENT_STATE.md and align on the supplier_products policy template.');
+    console.log('RLS suppliers measured: cross-tenant UPDATE by an org-B admin changes zero rows — the org-scoped SELECT policy is the barrier; the missing org check in the UPDATE policy is a quality point. Consign in docs/audit/CURRENT_STATE.md and align on the supplier_products policy template.');
     // Confidentiality holds for every batch-3 table: org B cannot read org A.
     const foreign = await cB.query(
       `SELECT
