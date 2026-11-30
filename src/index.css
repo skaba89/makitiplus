@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Système de design MalikiPlus - Inspiré Afrique */
+/* Système de design MakitiPlus - Inspiré Afrique */
 
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -19,7 +19,7 @@
     --popover-foreground: 20 30% 12%;
 
     /* Terracotta - Couleur principale vibrante */
-    --primary: 16 80% 50%;
+    --primary: 16 80% 40%;
     --primary-foreground: 0 0% 100%;
 
     /* Sable doré - Secondaire */
@@ -27,22 +27,22 @@
     --secondary-foreground: 20 30% 20%;
 
     /* Vert succès - Confiance financière */
-    --success: 152 60% 42%;
+    --success: 152 65% 27%;
     --success-foreground: 0 0% 100%;
 
     /* Tons neutres */
     --muted: 30 15% 94%;
-    --muted-foreground: 20 10% 45%;
+    --muted-foreground: 20 12% 36%;
 
     --accent: 38 70% 88%;
     --accent-foreground: 20 30% 15%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 0 72% 43%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 30 20% 88%;
     --input: 30 20% 88%;
-    --ring: 16 80% 50%;
+    --ring: 16 80% 40%;
 
     --radius: 1rem;
 
@@ -66,12 +66,12 @@
     /* Sidebar */
     --sidebar-background: 30 20% 97%;
     --sidebar-foreground: 20 30% 20%;
-    --sidebar-primary: 16 80% 50%;
+    --sidebar-primary: 16 80% 40%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 38 60% 92%;
     --sidebar-accent-foreground: 20 30% 15%;
     --sidebar-border: 30 20% 90%;
-    --sidebar-ring: 16 80% 50%;
+    --sidebar-ring: 16 80% 40%;
   }
 
   .dark {

@@ -145,3 +145,26 @@ Cette section complète la collecte du 2 novembre. **Les prix ci-dessous dépend
 3. Les écarts sur les prix Odoo, Loyverse et Lightspeed dans les sections historiques restent des captures/contextes différents. **Cette section n'efface pas les anciennes observations**, elle les précise.
 4. Prochaine expérience comparative : 2 appareils, 2 vendeurs, 1 dernier article, déconnexion de 48 h, même vente rejouée 5 fois, redémarrage, mise à jour PWA, client crédité, export complet, restauration sur instance isolée. Publier les résultats et incidents, pas uniquement « test passé ».
 5. **Kivo** reste non identifié avec certitude ; aucune comparaison chiffrée ne lui est attribuée.
+
+---
+
+## Vérification additionnelle — 2026-11-30
+
+**Correction de la synthèse (§1)** : l'affirmation « aucun acteur n'associe hors-ligne, crédit client, mobile money, prix en GNF et support local » n'est plus défendable. Elle visait les acteurs mondiaux ; des acteurs guinéens et ouest-africains se positionnent sur ce terrain. Leurs promesses sont déclaratives et n'ont pas été essayées.
+
+| Acteur | Constat sur le site de l'éditeur | Source |
+|---|---|---|
+| **GESTION** (Guinée) | 260 000 / 290 000 / 350 000 GNF HT par mois (1 magasin et 1 utilisateur ; 1-2 magasins et 1-5 utilisateurs ; 1-3 magasins, utilisateurs illimités). Hors connexion, crédit client, journal OHADA, reprise et formation incluses. API Orange Money non précisée | https://gestioncaisse.net/ |
+| **KoriPOS** (Afrique de l'Ouest) | 8 000 / 15 000 / 45 000 FCFA par mois ou licence unique. Hors-ligne, Wave, Orange, MTN, Moov dans la caisse, SYSCOHADA, boutique en ligne. Affiche le franc guinéen ; paiement mobile en Guinée non confirmé | https://koripos.com/ |
+| **Yorine Facture+** (Guinée) | Facturation, mode hors-ligne annoncé ; prix contradictoires selon les pages (extraits de recherche, non relus à la source) | https://yorine.app/guinee/ |
+| **Selix** (Guinée) | POS, stock, finance ; aucun prix (extrait de recherche) | https://www.selix.app/ |
+| Odoo | Standard 19,90 € (annuel) ou 24,90 € ; Custom 35,90 € ou 44,90 € ; une application gratuite | https://www.odoo.com/pricing |
+| Bumpa | 15 000 / 30 000 NGN par trimestre, commandes hors site incluses | https://www.getbumpa.com/pricing |
+| Square | Cartes : 8 pays, aucun en Afrique | https://squareup.com/help/us/en/article/4956-international-availability |
+| Poster POS | 29 / 49 / 69 USD par mois (moins en annuel) ; restauration | https://joinposter.com/en/pricing |
+| Zoho Inventory | 0 / 29 / 79 / 129 / 249 USD par mois en annuel ; caisse et hors-ligne non mentionnés | https://www.zoho.com/inventory/pricing/ |
+| SumUp POS | Prix et hors-ligne non affichés ; aucun pays africain dans le sélecteur | https://www.sumup.com/en-gb/point-of-sale/ |
+| ERPNext POS | Fidélité et paiements multiples ; hors-ligne non documenté sur la page | https://docs.frappe.io/erpnext/user/manual/en/point-of-sales |
+| Loyverse | Page tarifs inaccessible (HTTP 403) : données de novembre conservées | https://loyverse.com/pricing |
+
+**Conséquences** : 1) OHADA (#100) et Mobile Money (#96) deviennent des prérequis de parité, pas des différenciateurs. 2) Le prix en GNF (#97) se compare à 260 000-350 000 GNF par mois. 3) La différenciation restante est la fiabilité **prouvée** (zéro perte mesurée, restauration testée) et la réversibilité (#99). 4) Essayer GESTION et KoriPOS avant de fixer l'offre.
