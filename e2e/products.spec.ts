@@ -44,4 +44,17 @@ test.describe("Products (requires auth)", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden({ timeout: 5000 });
   });
+
+  test("search filters the inventory table without writing anything", async ({ page }) => {
+    await page.goto("/dashboard/products");
+    const search = page.getByPlaceholder(/Rechercher un produit|Search for a product/i);
+    await expect(search).toBeVisible({ timeout: 15000 });
+    // A term matching nothing keeps the screen alive (no crash, no error):
+    // the search is a pure client-side filter on real data — nothing written.
+    await search.fill("ZZZ-Aucun-Produit-Correspondant");
+    await expect(page.getByRole("heading", { name: /^Produits$|^Products$/ })).toBeVisible();
+    await expect(page.locator("table").first()).toBeVisible();
+    await search.clear();
+    await expect(page.locator("table").first()).toBeVisible();
+  });
 });

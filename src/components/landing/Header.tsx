@@ -1,110 +1,61 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import { CONTACT_MAILTO, navLinks } from "./content";
 
 export const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user } = useAuth();
+  const close = () => setIsMenuOpen(false);
 
-  const navLinks = [
-    { name: "Fonctionnalités", href: "#features" },
-    { name: "Tarifs", href: "#pricing" },
-    { name: "Témoignages", href: "#testimonials" },
-    { name: "Contact", href: "#contact" },
-  ];
+  const actions = user ? (
+    <Button asChild><Link to="/dashboard" onClick={close}>Tableau de bord</Link></Button>
+  ) : (
+    <>
+      <Button asChild variant="ghost"><Link to="/auth" onClick={close}>Connexion</Link></Button>
+      <Button asChild><a href={CONTACT_MAILTO} onClick={close}>Démonstration</a></Button>
+    </>
+  );
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 glass">
+    <header className="fixed top-0 inset-x-0 z-50 bg-background border-b border-border safe-top">
       <div className="container-app">
         <div className="flex items-center justify-between h-16 sm:h-20">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-hero-gradient flex items-center justify-center">
-              <span className="text-xl font-bold text-primary-foreground">M</span>
-            </div>
-            <span className="text-xl font-bold">
-              Makiti<span className="text-gradient">Plus</span>
-            </span>
+          <Link to="/" className="flex items-center gap-2.5" aria-label="MakitiPlus, accueil">
+            <span className="w-9 h-9 rounded-md bg-primary text-primary-foreground grid place-items-center text-lg font-bold" aria-hidden="true">M</span>
+            <span className="text-xl font-bold">Makiti<span className="text-primary">Plus</span></span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {link.name}
-              </a>
+          <nav aria-label="Navigation principale" className="hidden lg:flex items-center gap-8">
+            {navLinks.map((l) => (
+              <a key={l.name} href={l.href} className="py-2 font-medium text-muted-foreground hover:text-foreground transition-colors">{l.name}</a>
             ))}
           </nav>
+          <div className="hidden lg:flex items-center gap-2">{actions}</div>
 
-          {/* Desktop CTA */}
-          <div className="hidden md:flex items-center gap-4">
-            {user ? (
-              <Link to="/dashboard">
-                <Button variant="default">Tableau de bord</Button>
-              </Link>
-            ) : (
-              <>
-                <Link to="/auth">
-                  <Button variant="ghost">Connexion</Button>
-                </Link>
-                <Link to="/auth">
-                  <Button variant="default">Essai gratuit</Button>
-                </Link>
-              </>
-            )}
-          </div>
-
-          {/* Mobile menu button */}
           <button
-            className="md:hidden p-2"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle menu"
+            type="button"
+            className="lg:hidden h-11 w-11 grid place-items-center rounded-md"
+            onClick={() => setIsMenuOpen((v) => !v)}
+            onKeyDown={(e) => e.key === "Escape" && close()}
+            aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-expanded={isMenuOpen}
+            aria-controls="menu-mobile"
           >
-            {isMenuOpen ? (
-              <X className="w-6 h-6" />
-            ) : (
-              <Menu className="w-6 h-6" />
-            )}
+            {isMenuOpen ? <X className="w-6 h-6" aria-hidden="true" /> : <Menu className="w-6 h-6" aria-hidden="true" />}
           </button>
         </div>
 
-        {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden py-4 border-t border-border animate-fade-in">
-            <nav className="flex flex-col gap-2">
-              {navLinks.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  className="px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {link.name}
-                </a>
+          <div id="menu-mobile" className="lg:hidden py-4 border-t border-border">
+            <nav aria-label="Navigation mobile" className="flex flex-col">
+              {navLinks.map((l) => (
+                <a key={l.name} href={l.href} onClick={close} className="px-2 py-3 font-medium">{l.name}</a>
               ))}
-              <div className="flex flex-col gap-2 mt-4 px-4">
-                {user ? (
-                  <Link to="/dashboard" onClick={() => setIsMenuOpen(false)}>
-                    <Button variant="default" className="w-full">Tableau de bord</Button>
-                  </Link>
-                ) : (
-                  <>
-                    <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
-                      <Button variant="outline" className="w-full">Connexion</Button>
-                    </Link>
-                    <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
-                      <Button variant="default" className="w-full">Essai gratuit</Button>
-                    </Link>
-                  </>
-                )}
-              </div>
             </nav>
+            <div className="flex flex-col gap-2 mt-3">{actions}</div>
           </div>
         )}
       </div>

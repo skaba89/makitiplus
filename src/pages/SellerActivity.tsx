@@ -140,7 +140,7 @@ export default function SellerActivity() {
         p_period_start: periodStart,
         p_period_end: periodEnd,
       });
-      if (error) return [];
+      if (error) throw error;
       return (data ?? []) as SellerPerformance[];
     },
     enabled: userRole === "super_admin" || userRole === "admin" || userRole === "manager",
@@ -158,7 +158,7 @@ export default function SellerActivity() {
         p_user_id: selectedSellerId ?? undefined,
         p_limit: 200,
       });
-      if (error) return [];
+      if (error) throw error;
       return (data ?? []) as SellerActivity[];
     },
     enabled:
