@@ -1,100 +1,54 @@
-import { 
-  ShoppingCart, 
-  Package, 
-  Smartphone, 
-  BarChart3, 
-  WifiOff, 
-  Users,
-  Receipt,
-  Shield
-} from "lucide-react";
+import { BarChart3, Package, ReceiptText, Store, Truck, Users, Wallet, WifiOff, type LucideIcon } from "lucide-react";
 
-const features = [
+const groups: { title: string; items: { icon: LucideIcon; title: string; text: string }[] }[] = [
   {
-    icon: ShoppingCart,
-    title: "Caisse tactile simple",
-    description: "Gros boutons, peu de texte. Parfait pour vendre vite même avec peu de formation.",
-    color: "bg-primary/10 text-primary",
+    title: "Au comptoir",
+    items: [
+      { icon: WifiOff, title: "Vente hors connexion", text: "File d'attente conservée sur l'appareil et écran de suivi des ventes non envoyées." },
+      { icon: ReceiptText, title: "Reçus", text: "Tickets 58 et 80 mm, PDF et partage par WhatsApp." },
+      { icon: Wallet, title: "Clôture de caisse", text: "Fond de caisse, écart constaté et validation par un responsable." },
+    ],
   },
   {
-    icon: Package,
-    title: "Gestion de stock",
-    description: "Alertes automatiques quand le stock est bas. Suivi des dates de péremption.",
-    color: "bg-success/10 text-success",
+    title: "En réserve",
+    items: [
+      { icon: Package, title: "Stock", text: "Seuils d'alerte, dates de péremption et historique des mouvements." },
+      { icon: Truck, title: "Achats", text: "Fournisseurs, bons de commande et réceptions partielles." },
+      { icon: Store, title: "Plusieurs magasins", text: "Un stock et des ventes suivis par magasin." },
+    ],
   },
   {
-    icon: Smartphone,
-    title: "Mobile Money intégré",
-    description: "Wave, Orange Money, M-Pesa, MTN... Tous les paiements en un seul endroit.",
-    color: "bg-accent text-accent-foreground",
-  },
-  {
-    icon: BarChart3,
-    title: "Rapports visuels",
-    description: "Graphiques simples pour comprendre vos ventes en un coup d'œil.",
-    color: "bg-secondary text-secondary-foreground",
-  },
-  {
-    icon: WifiOff,
-    title: "100% hors ligne",
-    description: "Fonctionne sans internet. Synchronise automatiquement quand le réseau revient.",
-    color: "bg-primary/10 text-primary",
-  },
-  {
-    icon: Users,
-    title: "Multi-vendeurs",
-    description: "Chaque vendeur a son code PIN. Suivez les performances de chacun.",
-    color: "bg-success/10 text-success",
-  },
-  {
-    icon: Receipt,
-    title: "Tickets & SMS",
-    description: "Imprimez ou envoyez les reçus par SMS/WhatsApp. Pas besoin de papier.",
-    color: "bg-accent text-accent-foreground",
-  },
-  {
-    icon: Shield,
-    title: "Données sécurisées",
-    description: "Sauvegarde automatique quotidienne. Vos données ne sont jamais perdues.",
-    color: "bg-secondary text-secondary-foreground",
+    title: "Au bureau",
+    items: [
+      { icon: Users, title: "Crédit client", text: "Solde par client, paiements partiels et historique." },
+      { icon: BarChart3, title: "Rapports", text: "Ventes, dépenses, marge et activité des vendeurs." },
+      { icon: Users, title: "Rôles", text: "Administrateur, manager, vendeur et comptable." },
+    ],
   },
 ];
 
-export const Features = () => {
-  return (
-    <section className="py-20 bg-muted/30">
-      <div className="container-app">
-        {/* Header */}
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <h2 className="text-3xl sm:text-4xl font-bold mb-4">
-            Tout ce qu'il faut pour{" "}
-            <span className="text-gradient">gérer votre commerce</span>
-          </h2>
-          <p className="text-lg text-muted-foreground">
-            Une solution complète pensée pour les réalités africaines : 
-            connexion instable, appareils basiques, utilisateurs non-techniciens.
-          </p>
+export const Features = () => (
+  <div className="container-app py-16 sm:py-20">
+    <h2 className="text-3xl sm:text-4xl font-bold tracking-tight max-w-2xl text-balance">
+      Du comptoir au bureau, les mêmes chiffres
+    </h2>
+    <div className="grid lg:grid-cols-3 gap-10 lg:gap-12 mt-10">
+      {groups.map((g) => (
+        <div key={g.title}>
+          <h3 className="font-bold text-lg border-b-2 border-primary pb-3">{g.title}</h3>
+          <ul className="divide-y divide-border">
+            {g.items.map((f) => (
+              <li key={f.title} className="flex gap-4 py-5">
+                <f.icon className="h-5 w-5 mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold">{f.title}</p>
+                  <p className="text-muted-foreground mt-1">{f.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
-
-        {/* Features grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {features.map((feature, index) => (
-            <div
-              key={feature.title}
-              className="card-elevated p-6 hover:shadow-medium transition-all duration-300 group animate-fade-in"
-              style={{ animationDelay: `${index * 0.1}s` }}
-            >
-              <div className={`w-14 h-14 rounded-2xl ${feature.color} flex items-center justify-center mb-4 transition-transform group-hover:scale-110`}>
-                <feature.icon className="w-7 h-7" />
-              </div>
-              <h3 className="text-lg font-bold mb-2">{feature.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {feature.description}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
+      ))}
+    </div>
+  </div>
+);
