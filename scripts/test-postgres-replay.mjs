@@ -5,6 +5,7 @@ import { testCreditTransactions } from './test-postgres-credit.mjs';
 import { testCreditConcurrencyReal } from './test-credit-concurrency-real.mjs';
 import { testCashConcurrencyReal } from './test-cash-concurrency-real.mjs';
 import { testOfflineQueueSupervisionReal } from './test-offline-queue-supervision-real.mjs';
+import { testRlsMultiTableReal } from './test-rls-multi-table-real.mjs';
 import { repairNames, repairHistoricalMigration } from './postgres-replay-repairs.mjs';
 
 // Intentionally no DATABASE_URL, PGHOST, or production credentials accepted.
@@ -89,6 +90,7 @@ try {
     await testCreditConcurrencyReal(client, openSession);
     await testCashConcurrencyReal(client, openSession);
     await testOfflineQueueSupervisionReal(client, openSession);
+    await testRlsMultiTableReal(client, openSession);
   }
 } finally {
   await client.end();
