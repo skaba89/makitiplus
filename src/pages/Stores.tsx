@@ -537,7 +537,7 @@ const Stores = () => {
       } else {
         // Supprimer l'organisation entière
         const { error } = await supabase.rpc("delete_organization", { p_organization_id: storeToDelete.id });
-        if (error) return [];
+        if (error) throw error;
         toast({ title: "Organisation supprimée", description: `"${storeToDelete.name}" et tous ses magasins ont été supprimés.` });
       }
       queryClient.invalidateQueries({ queryKey: ["stores"] });

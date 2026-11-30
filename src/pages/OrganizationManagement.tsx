@@ -144,7 +144,7 @@ export default function OrganizationManagement() {
         p_payment_reference: paymentReference.trim() || undefined,
         p_reason: reason,
       });
-      if (error) return [];
+      if (error) throw error;
       return data;
     },
     onSuccess: () => {
@@ -189,7 +189,7 @@ export default function OrganizationManagement() {
       const { error } = await supabase.rpc("delete_organization", {
         p_organization_id: orgToDelete.organization_id,
       });
-      if (error) return [];
+      if (error) throw error;
       toast({
         title: "Organisation supprimée",
         description: `"${orgToDelete.organization_name}" et toutes ses données ont été supprimés définitivement.`,

@@ -125,7 +125,7 @@ const SyncConflicts = () => {
         .from("sync_conflicts")
         .update({ acknowledged: true, acknowledged_at: new Date().toISOString() })
         .in("id", ids);
-      if (error) return [];
+      if (error) throw error;
       toast({ title: "Conflits acquittés", description: `${ids.length} entrée(s) marquée(s) comme lues` });
       load();
     } catch (e: unknown) {
@@ -142,7 +142,7 @@ const SyncConflicts = () => {
         .from("sync_conflicts")
         .update({ acknowledged: true, acknowledged_at: new Date().toISOString() })
         .eq("id", id);
-      if (error) return [];
+      if (error) throw error;
       load();
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : String(e);
