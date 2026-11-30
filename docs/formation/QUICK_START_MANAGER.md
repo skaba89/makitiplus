@@ -3,13 +3,13 @@
 À lire avant votre première semaine en tant que manager de boutique. Ce
 guide complète le guide d'onboarding vendeur (`QUICK_START_ONBOARDING.md`)
 : il suppose que vous savez vendre et clôturer, et couvre ce que vous
-seul pouvez faire — supervision, utilisateurs, rapports, arbitrages.
+pouvez faire en plus — supervision, rapports, approvisionnements.
 
 ## Avant le jour 1
 
 1. Lisez le guide d'onboarding vendeur : vous devez pouvoir faire tout ce
    qu'un vendeur fait, puisque vous le formerez.
-2. Lisez le guide offline manager (`OFFLINE_SALES_GUIDE_MANAGER.md`) : la
+2. Lisez le guide offline manager (`OFFLINE_SUPERVISION_GUIDE_MANAGER.md`) : la
    règle d'or s'affiche à l'écran pendant les pannes — ne vider **jamais**
    les données du site tant qu'une vente est en attente.
 3. Faites activer votre compte manager par le propriétaire ; un manager
@@ -17,14 +17,14 @@ seul pouvez faire — supervision, utilisateurs, rapports, arbitrages.
 
 ## Jour 1 — Supervision et repères
 
-1. Faites le tour de la Supervision : conflits de synchronisation,
-   sessions de caisse, activité des vendeurs. Un conflit appliqué en
-   silence est une régression — vous l'acquittez en le résolvant, jamais
-   en l'ignorant.
+1. Faites le tour de la supervision hors-ligne, des sessions de caisse et
+   de l'activité des vendeurs. Les conflits de synchronisation sont
+   réservés à l'administrateur : signalez-les-lui, ne les ignorez jamais.
 2. Repérez les rapports : votre activité et celle de vos vendeurs y est
    déjà visible. Considérez chaque chiffre comme un engagement.
-3. Créez les comptes de vos vendeurs avec leurs rôles réels. Un vendeur
-   ne doit pas porter un rôle manager « par commodité ».
+3. Demandez à l'administrateur de créer les comptes de vos vendeurs avec
+   leurs rôles réels (l'écran Utilisateurs lui est réservé). Un vendeur ne
+   doit pas porter un rôle manager « par commodité ».
 
 ## Jour 2 — La première clôture manager
 
@@ -60,7 +60,7 @@ seul pouvez faire — supervision, utilisateurs, rapports, arbitrages.
 | Situation | Qui |
 | --- | --- |
 | Écart de caisse ou conflit de synchronisation | Le propriétaire, avec le détail documenté |
-| Compte à créer, rôle à changer | Vous — et vous en rendez compte au propriétaire |
+| Compte à créer, rôle à changer | L'administrateur |
 | Panne longue au retour de la connexion | Le propriétaire ; la règle d'or tient |
 | Demande d'un nouveau KPI ou rapport | Le propriétaire — la définition passe d'abord par le framework |
 
