@@ -193,16 +193,19 @@ export async function testRlsBatch3Real(db, connect) {
     assert.equal(measuredUpdate.rowCount, 0, 'MEASURED REALITY: an org-B admin update of an org-A supplier row changes zero rows (the org-scoped SELECT policy is the barrier)');
     console.log('RLS suppliers measured: cross-tenant UPDATE by an org-B admin changes zero rows — the org-scoped SELECT policy is the barrier; the missing org check in the UPDATE policy is a quality point. Consign in docs/audit/CURRENT_STATE.md and align on the supplier_products policy template.');
     // Confidentiality holds for every batch-3 table: org B cannot read org A.
+    // stock_transfer_items carries no organization_id of its own — its
+    // tenant scope derives from the parent transfer, so the cross-tenant
+    // read is measured through the parent id.
     const foreign = await cB.query(
       `SELECT
          (SELECT count(*)::int FROM public.suppliers WHERE organization_id=$1) AS suppliers,
          (SELECT count(*)::int FROM public.supplier_products WHERE organization_id=$1) AS supplier_products,
          (SELECT count(*)::int FROM public.categories WHERE organization_id=$1) AS categories,
          (SELECT count(*)::int FROM public.stock_transfers WHERE organization_id=$1) AS stock_transfers,
-         (SELECT count(*)::int FROM public.stock_transfer_items WHERE organization_id=$1) AS stock_transfer_items,
+         (SELECT count(*)::int FROM public.stock_transfer_items WHERE transfer_id=$2) AS stock_transfer_items,
          (SELECT count(*)::int FROM public.store_settings WHERE organization_id=$1) AS store_settings,
          (SELECT count(*)::int FROM public.loyalty_transactions WHERE organization_id=$1) AS loyalty_transactions`,
-      [oa]);
+      [oa, transferId]);
     for (const [k, v] of Object.entries(foreign.rows[0])) {
       assert.equal(v, 0, `org A ${k} rows must be invisible to org B`);
     }
