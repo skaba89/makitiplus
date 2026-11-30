@@ -19,6 +19,12 @@ cleanup() {
   # container teardown, never copy the dump to CI artifacts.
 }
 trap cleanup EXIT
+# RTO budget of the whole drill (dump + restore + verify), fail closed: a
+# regression of the restore time must break CI, not just be printed. The
+# budget is deliberately generous (10 minutes) — the point is to catch an
+# order-of-magnitude regression, not to benchmark the runner.
+drill_started=$SECONDS
+max_drill_seconds=600
 target_db=( -h "$work" -p 55433 -U postgres -d postgres )
 psql_target() { psql -X -qAt -v ON_ERROR_STOP=1 "${target_db[@]}" "$@"; }
 
@@ -72,6 +78,8 @@ started=1
 test "$(psql_target -c "SELECT current_setting('cron.launch_active_jobs')='off' AND to_regnamespace('auth') IS NULL")" = t
 psql_target -c 'CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS;'
 pg_restore "${target_db[@]}" --exit-on-error --single-transaction --no-password "$work/backup.dump"
+restore_seconds=$((SECONDS - restore_started))
+verify_started=$SECONDS
 
 fingerprint psql_target | LC_ALL=C sort > "$work/after"
 if ! cmp -s "$work/before" "$work/after"; then
@@ -96,4 +104,10 @@ for suffix in 1 2; do
   org="20000000-0000-4000-8000-00000000000$suffix"
   test "$(psql_target -c "SET ROLE authenticated; SET request.jwt.claim.sub='$user'; SELECT count(*)>0 AND bool_and(organization_id='$org'::uuid) FROM public.sales;")" = t
 done
-echo "Synthetic restore PASS: backup_seconds=$backup_seconds rto_seconds=$((SECONDS-restore_started)) fixture_rows_lost=0 fixture_sale_watermark_gap_seconds=0"
+verify_seconds=$((SECONDS - verify_started))
+drill_seconds=$((SECONDS - drill_started))
+if [ "$drill_seconds" -gt "$max_drill_seconds" ]; then
+  echo "Restore drill exceeded the RTO budget: ${drill_seconds}s > ${max_drill_seconds}s" >&2
+  exit 1
+fi
+echo "Synthetic restore PASS: backup_seconds=$backup_seconds restore_seconds=$restore_seconds verify_seconds=$verify_seconds rto_seconds=$((restore_seconds + verify_seconds)) drill_seconds=$drill_seconds rto_budget_seconds=$max_drill_seconds fixture_rows_lost=0 fixture_sale_watermark_gap_seconds=0"
