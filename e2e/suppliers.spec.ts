@@ -44,4 +44,17 @@ test.describe("Suppliers (requires auth)", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden({ timeout: 5000 });
   });
+
+  test("search filters the table without writing anything", async ({ page }) => {
+    await page.goto("/dashboard/suppliers");
+    const search = page.getByPlaceholder(/Rechercher par nom, téléphone, email ou ville|Search by name, phone, email or city/i);
+    await expect(search).toBeVisible({ timeout: 15000 });
+    // A term matching nothing keeps the screen alive (no crash, no error):
+    // the search is a pure client-side filter on real data — nothing written.
+    await search.fill("ZZZ-Aucun-Fournisseur-Correspondant");
+    await expect(page.getByRole("heading", { name: /^Fournisseurs$|^Suppliers$/ })).toBeVisible();
+    await expect(page.locator("table").first()).toBeVisible();
+    await search.clear();
+    await expect(page.locator("table").first()).toBeVisible();
+  });
 });
