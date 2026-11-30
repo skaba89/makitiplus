@@ -1,0 +1,84 @@
+import { Check, Minus } from "lucide-react";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "./content";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+
+const available = [
+  "Vente, stock, achats, dépenses, crédit client",
+  "Vente hors connexion après une première connexion",
+  "Saisie de la référence Orange Money, MTN MoMo ou Wave",
+  "Exports de rapports",
+];
+const notYet = [
+  "Confirmation automatique des paiements Mobile Money",
+  "Retours et avoirs depuis la caisse",
+  "Journal comptable SYSCOHADA",
+  "Boutique en ligne et catalogue public",
+];
+
+const faq = [
+  ["Que se passe-t-il pendant une coupure Internet ?", "Vous continuez à vendre. Les ventes restent sur l'appareil et partent au retour du réseau. Ne videz pas les données du navigateur tant que des ventes sont en attente."],
+  ["Les paiements Mobile Money sont-ils vérifiés ?", "Pas automatiquement. Le vendeur contrôle la réception sur le téléphone, puis saisit la référence de la transaction."],
+  ["Comment ouvrir un compte ?", "Les comptes sont ouverts avec notre équipe. Écrivez-nous en indiquant votre ville et votre type de commerce."],
+];
+
+export const Clarity = () => (
+  <div className="bg-secondary/40 border-y border-border">
+    <div className="container-app py-16 sm:py-20">
+      <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Ce qui est prêt, ce qui ne l'est pas</h2>
+      <p className="text-muted-foreground mt-4 max-w-2xl">
+        Avant de confier votre caisse à un logiciel, vous devez savoir ce qu'il fait aujourd'hui.
+      </p>
+      <div className="grid md:grid-cols-2 gap-10 mt-10">
+        <div>
+          <h3 className="font-bold text-lg mb-4">Disponible</h3>
+          <ul className="space-y-3">
+            {available.map((t) => (
+              <li key={t} className="flex gap-3"><Check className="h-5 w-5 mt-0.5 shrink-0 text-success" aria-hidden="true" />{t}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 className="font-bold text-lg mb-4">Pas encore disponible</h3>
+          <ul className="space-y-3">
+            {notYet.map((t) => (
+              <li key={t} className="flex gap-3"><Minus className="h-5 w-5 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />{t}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+export const Faq = () => (
+  <div className="container-app py-16 sm:py-20 grid lg:grid-cols-[0.8fr_1.2fr] gap-8 lg:gap-16">
+    <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Questions fréquentes</h2>
+    <dl className="divide-y divide-border border-y border-border">
+      {faq.map(([q, a]) => (
+        <div key={q} className="py-6">
+          <dt className="font-semibold text-lg">{q}</dt>
+          <dd className="text-muted-foreground mt-2 leading-relaxed">{a}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+);
+
+export const CTA = () => (
+  <div className="bg-foreground text-background">
+    <div className="container-app py-16 sm:py-20 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+      <div>
+        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-balance">Voyons si MakitiPlus convient à votre commerce</h2>
+        <p className="mt-4">
+          Écrivez à{" "}
+          <a className="underline underline-offset-4 font-semibold" href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
+        </p>
+      </div>
+      <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+        <Button asChild size="lg" className="h-auto min-h-14 px-5 sm:px-8 whitespace-normal text-center"><a href={CONTACT_MAILTO}>Demander une démonstration</a></Button>
+        <Button asChild size="lg" variant="secondary"><Link to="/auth">Se connecter</Link></Button>
+      </div>
+    </div>
+  </div>
+);
