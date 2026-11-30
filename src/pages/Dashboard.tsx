@@ -1,3 +1,4 @@
+import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -139,8 +140,8 @@ const Dashboard = () => {
   });
 
   // Month sales (for profit calculation)
-  const { data: monthSales } = useQuery({
-    queryKey: ["dashboard-sales-month", user?.id],
+  const { data: monthSales, isError: monthSalesError, refetch: refetchMonthSales } = useQuery({
+    queryKey: ["dashboard-sales-month", user?.id, effectiveOrgId],
     queryFn: async () => {
       let query = supabase
         .from("sales")
@@ -151,15 +152,15 @@ const Dashboard = () => {
         query = query.eq("organization_id", effectiveOrgId);
       }
       const { data, error } = await query;
-      if (error) return [];
+      if (error) throw error;
       return data;
     },
     enabled: !!user,
   });
 
   // Month expenses
-  const { data: monthExpenses } = useQuery({
-    queryKey: ["dashboard-expenses-month", user?.id],
+  const { data: monthExpenses, isError: monthExpensesError, refetch: refetchMonthExpenses } = useQuery({
+    queryKey: ["dashboard-expenses-month", user?.id, effectiveOrgId],
     queryFn: async () => {
       let query = supabase
         .from("expenses")
@@ -170,15 +171,15 @@ const Dashboard = () => {
         query = query.eq("organization_id", effectiveOrgId);
       }
       const { data, error } = await query;
-      if (error) return [];
+      if (error) throw error;
       return data;
     },
     enabled: !!user,
   });
 
   // Products count & stock alerts (with supplier info for restock)
-  const { data: products } = useQuery({
-    queryKey: ["dashboard-products", user?.id],
+  const { data: products, isError: productsError, refetch: refetchProducts } = useQuery({
+    queryKey: ["dashboard-products", user?.id, effectiveOrgId],
     queryFn: async () => {
       let query = supabase
         .from("products")
@@ -188,15 +189,15 @@ const Dashboard = () => {
         query = query.eq("organization_id", effectiveOrgId);
       }
       const { data, error } = await query;
-      if (error) return [] as DashboardProduct[];
+      if (error) throw error;
       return data as DashboardProduct[];
     },
     enabled: !!user,
   });
 
   // Active suppliers count
-  const { data: suppliersCount } = useQuery({
-    queryKey: ["dashboard-suppliers-count", user?.id],
+  const { data: suppliersCount, isError: suppliersError, refetch: refetchSuppliers } = useQuery({
+    queryKey: ["dashboard-suppliers-count", user?.id, effectiveOrgId],
     queryFn: async () => {
       let query = supabase
         .from("suppliers")
@@ -206,14 +207,14 @@ const Dashboard = () => {
         query = query.eq("organization_id", effectiveOrgId);
       }
       const { count, error } = await query;
-      if (error) return 0;
+      if (error) throw error;
       return count || 0;
     },
     enabled: !!user,
   });
 
   // Ventes du jour par moyen de paiement — pour la vue patron (P1.2)
-  const { data: todayPaymentBreakdown } = useQuery({
+  const { data: todayPaymentBreakdown, isError: paymentsError, refetch: refetchPayments } = useQuery({
     queryKey: ["dashboard-today-payment-breakdown", user?.id, effectiveOrgId, dayStart, dayEnd],
     queryFn: async (): Promise<{ payment_method: string; total: number; count: number }[]> => {
       if (isSuperAdmin) return [];
@@ -226,7 +227,7 @@ const Dashboard = () => {
         query = query.eq("organization_id", effectiveOrgId);
       }
       const { data, error } = await query;
-      if (error || !data) return [];
+      if (error) throw error;
       const byMethod = new Map<string, { total: number; count: number }>();
       for (const sale of data) {
         const entry = byMethod.get(sale.payment_method) ?? { total: 0, count: 0 };
@@ -242,7 +243,7 @@ const Dashboard = () => {
   });
 
   // Recent sales
-  const { data: recentSales } = useQuery({
+  const { data: recentSales, isError: recentSalesError, refetch: refetchRecentSales } = useQuery({
     queryKey: ["dashboard-recent-sales", user?.id, effectiveOrgId],
     queryFn: async () => {
       let query = supabase
@@ -255,11 +256,22 @@ const Dashboard = () => {
         query = query.eq("organization_id", effectiveOrgId);
       }
       const { data, error } = await query;
-      if (error) return [];
+      if (error) throw error;
       return data;
     },
     enabled: !!user,
   });
+
+  const loadErrors: [boolean, () => unknown][] = [
+    [monthSalesError, refetchMonthSales],
+    [monthExpensesError, refetchMonthExpenses],
+    [productsError, refetchProducts],
+    [suppliersError, refetchSuppliers],
+    [paymentsError, refetchPayments],
+    [recentSalesError, refetchRecentSales],
+  ];
+  const hasLoadError = loadErrors.some(([failed]) => failed);
+  const retryFailed = () => loadErrors.forEach(([failed, refetch]) => { if (failed) void refetch(); });
 
   // Dérivés depuis dashboardStats RPC (agrégation serveur) + fallback client-side
   const totalSalesToday = dashboardStats?.todaySales ?? monthSales?.filter(
@@ -342,6 +354,7 @@ const Dashboard = () => {
   return (
     <DashboardLayout>
       <div className="space-y-8">
+        {hasLoadError && <DataErrorNotice onRetry={retryFailed} />}
         <div className="flex items-start justify-between flex-wrap gap-3">
           <div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">
