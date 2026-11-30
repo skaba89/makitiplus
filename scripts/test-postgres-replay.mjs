@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { Client } from 'pg';
 import { testCreditTransactions } from './test-postgres-credit.mjs';
 import { testCreditConcurrencyReal } from './test-credit-concurrency-real.mjs';
+import { testStockCreditIntegrityReal } from './test-stock-credit-integrity-real.mjs';
 import { testCashConcurrencyReal } from './test-cash-concurrency-real.mjs';
 import { testOfflineQueueSupervisionReal } from './test-offline-queue-supervision-real.mjs';
 import { testRlsMultiTableReal } from './test-rls-multi-table-real.mjs';
@@ -89,6 +90,7 @@ try {
     const openSession = async () => { const c = new Client(settings); await c.connect(); return c; };
     await testCreditTransactions(client, openSession);
     await testCreditConcurrencyReal(client, openSession);
+    await testStockCreditIntegrityReal(client, openSession);
     await testCashConcurrencyReal(client, openSession);
     await testOfflineQueueSupervisionReal(client, openSession);
     await testRlsMultiTableReal(client, openSession);
