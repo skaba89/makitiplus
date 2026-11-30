@@ -19,10 +19,8 @@
   (écriture directe refusée 42501, la RPC contrôlée est le seul chemin).
 - #249 : contrat zéro-secret — aucune credential dans le dépôt ;
   verdict mesuré : propre (placeholders épinglés).
-- Cycle 13 : batch 3 sur sept tables supplémentaires — la CI a corrigé
-  l'hypothèse d'un écart de portée sur les politiques suppliers :
-  l'UPDATE inter-organisations change zéro ligne (la politique SELECT
-  fait barrière) ; alignement de qualité recommandé
+- #253 : batch 3 sur sept tables supplémentaires — la sonde ne teste pas
+  toutes les formes d'écriture et ne vaut pas preuve complète d'isolation
   (voir `docs/audit/CURRENT_STATE.md`, §8.7).
 
 ## Continuité d'activité
