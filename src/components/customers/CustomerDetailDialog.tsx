@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useOrgSelector } from "@/hooks/useOrgSelector";
+import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import { useCurrency } from "@/hooks/useCurrency";
 import {
   Dialog,
@@ -22,10 +24,11 @@ interface Props {
 
 export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
   const { user } = useAuth();
+  const { effectiveOrgId } = useOrgSelector();
   const { formatPrice } = useCurrency();
 
-  const { data: sales } = useQuery({
-    queryKey: ["customer-sales", customer?.id],
+  const { data: sales, isError: salesError, isPending: salesPending, refetch: retrySales } = useQuery({
+    queryKey: ["customer-sales", customer?.id, user?.id, effectiveOrgId ?? null],
     queryFn: async () => {
       if (!customer) return [];
       const { data, error } = await supabase
@@ -40,8 +43,8 @@ export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
     enabled: !!customer && !!user && isOpen,
   });
 
-  const { data: credits } = useQuery({
-    queryKey: ["customer-credits", customer?.id],
+  const { data: credits, isError: creditsError, isPending: creditsPending, refetch: retryCredits } = useQuery({
+    queryKey: ["customer-credits", customer?.id, user?.id, effectiveOrgId ?? null],
     queryFn: async () => {
       if (!customer) return [];
       const { data, error } = await supabase
@@ -52,7 +55,7 @@ export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
       if (error) throw error;
       return data;
     },
-    enabled: !!customer && isOpen,
+    enabled: !!customer && !!user && isOpen,
   });
 
   if (!customer) return null;
@@ -80,7 +83,9 @@ export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
           {customer.address && <p className="text-sm"><span className="text-muted-foreground">Adresse:</span> {customer.address}</p>}
 
           {/* Credit History */}
-          {credits && credits.length > 0 && (
+          {creditsError && <DataErrorNotice onRetry={() => { void retryCredits(); }} />}
+          {creditsPending && <p role="status" className="text-sm text-muted-foreground">Chargement des crédits…</p>}
+          {!creditsError && credits && credits.length > 0 && (
             <div>
               <h3 className="font-semibold mb-2">Historique des crédits</h3>
               <div className="space-y-2 max-h-40 overflow-y-auto">
@@ -111,7 +116,11 @@ export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
           {/* Purchase History */}
           <div>
             <h3 className="font-semibold mb-2">Derniers achats</h3>
-            {sales && sales.length > 0 ? (
+            {salesError ? (
+              <DataErrorNotice onRetry={() => { void retrySales(); }} />
+            ) : salesPending ? (
+              <p role="status" className="text-sm text-muted-foreground">Chargement des achats…</p>
+            ) : sales && sales.length > 0 ? (
               <div className="space-y-2 max-h-60 overflow-y-auto">
                 {sales.map((sale: Database["public"]["Tables"]["sales"]["Row"] & { sale_items?: Database["public"]["Tables"]["sale_items"]["Row"][] }) => (
                   <div key={sale.id} className="p-3 bg-muted/50 rounded-lg">
