@@ -371,7 +371,22 @@ const Auth = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-secondary/20 to-background flex items-center justify-center p-4">
+    <main className="min-h-screen bg-background grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <aside aria-hidden="true" className="hidden lg:flex flex-col justify-between bg-foreground text-background p-12 xl:p-16 relative overflow-hidden">
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-primary-foreground font-bold text-2xl">M</div>
+          <span className="text-xl font-semibold tracking-tight">MakitiPlus</span>
+        </div>
+        <div className="relative z-10 max-w-md space-y-8">
+          <Store className="h-16 w-16 opacity-80" strokeWidth={1.25} />
+          <p className="text-4xl xl:text-5xl font-semibold leading-tight tracking-tight">{t("tagline")}</p>
+          <div className="h-1 w-20 rounded-full bg-primary" />
+        </div>
+        <p className="relative z-10 text-sm opacity-80">DSIG Consulting</p>
+        <div className="absolute -bottom-48 -right-32 w-[32rem] h-[32rem] rounded-full border border-current opacity-10" />
+        <div className="absolute -bottom-32 -right-16 w-[24rem] h-[24rem] rounded-full border border-current opacity-10" />
+      </aside>
+      <section className="flex items-center justify-center px-5 py-10 sm:px-10 lg:py-16">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
@@ -412,6 +427,9 @@ const Auth = () => {
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="login-email"
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        spellCheck={false}
                         type="email"
                         placeholder={t("placeholders.email")}
                         value={loginEmail}
@@ -428,6 +446,7 @@ const Auth = () => {
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="login-password"
+                        autoComplete="current-password"
                         type="password"
                         placeholder={t("placeholders.password")}
                         value={loginPassword}
@@ -464,6 +483,7 @@ const Auth = () => {
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="signup-email"
+                        autoComplete="email"
                         type="email"
                         placeholder={t("placeholders.email")}
                         value={signupEmail}
@@ -480,6 +500,7 @@ const Auth = () => {
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="signup-password"
+                        autoComplete="new-password"
                         type="password"
                         placeholder={t("placeholders.password")}
                         value={signupPassword}
@@ -528,6 +549,7 @@ const Auth = () => {
                       <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="phone"
+                        autoComplete="tel"
                         type="tel"
                         placeholder={t("placeholders.phone")}
                         value={phone}
@@ -569,7 +591,8 @@ const Auth = () => {
           {t("termsNotice")}
         </p>
       </div>
-    </div>
+      </section>
+    </main>
   );
 };
 
