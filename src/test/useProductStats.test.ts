@@ -97,7 +97,7 @@ describe("useProductStats", () => {
     expect(mockRpc).toHaveBeenCalledWith("get_product_stats");
   });
 
-  it("returns zeros when no organization", async () => {
+  it("exposes missing RPC data as an error", async () => {
     mockAuth.profile = null;
     mockRpc.mockResolvedValue({ data: null, error: null });
 
@@ -105,13 +105,12 @@ describe("useProductStats", () => {
       wrapper: createWrapper(),
     });
 
-    // When no org, queryFn returns zeros immediately (early return)
-    // Wait a bit for the query to resolve
-    await new Promise((r) => setTimeout(r, 100));
-    expect(result.current.data?.totalProducts ?? 0).toBe(0);
+    // The selector mock still supplies an organization; a null RPC response is unavailable.
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.data).toBeUndefined();
   });
 
-  it("returns fallback data on RPC error", async () => {
+  it("exposes RPC failure and recovers on retry", async () => {
     mockRpc.mockResolvedValue({
       data: null,
       error: { message: "RPC not found", code: "42883" },
@@ -121,11 +120,11 @@ describe("useProductStats", () => {
       wrapper: createWrapper(),
     });
 
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    const stats = result.current.data!;
-    expect(stats.totalProducts).toBe(0);
-    expect(stats.lowStockCount).toBe(0);
-    expect(stats.outOfStockCount).toBe(0);
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.data).toBeUndefined();
+    mockRpc.mockResolvedValueOnce({ data: { totalProducts: 10, lowStockCount: 2, outOfStockCount: 1 }, error: null });
+    await result.current.refetch();
+    await waitFor(() => expect(result.current.data?.totalProducts).toBe(10));
   });
 
   it("preserves categoryCounts object from RPC", async () => {

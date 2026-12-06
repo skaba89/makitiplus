@@ -1,3 +1,4 @@
+import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import { useState, useEffect, useCallback, useDeferredValue } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -142,7 +143,7 @@ const Products = () => {
   });
 
   // ── Product stats via RPC hook ──
-  const { data: productStats } = useProductStats();
+  const { data: productStats, isError: statsError, refetch: retryStats } = useProductStats();
 
   const { data: categories } = useCategories();
 
@@ -492,8 +493,9 @@ const Products = () => {
           </div>
         </div>
 
+        {statsError && <DataErrorNotice onRetry={() => { void retryStats(); }} />}
         {/* Stock alerts banner */}
-        {(lowStockCount > 0 || outOfStockCount > 0) && (
+        {!statsError && (lowStockCount > 0 || outOfStockCount > 0) && (
           <div className="flex items-center gap-3 p-3 bg-warning/10 border border-warning/20 rounded-lg">
             <AlertTriangle className="h-5 w-5 text-warning flex-shrink-0" />
             <div className="text-sm">
@@ -558,7 +560,7 @@ const Products = () => {
               size="sm"
               onClick={() => setSelectedCategory(null)}
             >
-              {t("categoryFilter.all", { count: totalProducts })}
+              {statsError || !productStats ? t("categoryFilter.all", { count: totalProducts }).replace(/\(\d+\)/, "(—)") : t("categoryFilter.all", { count: totalProducts })}
             </Button>
             {categories.map((category) => {
               const count = catCounts.get(category.id) || 0;
