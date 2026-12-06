@@ -192,6 +192,14 @@ export async function testRlsBatch3Real(db, connect) {
     const measuredUpdate = await cB.query("UPDATE public.suppliers SET name='RLS Probe Supplier B3 (attempted by org B admin)' WHERE id=$1", [supplierId]);
     assert.equal(measuredUpdate.rowCount, 0, 'MEASURED REALITY: an org-B admin update of an org-A supplier row changes zero rows (the org-scoped SELECT policy is the barrier)');
     console.log('RLS suppliers measured: cross-tenant UPDATE by an org-B admin changes zero rows — the org-scoped SELECT policy is the barrier; the missing org check in the UPDATE policy is a quality point. Consign in docs/audit/CURRENT_STATE.md and align on the supplier_products policy template.');
+    // Defense in depth: exercise actual foreign DELETE, not just SELECT.
+    const foreignDelete = await cB.query(
+      'DELETE FROM public.suppliers WHERE id=$1', [supplierId]);
+    assert.equal(foreignDelete.rowCount, 0, 'org B must not delete an org A supplier');
+    const supplierStillPresent = await c1.query(
+      'SELECT name FROM public.suppliers WHERE id=$1', [supplierId]);
+    assert.equal(supplierStillPresent.rowCount, 1, 'supplier must survive cross-tenant DELETE');
+    assert.equal(supplierStillPresent.rows[0].name, 'RLS Probe Supplier B3');
     // Confidentiality holds for every batch-3 table: org B cannot read org A.
     // stock_transfer_items carries no organization_id of its own — its
     // tenant scope derives from the parent transfer, so the cross-tenant
