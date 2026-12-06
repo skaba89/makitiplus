@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
 import { ProductStatsRpc } from "@/types";
 import { logger } from "@/lib/logger";
+import { fetchAllRows } from "@/lib/batchedFetch";
 
 /**
  * Product stats hook — single source of truth.
@@ -30,20 +31,22 @@ export function useProductStats() {
 
       // Pour super_admin : count client-side (le RPC utilise auth.uid())
       if (isSuperAdmin) {
-        const { data: products, error } = await supabase
-          .from("products")
-          .select("id, stock_quantity, min_stock_alert, is_active, categories(name)")
-          .eq("organization_id", orgId);
-        if (error) {
-          logger.warn("[ProductStats] client-side fetch failed:", error.message);
-          throw error;
-        }
+        const products = await fetchAllRows<{
+          id: string;
+          stock_quantity: number;
+          min_stock_alert: number | null;
+          category_id: string | null;
+        }>("products", "id, stock_quantity, min_stock_alert, category_id", {
+          filters: [{ column: "organization_id", operator: "eq", value: orgId }],
+          orderBy: { column: "id", ascending: true },
+        });
         const total = (products || []).length;
         const lowStock = (products || []).filter(p => p.stock_quantity <= (p.min_stock_alert || 0)).length;
         const outOfStock = (products || []).filter(p => p.stock_quantity <= 0).length;
         const catCounts: Record<string, number> = {};
         for (const p of (products || [])) {
-          const catName = (p.categories as { name: string } | null)?.name || "Autre";
+          const catName = p.category_id;
+          if (!catName) continue;
           catCounts[catName] = (catCounts[catName] || 0) + 1;
         }
         return {
