@@ -70,7 +70,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
       {products.map((product) => {
         const isLowStock =
           product.min_stock_alert && product.stock_quantity <= product.min_stock_alert;
-        const isOutOfStock = product.stock_quantity === 0;
+        const isOutOfStock = product.stock_quantity <= 0;
         const isActive = product.is_active !== false; // null ou true = actif
         const expiryDays = daysUntilExpiry(product.expiry_date);
         const isExpired = expiryDays !== null && expiryDays < 0;
@@ -78,7 +78,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
         // Marge brute = prix de vente - coût d'achat (si coût renseigné)
         const costPrice = Number(product.cost_price || 0);
         const margin = costPrice > 0 ? product.price - costPrice : 0;
-        const marginPct = costPrice > 0 ? Math.round((margin / product.price) * 100) : 0;
+        const marginPct = costPrice > 0 && product.price > 0 ? Math.round((margin / product.price) * 100) : null;
 
         return (
           <Card
@@ -171,7 +171,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
                 {costPrice > 0 && (
                   <Badge variant="outline" className="text-xs gap-1" title={`Coût: ${formatDisplayPrice(costPrice, { showOriginal: isConverted })}`}>
                     <TrendingUp className="h-3 w-3" />
-                    Marge: {formatDisplayPrice(margin, { showOriginal: isConverted })} ({marginPct}%)
+                    Marge: {formatDisplayPrice(margin, { showOriginal: isConverted })} ({marginPct === null ? "—" : `${marginPct}%`})
                   </Badge>
                 )}
                 {product.expiry_date && !isExpired && !isExpiringSoon && (
