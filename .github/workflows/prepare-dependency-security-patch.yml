@@ -1,0 +1,30 @@
+name: Prepare dependency security patch
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/prepare-dependency-security-patch.yml'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve targeted security updates
+        run: |
+          npm pkg set 'dependencies.react-router-dom=^7.18.5' 'overrides.dompurify=^3.5.0' 'overrides.ws=^8.23.0'
+          npm install --package-lock-only --ignore-scripts --no-audit
+      - name: Upload reproducible dependency files
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-security-patch
+          path: |
+            package.json
+            package-lock.json
+      - run: npm ci
+      - run: python3 scripts/check_npm_audit.py
+      - run: npm run check
