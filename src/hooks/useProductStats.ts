@@ -36,7 +36,7 @@ export function useProductStats() {
           .eq("organization_id", orgId);
         if (error) {
           logger.warn("[ProductStats] client-side fetch failed:", error.message);
-          return { totalProducts: 0, lowStockCount: 0, outOfStockCount: 0, categoryCounts: {} };
+          throw error;
         }
         const total = (products || []).length;
         const lowStock = (products || []).filter(p => p.stock_quantity <= (p.min_stock_alert || 0)).length;
@@ -58,8 +58,9 @@ export function useProductStats() {
       const { data, error } = await supabase.rpc("get_product_stats");
       if (error) {
         logger.warn("[ProductStats] get_product_stats RPC failed:", error.message);
-        return { totalProducts: 0, lowStockCount: 0, outOfStockCount: 0, categoryCounts: {} };
+        throw error;
       }
+      if (!data) throw new Error("Product statistics unavailable");
       const typed = data as unknown as ProductStatsRpc;
       return {
         totalProducts: typed.totalProducts ?? 0,
