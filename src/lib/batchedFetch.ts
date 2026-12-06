@@ -30,11 +30,12 @@ export async function fetchAllRows<T = unknown>(
 ): Promise<T[]> {
   const batchSize = options?.batchSize ?? 500;
   const allRows: T[] = [];
-  let page = 0;
+  if (!Number.isSafeInteger(batchSize) || batchSize <= 0) throw new RangeError("Invalid batch size");
+  let offset = 0;
   let hasMore = true;
 
   while (hasMore) {
-    const from = page * batchSize;
+    const from = offset;
     const to = from + batchSize - 1;
 
     let query = (supabase
@@ -82,16 +83,18 @@ export async function fetchAllRows<T = unknown>(
 
     if (error) throw error;
 
-    if (data && data.length > 0) {
-      allRows.push(...(data as T[]));
+    if (!Array.isArray(data) || count === null || count === undefined) {
+      throw new Error("Cannot verify completeness of paginated results");
     }
-
-    // If we got fewer rows than the batch size, or we've reached the total count, we're done
-    const total = count ?? 0;
-    if (!data || data.length < batchSize || allRows.length >= total) {
+    allRows.push(...(data as T[]));
+    // Advance by the actual response size: a server row cap may be lower
+    // than the requested batch size. A short page alone does not mean EOF.
+    if (allRows.length >= count) {
       hasMore = false;
+    } else if (data.length === 0) {
+      throw new Error("Pagination ended before the reported row count");
     } else {
-      page++;
+      offset += data.length;
     }
   }
 
