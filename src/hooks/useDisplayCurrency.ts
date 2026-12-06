@@ -71,7 +71,7 @@ export function useDisplayCurrency(): DisplayCurrencyHook {
   const [displayCurrencyCode, setDisplayCurrencyCodeState] = useState<string>(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored && stored.length === 3) return stored;
+      if (stored && getCurrencyByCode(stored)) return stored;
     } catch {
       // ignore
     }
@@ -90,6 +90,7 @@ export function useDisplayCurrency(): DisplayCurrencyHook {
 
   // 3. Setter qui persiste dans localStorage
   const setDisplayCurrency = useCallback((code: string) => {
+    if (!getCurrencyByCode(code)) return;
     setDisplayCurrencyCodeState(code);
     try {
       localStorage.setItem(STORAGE_KEY, code);
@@ -126,7 +127,7 @@ export function useDisplayCurrency(): DisplayCurrencyHook {
       }
       const converted = convert(amount, orgCurrencyCode, displayCurrencyCode);
       const displayCur = getCurrencyByCode(displayCurrencyCode);
-      if (converted === null || !displayCur) {
+      if (converted === null || !Number.isFinite(converted) || !displayCur) {
         return `${formatPriceUtil(amount, orgCurrency)} (taux indisponible)`;
       }
       const result = formatPriceUtil(converted, displayCur);
@@ -152,8 +153,9 @@ export function useDisplayCurrency(): DisplayCurrencyHook {
       }
       const converted = convert(amount, fromCurrency, displayCurrencyCode);
       const displayCur = getCurrencyByCode(displayCurrencyCode);
-      if (converted === null || !displayCur || !fromCur) {
-        return fromCur ? formatPriceUtil(amount, fromCur) : `${amount} ${fromCurrency}`;
+      if (converted === null || !Number.isFinite(converted) || !displayCur || !fromCur) {
+        const original = fromCur ? formatPriceUtil(amount, fromCur) : `${amount} ${fromCurrency}`;
+        return `${original} (taux indisponible)`;
       }
       const result = formatPriceUtil(converted, displayCur);
       if (options.showOriginal) {
