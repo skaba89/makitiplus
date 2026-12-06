@@ -63,7 +63,13 @@ describe("RLS batch 3 probe contract", () => {
   it("stays deterministic and disposable (dedicated fixture UUIDs, no cleanup statements)", () => {
     expect(script).toContain("9a000000-0000-4000-8000-000000000001");
     expect(script).toContain("ON CONFLICT DO NOTHING");
-    expect(script).not.toContain("DELETE FROM");
+    // Allow exactly the parameterized adversarial DELETE on the dedicated fixture,
+    // executed as the foreign authenticated session. Keep all other DELETEs forbidden.
+    const allowed = "const foreignDelete = await cB.query(\n      'DELETE FROM public.suppliers WHERE id=$1', [supplierId]);";
+    expect(script).toContain(allowed);
+    expect(script).toContain("assert.equal(foreignDelete.rowCount, 0");
+    expect(script).toContain("assert.equal(supplierStillPresent.rowCount, 1");
+    expect(script.replace(allowed, "")).not.toMatch(/\bDELETE\s+FROM\b/i);
     expect(script).not.toContain("TRUNCATE");
   });
 });
