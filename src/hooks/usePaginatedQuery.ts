@@ -69,7 +69,7 @@ export function usePaginatedQuery<T = unknown>(
     : "";
 
   const { data, isLoading, error } = useQuery({
-    queryKey: [...queryKey, page, pageSize, searchKey, filtersKey],
+    queryKey: [...queryKey, page, pageSize, searchKey, filtersKey, effectiveOrgId ?? null],
     queryFn: async () => {
       const from = (page - 1) * pageSize;
       const to = from + pageSize - 1;
