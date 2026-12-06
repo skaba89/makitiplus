@@ -1,10 +1,9 @@
+/* Système de design MakitiPlus - Inspiré Afrique */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Système de design MakitiPlus - Inspiré Afrique */
-
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 @layer base {
   :root {
@@ -222,5 +221,20 @@
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Enterprise: visible keyboard focus and reduced motion preferences. */
+@layer base {
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .touch-button, .card-elevated, .sync-animating {
+      animation: none;
+      transition: none;
+    }
+    .touch-button:active { transform: none; }
   }
 }
