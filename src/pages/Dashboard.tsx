@@ -353,7 +353,7 @@ const Dashboard = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-8">
+      <div className="space-y-6 lg:space-y-8 min-w-0">
         {hasLoadError && <DataErrorNotice onRetry={retryFailed} />}
         <div className="flex items-start justify-between flex-wrap gap-3">
           <div>
@@ -412,15 +412,15 @@ ${t("whatsapp.footer")}`;
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {stats.map((stat) => (
-            <Card key={stat.title} className="card-elevated">
+            <Card key={stat.title} className="card-elevated min-w-0">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
                 <div className="p-2 rounded-lg bg-primary/10"><stat.icon className="h-4 w-4 text-primary" /></div>
               </CardHeader>
               <CardContent className="pb-3 sm:pb-4">
-                <div className="text-lg sm:text-2xl font-bold">{stat.value}</div>
+                <div className="text-lg sm:text-2xl font-bold tabular-nums break-words">{stat.value}</div>
                 <div className="flex items-center gap-1 mt-1">
                   {stat.trend === "up" ? (
                     <ArrowUpRight className="h-4 w-4 text-success" />
