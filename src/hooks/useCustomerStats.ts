@@ -17,7 +17,7 @@ export function useCustomerStats() {
   const { effectiveOrgId } = useOrgSelector();
 
   return useQuery<CustomerStatsRpc>({
-    queryKey: ["customers-stats", user?.id],
+    queryKey: ["customers-stats", user?.id, effectiveOrgId ?? null],
     queryFn: async () => {
       if (!effectiveOrgId) {
         return { totalCustomers: 0, totalCredit: 0, customersWithCredit: 0 };
@@ -25,7 +25,7 @@ export function useCustomerStats() {
       const { data, error } = await supabase.rpc("get_customer_stats");
       if (error) {
         logger.warn("[CustomerStats] get_customer_stats RPC failed:", error.message);
-        return { totalCustomers: 0, totalCredit: 0, customersWithCredit: 0 };
+        throw error;
       }
       const typed = data as unknown as CustomerStatsRpc;
       return {

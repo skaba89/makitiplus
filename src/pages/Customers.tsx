@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -111,7 +112,7 @@ const Customers = () => {
   });
 
   // Stats via RPC hook
-  const { data: customerStats } = useCustomerStats();
+  const { data: customerStats, isError: statsError, refetch: retryStats } = useCustomerStats();
 
   const totalCredit = customerStats?.totalCredit ?? 0;
   const customersWithCredit = customerStats?.customersWithCredit ?? 0;
@@ -297,6 +298,7 @@ const Customers = () => {
           </div>
         </div>
 
+        {statsError && <DataErrorNotice onRetry={() => { void retryStats(); }} />}
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 sm:gap-4">
           <Card className="card-elevated">
@@ -316,7 +318,7 @@ const Customers = () => {
                 <div className="p-2 rounded-lg bg-destructive/10"><Wallet className="h-5 w-5 text-destructive" /></div>
                 <div>
                   <p className="text-sm text-muted-foreground">{t("stats.creditsInProgress")}</p>
-                  <p className="text-lg sm:text-2xl font-bold text-destructive">{formatDisplayPrice(totalCredit, { showOriginal: isConverted })}</p>
+                  <p className="text-lg sm:text-2xl font-bold text-destructive">{statsError || !customerStats ? "—" : formatDisplayPrice(totalCredit, { showOriginal: isConverted })}</p>
                 </div>
               </div>
             </CardContent>
@@ -327,7 +329,7 @@ const Customers = () => {
                 <div className="p-2 rounded-lg bg-success/10"><CreditCard className="h-5 w-5 text-success" /></div>
                 <div>
                   <p className="text-sm text-muted-foreground">{t("stats.customersWithCredit")}</p>
-                  <p className="text-lg sm:text-2xl font-bold">{customersWithCredit}</p>
+                  <p className="text-lg sm:text-2xl font-bold">{statsError || !customerStats ? "—" : customersWithCredit}</p>
                 </div>
               </div>
             </CardContent>
