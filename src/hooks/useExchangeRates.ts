@@ -64,13 +64,15 @@ export function convertAmount(
   toCurrency: string,
   rates: Record<string, number> | null | undefined,
 ): number | null {
-  if (!rates) return null;
+  if (!Number.isFinite(amount)) return null;
   if (fromCurrency === toCurrency) return amount;
+  if (!rates) return null;
   const fromRate = rates[fromCurrency];
   const toRate = rates[toCurrency];
-  if (!fromRate || !toRate) return null;
+  if (!Number.isFinite(fromRate) || !Number.isFinite(toRate) || fromRate <= 0 || toRate <= 0) return null;
   // amount en fromCurrency → USD → toCurrency
-  return (amount / fromRate) * toRate;
+  const result = (amount / fromRate) * toRate;
+  return Number.isFinite(result) ? result : null;
 }
 
 export interface UseExchangeRatesResult {
