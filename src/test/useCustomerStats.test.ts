@@ -104,7 +104,7 @@ describe("useCustomerStats", () => {
     expect(mockRpc).not.toHaveBeenCalled();
   });
 
-  it("returns fallback data on RPC error", async () => {
+  it("exposes RPC error instead of misleading zero totals", async () => {
     mockRpc.mockResolvedValue({
       data: null,
       error: { message: "function not found" },
@@ -114,10 +114,15 @@ describe("useCustomerStats", () => {
       wrapper: createWrapper(),
     });
 
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    const stats = result.current.data!;
-    expect(stats.totalCustomers).toBe(0);
-    expect(stats.totalCredit).toBe(0);
-    expect(stats.customersWithCredit).toBe(0);
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.data).toBeUndefined();
+    expect(result.current.error).toEqual({ message: "function not found" });
+    mockRpc.mockResolvedValueOnce({
+      data: { totalCustomers: 2, totalCredit: 25000, customersWithCredit: 1 },
+      error: null,
+    });
+    await result.current.refetch();
+    await waitFor(() => expect(result.current.data?.totalCredit).toBe(25000));
+    expect(result.current.isError).toBe(false);
   });
 });
