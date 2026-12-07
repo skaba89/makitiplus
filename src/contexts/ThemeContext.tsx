@@ -1,3 +1,4 @@
+import { readableThemeForeground } from "@/lib/themeContrast";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -165,16 +166,16 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
     // Apply light mode variables
     root.style.setProperty("--primary", primary);
-    root.style.setProperty("--primary-foreground", "0 0% 100%");
+    root.style.setProperty("--primary-foreground", readableThemeForeground(primary));
     root.style.setProperty("--secondary", secondary);
-    root.style.setProperty("--secondary-foreground", "20 30% 20%");
+    root.style.setProperty("--secondary-foreground", readableThemeForeground(secondary));
     root.style.setProperty("--accent", accent);
-    root.style.setProperty("--accent-foreground", "20 30% 15%");
+    root.style.setProperty("--accent-foreground", readableThemeForeground(accent));
     root.style.setProperty("--success", success);
-    root.style.setProperty("--success-foreground", "0 0% 100%");
+    root.style.setProperty("--success-foreground", readableThemeForeground(success));
     root.style.setProperty("--ring", primary);
     root.style.setProperty("--sidebar-primary", primary);
-    root.style.setProperty("--sidebar-primary-foreground", "0 0% 100%");
+    root.style.setProperty("--sidebar-primary-foreground", readableThemeForeground(primary));
 
     // Update gradients
     const primaryHsl = primary;
