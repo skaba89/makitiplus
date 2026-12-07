@@ -96,6 +96,8 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
                 <img
                   src={product.image_url}
                   alt={product.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               ) : (
@@ -114,7 +116,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
                     Rupture
                   </Badge>
                 ) : isLowStock ? (
-                  <Badge className="bg-yellow-500 text-white text-xs">
+                  <Badge className="bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-100 text-xs">
                     <AlertTriangle className="h-3 w-3 mr-1" />
                     Bas
                   </Badge>
@@ -126,7 +128,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
                   </Badge>
                 )}
                 {isExpiringSoon && (
-                  <Badge className="bg-orange-500 text-white text-xs">
+                  <Badge className="bg-orange-100 text-orange-950 dark:bg-orange-950 dark:text-orange-100 text-xs">
                     <Calendar className="h-3 w-3 mr-1" />
                     {expiryDays === 0 ? "Auj." : `${expiryDays}j`}
                   </Badge>
@@ -135,7 +137,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
             </div>
             <CardContent className="p-3 sm:p-4">
               <div className="flex items-start justify-between gap-2 mb-2">
-                <h3 className="font-semibold text-foreground line-clamp-1">
+                <h3 className="font-semibold text-foreground line-clamp-2 break-words">
                   {product.name}
                 </h3>
               </div>
@@ -153,8 +155,8 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
                 </Badge>
               )}
 
-              <div className="flex items-center justify-between mb-1 sm:mb-2">
-                <span className="text-base sm:text-lg font-bold text-primary">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1 sm:mb-2">
+                <span className="text-base sm:text-lg font-bold text-primary tabular-nums min-w-0 break-words">
                   {formatDisplayPrice(product.price, { showOriginal: isConverted })}
                 </span>
                 <span
@@ -181,7 +183,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
                 {product.expiry_date && !isExpired && !isExpiringSoon && (
                   <Badge variant="outline" className="text-xs gap-1" title={`Péremption: ${product.expiry_date}`}>
                     <Calendar className="h-3 w-3" />
-                    {new Date(product.expiry_date).toLocaleDateString("fr-FR")}
+                    {new Date(product.expiry_date).toLocaleDateString("fr-FR", { timeZone: "UTC" })}
                   </Badge>
                 )}
               </div>
