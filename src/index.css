@@ -8,40 +8,40 @@
 @layer base {
   :root {
     /* Couleurs principales - Tons chauds africains */
-    --background: 30 25% 98%;
-    --foreground: 20 30% 12%;
+    --background: 36 33% 97%;
+    --foreground: 160 16% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 20 30% 12%;
+    --card-foreground: 160 16% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 20 30% 12%;
+    --popover-foreground: 160 16% 12%;
 
     /* Terracotta - Couleur principale vibrante */
-    --primary: 16 80% 40%;
+    --primary: 16 70% 40%;
     --primary-foreground: 0 0% 100%;
 
     /* Sable doré - Secondaire */
-    --secondary: 38 60% 92%;
-    --secondary-foreground: 20 30% 20%;
+    --secondary: 36 48% 91%;
+    --secondary-foreground: 160 25% 17%;
 
     /* Vert succès - Confiance financière */
-    --success: 152 65% 27%;
+    --success: 153 65% 25%;
     --success-foreground: 0 0% 100%;
 
     /* Tons neutres */
-    --muted: 30 15% 94%;
-    --muted-foreground: 20 12% 36%;
+    --muted: 36 20% 93%;
+    --muted-foreground: 160 10% 35%;
 
-    --accent: 38 70% 88%;
-    --accent-foreground: 20 30% 15%;
+    --accent: 38 65% 87%;
+    --accent-foreground: 160 25% 17%;
 
     --destructive: 0 72% 43%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 20% 88%;
-    --input: 30 20% 88%;
-    --ring: 16 80% 40%;
+    --border: 35 18% 84%;
+    --input: 35 18% 84%;
+    --ring: 16 70% 40%;
 
     --radius: 1rem;
 
@@ -63,56 +63,56 @@
     --brand-success-hex: #2BA84A;
 
     /* Sidebar */
-    --sidebar-background: 30 20% 97%;
-    --sidebar-foreground: 20 30% 20%;
-    --sidebar-primary: 16 80% 40%;
+    --sidebar-background: 36 25% 95%;
+    --sidebar-foreground: 160 25% 17%;
+    --sidebar-primary: 16 70% 40%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 38 60% 92%;
-    --sidebar-accent-foreground: 20 30% 15%;
-    --sidebar-border: 30 20% 90%;
-    --sidebar-ring: 16 80% 40%;
+    --sidebar-accent: 153 23% 88%;
+    --sidebar-accent-foreground: 160 25% 17%;
+    --sidebar-border: 35 18% 84%;
+    --sidebar-ring: 16 70% 40%;
   }
 
   .dark {
-    --background: 20 25% 8%;
-    --foreground: 30 20% 95%;
+    --background: 160 16% 9%;
+    --foreground: 36 25% 95%;
 
-    --card: 20 20% 12%;
-    --card-foreground: 30 20% 95%;
+    --card: 160 13% 13%;
+    --card-foreground: 36 25% 95%;
 
-    --popover: 20 20% 12%;
-    --popover-foreground: 30 20% 95%;
+    --popover: 160 13% 13%;
+    --popover-foreground: 36 25% 95%;
 
-    --primary: 16 75% 55%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 16 82% 69%;
+    --primary-foreground: 160 20% 10%;
 
-    --secondary: 20 20% 18%;
-    --secondary-foreground: 30 20% 90%;
+    --secondary: 160 15% 21%;
+    --secondary-foreground: 36 25% 95%;
 
-    --success: 152 55% 48%;
-    --success-foreground: 0 0% 100%;
+    --success: 152 55% 65%;
+    --success-foreground: 160 20% 10%;
 
-    --muted: 20 15% 18%;
-    --muted-foreground: 30 10% 60%;
+    --muted: 160 12% 19%;
+    --muted-foreground: 36 15% 73%;
 
-    --accent: 20 20% 20%;
-    --accent-foreground: 30 20% 95%;
+    --accent: 38 30% 25%;
+    --accent-foreground: 36 30% 95%;
 
-    --destructive: 0 65% 55%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 0 75% 72%;
+    --destructive-foreground: 160 20% 10%;
 
-    --border: 20 15% 20%;
-    --input: 20 15% 20%;
-    --ring: 16 75% 55%;
+    --border: 160 10% 27%;
+    --input: 160 10% 27%;
+    --ring: 16 82% 69%;
 
-    --sidebar-background: 20 20% 10%;
-    --sidebar-foreground: 30 20% 90%;
-    --sidebar-primary: 16 75% 55%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 20 20% 18%;
-    --sidebar-accent-foreground: 30 20% 90%;
-    --sidebar-border: 20 15% 18%;
-    --sidebar-ring: 16 75% 55%;
+    --sidebar-background: 160 22% 11%;
+    --sidebar-foreground: 36 25% 95%;
+    --sidebar-primary: 16 82% 69%;
+    --sidebar-primary-foreground: 160 20% 10%;
+    --sidebar-accent: 160 17% 22%;
+    --sidebar-accent-foreground: 36 25% 95%;
+    --sidebar-border: 160 12% 25%;
+    --sidebar-ring: 16 82% 69%;
   }
 }
 
