@@ -104,6 +104,14 @@ describe("useCustomerStats", () => {
     expect(mockRpc).not.toHaveBeenCalled();
   });
 
+  it("rejects missing RPC payload instead of displaying zero debt", async () => {
+    mockRpc.mockResolvedValue({ data: null, error: null });
+    const { result } = renderHook(() => useCustomerStats(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.data).toBeUndefined();
+    expect(result.current.error).toEqual(new Error("Customer statistics unavailable"));
+  });
+
   it("exposes RPC error instead of misleading zero totals", async () => {
     mockRpc.mockResolvedValue({
       data: null,
