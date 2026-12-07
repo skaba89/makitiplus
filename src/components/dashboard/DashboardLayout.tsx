@@ -257,6 +257,8 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
           className="p-2 rounded-lg hover:bg-muted"
           aria-label={isSidebarOpen ? "Fermer le menu" : "Ouvrir le menu"}
+          aria-expanded={isSidebarOpen}
+          aria-controls="dashboard-sidebar"
         >
           {isSidebarOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
@@ -269,7 +271,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               <span className="text-sm font-bold text-primary-foreground">{displayName.charAt(0)}</span>
             )}
           </div>
-          <span className="font-bold">{displayName}</span>
+          <span className="font-bold truncate max-w-[36vw]" title={displayName}>{displayName}</span>
           {isDemo && <Badge variant="outline" className="ml-1.5 text-xs border-amber-500 text-amber-600 bg-amber-50 dark:bg-amber-950/30">Démo</Badge>}
         </div>
 
@@ -306,8 +308,9 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
       {/* Sidebar */}
       <aside
+        id="dashboard-sidebar"
         className={cn(
-          "fixed top-0 left-0 z-40 h-full w-64 bg-sidebar-background border-r border-sidebar-border transition-transform duration-300 lg:translate-x-0",
+          "fixed top-0 left-0 z-40 h-full w-64 bg-sidebar-background border-r border-sidebar-border transition-transform duration-300 motion-reduce:transition-none lg:translate-x-0",
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
@@ -337,17 +340,18 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         </div>
 
         {/* Navigation */}
-        <nav className="p-4 space-y-1 overflow-y-auto" style={{ maxHeight: "calc(100vh - 200px)", paddingBottom: "80px" }}>
+        <nav aria-label="Navigation principale" className="p-4 space-y-1 overflow-y-auto" style={{ maxHeight: "calc(100vh - 200px)", paddingBottom: "80px" }}>
           {filteredMenuItems.map((item) => {
             const isActive = (href: string) => {
               if (href === "/dashboard") return location.pathname === "/dashboard";
-              return location.pathname.startsWith(href);
+              return location.pathname === href || location.pathname.startsWith(`${href}/`);
             };
             const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 to={item.href}
+                aria-current={active ? "page" : undefined}
                 onClick={() => setIsSidebarOpen(false)}
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all",
