@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useOrgSelector } from "@/hooks/useOrgSelector";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -56,6 +58,8 @@ export const StockAdjustDialog = ({
   isLoading,
 }: StockAdjustDialogProps) => {
   const { formatPrice } = useCurrency();
+  const { user } = useAuth();
+  const { effectiveOrgId } = useOrgSelector();
   const { toast } = useToast();
   const [adjustType, setAdjustType] = useState<AdjustmentType>("restock");
   const [quantityInput, setQuantityInput] = useState("");
@@ -64,7 +68,7 @@ export const StockAdjustDialog = ({
 
   // Lookup supplier info when the product has a supplier_id
   const { data: supplier } = useQuery({
-    queryKey: ["supplier-for-product", product?.supplier_id],
+    queryKey: ["supplier-for-product", product?.supplier_id, user?.id, effectiveOrgId ?? null],
     queryFn: async () => {
       if (!product?.supplier_id) return null;
       const { data, error } = await supabase
@@ -75,7 +79,7 @@ export const StockAdjustDialog = ({
       if (error) throw error;
       return data;
     },
-    enabled: !!product?.supplier_id && isOpen,
+    enabled: !!user && !!product?.supplier_id && isOpen,
   });
 
   if (!product) return null;
@@ -96,7 +100,7 @@ export const StockAdjustDialog = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isValid) return;
+    if (!isValid || isLoading) return;
 
     // MED-6 fix : valider les données d'ajustement de stock avant envoi.
     // Empêche les quantités négatives/NaN, les types invalides, les raisons
@@ -252,10 +256,10 @@ export const StockAdjustDialog = ({
             <div className="flex justify-between items-center">
               <span className="text-sm text-muted-foreground">Nouveau stock</span>
               <span className="text-xl font-bold text-primary">
-                {Number.isSafeInteger(quantity) && quantity > 0 ? newQuantity : "—"} {product.unit || "unité(s)"}
+                {Number.isSafeInteger(quantity) && quantity > 0 && quantity <= 1_000_000 && (adjustType !== "loss" || quantity <= product.stock_quantity) ? newQuantity : "—"} {product.unit || "unité(s)"}
               </span>
             </div>
-            {product.min_stock_alert && newQuantity <= product.min_stock_alert && (
+            {!!product.min_stock_alert && isValid && newQuantity <= product.min_stock_alert && (
               <p className="text-xs text-warning mt-1">
                 <span className="flex items-center gap-1"><AlertTriangle className="h-3 w-3" /> En dessous du seuil d'alerte ({product.min_stock_alert})</span>
               </p>
