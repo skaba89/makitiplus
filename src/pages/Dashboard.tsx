@@ -115,7 +115,7 @@ const Dashboard = () => {
 
   // Produits les plus vendus (30 derniers jours) — RPC avec agrégation serveur
   // Pour super_admin : ne pas appeler le RPC (utilise le profil du user)
-  const { data: topProducts } = useQuery({
+  const { data: topProducts, isError: topProductsError, refetch: refetchTopProducts } = useQuery({
     queryKey: ["dashboard-top-products", user?.id, effectiveOrgId],
     queryFn: async (): Promise<TopProduct[]> => {
       if (isSuperAdmin) return [];
@@ -126,11 +126,10 @@ const Dashboard = () => {
         p_limit: 5,
       });
       if (error) {
-        // Non-critical: get_top_products may 404 if RPC not deployed.
-        // Return empty array instead of crashing the dashboard.
         logger.warn("[Dashboard] get_top_products RPC failed:", error.message);
-        return [];
+        throw error;
       }
+      if (data == null) throw new Error("Product ranking unavailable");
       // Handle both array (TABLE) and JSONB responses
       const rows = Array.isArray(data) ? data : data && typeof data === "object" ? [data] : [];
       return rows as unknown as TopProduct[];
@@ -269,6 +268,7 @@ const Dashboard = () => {
     [suppliersError, refetchSuppliers],
     [paymentsError, refetchPayments],
     [recentSalesError, refetchRecentSales],
+    [topProductsError, refetchTopProducts],
   ];
   const hasLoadError = loadErrors.some(([failed]) => failed);
   const retryFailed = () => loadErrors.forEach(([failed, refetch]) => { if (failed) void refetch(); });
