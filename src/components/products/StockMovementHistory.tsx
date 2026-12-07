@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useOrgSelector } from "@/hooks/useOrgSelector";
+import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import {
   Dialog,
   DialogContent,
@@ -36,9 +38,10 @@ export const StockMovementHistory = ({
   onClose,
 }: StockMovementHistoryProps) => {
   const { user } = useAuth();
+  const { effectiveOrgId } = useOrgSelector();
 
-  const { data: movements, isLoading } = useQuery({
-    queryKey: ["stock-movements", productId],
+  const { data: movements, isLoading, isError, refetch } = useQuery({
+    queryKey: ["stock-movements", productId, user?.id, effectiveOrgId ?? null],
     queryFn: async () => {
       if (!productId) return [];
       const { data, error } = await supabase
@@ -51,7 +54,7 @@ export const StockMovementHistory = ({
       if (error) throw error;
       return data;
     },
-    enabled: !!user && !!productId,
+    enabled: !!user && !!productId && isOpen,
   });
 
   const formatDate = (dateStr: string) => {
@@ -73,11 +76,13 @@ export const StockMovementHistory = ({
             Historique du stock
           </DialogTitle>
           <DialogDescription id="stock-history-description">
-            Mouvements de stock pour {productName}
+            50 derniers mouvements de stock pour {productName}
           </DialogDescription>
         </DialogHeader>
 
-        {isLoading ? (
+        {isError ? (
+          <DataErrorNotice onRetry={() => { void refetch(); }} />
+        ) : isLoading ? (
           <div className="flex items-center justify-center py-8">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
           </div>
