@@ -27,6 +27,7 @@ export function useCustomerStats() {
         logger.warn("[CustomerStats] get_customer_stats RPC failed:", error.message);
         throw error;
       }
+      if (!data) throw new Error("Customer statistics unavailable");
       const typed = data as unknown as CustomerStatsRpc;
       return {
         totalCustomers: typed.totalCustomers ?? 0,
