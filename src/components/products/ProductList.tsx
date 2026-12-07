@@ -1,5 +1,6 @@
 import { useState, memo } from "react";
 import { ReorderEstimateDialog } from "./ReorderEstimateDialog";
+import { WholesaleEstimateDialog } from "./WholesaleEstimateDialog";
 import { Database } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -66,6 +67,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
   const { formatDisplayPrice, isConverted } = useDisplayCurrency();
   const [labelProduct, setLabelProduct] = useState<Product | null>(null);
   const [reorderProduct, setReorderProduct] = useState<Product | null>(null);
+  const [wholesaleProduct, setWholesaleProduct] = useState<Product | null>(null);
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
@@ -211,6 +213,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
                   Estimer le réapprovisionnement
                 </Button>
               )}
+              {isActive && <Button variant="outline" size="sm" className="w-full mb-2" onClick={() => setWholesaleProduct(product)}>Estimer une vente en gros</Button>}
               {/* Edit / Delete buttons */}
               <div className="flex gap-2">
                 <Button
@@ -247,6 +250,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
       })}
 
       {reorderProduct && <ReorderEstimateDialog product={reorderProduct} onClose={() => setReorderProduct(null)} />}
+      {wholesaleProduct && <WholesaleEstimateDialog product={wholesaleProduct} onClose={() => setWholesaleProduct(null)} />}
       {/* Barcode Label Printer */}
       {labelProduct && (
         <BarcodeLabelPrinter
