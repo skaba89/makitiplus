@@ -41,47 +41,47 @@ interface ThemeContextType {
 }
 
 const DEFAULT_COLORS = {
-  primary: "16 80% 50%",
-  secondary: "38 60% 92%",
-  accent: "38 70% 88%",
-  success: "152 60% 42%",
+  primary: "16 70% 40%",
+  secondary: "36 48% 91%",
+  accent: "38 65% 87%",
+  success: "153 65% 25%",
 };
 
 // Template-specific color presets
 export const TEMPLATE_PRESETS: Record<TemplateName, { label: string; description: string; primary: string; secondary: string; accent: string }> = {
   default: {
-    label: "Classique",
+    label: "Signature MakitiPlus",
     description: "Terracotta chaleureux — identité africaine authentique",
-    primary: "16 80% 50%",
-    secondary: "38 60% 92%",
-    accent: "38 70% 88%",
+    primary: "16 70% 40%",
+    secondary: "36 48% 91%",
+    accent: "38 65% 87%",
   },
   modern: {
     label: "Moderne",
     description: "Bleu vif et épuré — look tech professionnel",
-    primary: "221 83% 53%",
+    primary: "216 65% 40%",
     secondary: "220 14% 96%",
     accent: "210 40% 90%",
   },
   minimal: {
     label: "Minimaliste",
     description: "Gris élégant — sobre et épuré",
-    primary: "215 16% 36%",
+    primary: "160 12% 30%",
     secondary: "210 14% 96%",
     accent: "210 10% 93%",
   },
   african: {
     label: "Africain",
     description: "Vert émeraude et or — richesse et nature",
-    primary: "152 65% 38%",
+    primary: "153 60% 30%",
     secondary: "45 80% 88%",
     accent: "40 70% 80%",
   },
   luxury: {
     label: "Luxe",
     description: "Noir et or — premium et sophistiqué",
-    primary: "43 90% 52%",
-    secondary: "30 5% 15%",
+    primary: "40 48% 48%",
+    secondary: "40 25% 92%",
     accent: "43 60% 85%",
   },
 };
