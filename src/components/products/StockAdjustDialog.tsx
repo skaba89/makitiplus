@@ -58,7 +58,8 @@ export const StockAdjustDialog = ({
   const { formatPrice } = useCurrency();
   const { toast } = useToast();
   const [adjustType, setAdjustType] = useState<AdjustmentType>("restock");
-  const [quantity, setQuantity] = useState<number>(0);
+  const [quantityInput, setQuantityInput] = useState("");
+  const quantity = quantityInput.trim() === "" ? NaN : Number(quantityInput);
   const [reason, setReason] = useState("");
 
   // Lookup supplier info when the product has a supplier_id
@@ -89,7 +90,8 @@ export const StockAdjustDialog = ({
 
   const newQuantity = getNewQuantity();
   const isValid =
-    quantity > 0 &&
+    Number.isSafeInteger(quantity) && quantity > 0 && quantity <= 1_000_000 &&
+    reason.trim().length > 0 &&
     (adjustType !== "loss" || quantity <= product.stock_quantity);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -126,7 +128,7 @@ export const StockAdjustDialog = ({
 
   const resetAndClose = () => {
     setAdjustType("restock");
-    setQuantity(0);
+    setQuantityInput("");
     setReason("");
     onClose();
   };
@@ -197,7 +199,7 @@ export const StockAdjustDialog = ({
               value={adjustType}
               onValueChange={(value: AdjustmentType) => {
                 setAdjustType(value);
-                setQuantity(0);
+                setQuantityInput("");
               }}
             >
               <SelectTrigger>
@@ -231,8 +233,9 @@ export const StockAdjustDialog = ({
                 type="number"
                 min={1}
                 max={adjustType === "loss" ? product.stock_quantity : undefined}
-                value={quantity}
-                onChange={(e) => setQuantity(parseInt(e.target.value) || 0)}
+                step={1}
+                value={quantityInput}
+                onChange={(e) => setQuantityInput(e.target.value)}
                 placeholder="0"
                 required
               />
@@ -249,7 +252,7 @@ export const StockAdjustDialog = ({
             <div className="flex justify-between items-center">
               <span className="text-sm text-muted-foreground">Nouveau stock</span>
               <span className="text-xl font-bold text-primary">
-                {newQuantity} {product.unit || "unité(s)"}
+                {Number.isSafeInteger(quantity) && quantity > 0 ? newQuantity : "—"} {product.unit || "unité(s)"}
               </span>
             </div>
             {product.min_stock_alert && newQuantity <= product.min_stock_alert && (
@@ -261,9 +264,11 @@ export const StockAdjustDialog = ({
 
           {/* Reason */}
           <div className="space-y-2">
-            <Label htmlFor="reason">Raison (optionnel)</Label>
+            <Label htmlFor="reason">Raison (obligatoire)</Label>
             <Input
               id="reason"
+              required
+              maxLength={500}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder={
