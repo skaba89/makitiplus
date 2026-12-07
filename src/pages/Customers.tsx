@@ -133,6 +133,7 @@ const Customers = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });
+      queryClient.invalidateQueries({ queryKey: ["customers-stats"] });
       toast({ title: t("toasts.createSuccess") });
       setIsFormOpen(false);
       resetForm();
@@ -150,6 +151,7 @@ const Customers = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });
+      queryClient.invalidateQueries({ queryKey: ["customers-stats"] });
       toast({ title: t("toasts.updateSuccess") });
       setIsFormOpen(false);
       setSelectedCustomer(null);
@@ -168,6 +170,7 @@ const Customers = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });
+      queryClient.invalidateQueries({ queryKey: ["customers-stats"] });
       toast({ title: t("toasts.deleteSuccess") });
     },
     onError: (error) => {
