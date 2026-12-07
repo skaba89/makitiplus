@@ -40,6 +40,8 @@ const ProductCard = memo(({
         <img
           src={product.image_url}
           alt={product.name}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover"
         />
       ) : (
@@ -47,13 +49,13 @@ const ProductCard = memo(({
       )}
     </div>
     <CardContent className="p-2 sm:p-3">
-      <h3 className="font-medium text-xs sm:text-sm line-clamp-1 mb-0.5 sm:mb-1">{product.name}</h3>
+      <h3 className="font-semibold text-sm line-clamp-2 min-h-[2.5rem] mb-1 break-words">{product.name}</h3>
       <div className="flex flex-wrap items-center justify-between gap-1">
-        <span className="text-primary font-bold text-xs sm:text-sm tabular-nums break-all">
+        <span className="text-primary font-bold text-sm sm:text-base tabular-nums break-words min-w-0">
           {formattedPrice}
         </span>
         <span className={`text-[10px] sm:text-xs ${product.stock_quantity <= 0 ? 'text-destructive font-bold' : 'text-muted-foreground'}`}>
-          {product.stock_quantity <= 0 ? 'Rupture' : `x${product.stock_quantity}`}
+          {product.stock_quantity <= 0 ? 'Rupture' : `Stock : ${product.stock_quantity}`}
         </span>
       </div>
     </CardContent>
@@ -101,7 +103,7 @@ export const POSProductGrid = memo(({ products, onAddToCart, hasMore, isLoadingM
                 Chargement...
               </>
             ) : (
-              <>Charger plus{(totalCount ? ` (${totalCount - products.length} restant${totalCount - products.length > 1 ? 's' : ''})` : '')}</>
+              <>Charger plus{(totalCount ? ` (${Math.max(0, totalCount - products.length)} restant${totalCount - products.length > 1 ? 's' : ''})` : '')}</>
             )}
           </Button>
         </div>
