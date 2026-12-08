@@ -18,6 +18,17 @@ describe("WholesaleEstimateDialog", () => {
     expect(screen.getByText("7500 GNF", { exact: true })).toBeTruthy();
     expect(screen.getByText("1800000 GNF", { exact: true })).toBeTruthy();
   });
+  it("compares the quote against current retail pricing", () => {
+    render(<WholesaleEstimateDialog product={product} onClose={vi.fn()} />);
+    fill("24", "10", "180000");
+    expect(screen.getByText("1920000 GNF", { exact: true })).toBeTruthy();
+    expect(screen.getByText("120000 GNF", { exact: true })).toBeTruthy();
+  });
+  it("rejects totals outside safe numeric magnitude", () => {
+    render(<WholesaleEstimateDialog product={product} onClose={vi.fn()} />);
+    fill("1", "10000000", "1000000000");
+    expect(screen.getByText("Renseignez les quantités entières et un prix valide.")).toBeTruthy();
+  });
   it("warns when requested units exceed stock", () => {
     render(<WholesaleEstimateDialog product={product} onClose={vi.fn()} />);
     fill("24", "30", "180000");
