@@ -128,7 +128,7 @@ export const stockAdjustmentSchema = z.object({
   quantity: z
     .number()
     .int("La quantité doit être un entier")
-    .min(1, "La quantité doit être supérieure à 0")
+    .min(0, "La quantité doit être positive ou nulle")
     .max(1_000_000, "Quantité trop élevée"),
   reason: z
     .string()
@@ -140,6 +140,8 @@ export const stockAdjustmentSchema = z.object({
     .int()
     .min(0)
     .optional(),
+}).refine(data => data.type === "adjustment" || data.quantity > 0, {
+  path: ["quantity"], message: "La quantité doit être supérieure à 0",
 });
 
 export type StockAdjustmentData = z.infer<typeof stockAdjustmentSchema>;
