@@ -51,7 +51,9 @@ export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
         .from("customer_credits")
         .select("*")
         .eq("customer_id", customer.id)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(50);
       if (error) throw error;
       return data;
     },
@@ -68,7 +70,7 @@ export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3 bg-muted rounded-lg">
               <p className="text-xs text-muted-foreground">Achats totaux</p>
               <p className="font-bold">{formatPrice(Number(customer.total_purchases))}</p>
@@ -85,12 +87,14 @@ export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
           {/* Credit History */}
           {creditsError && <DataErrorNotice onRetry={() => { void retryCredits(); }} />}
           {creditsPending && <p role="status" className="text-sm text-muted-foreground">Chargement des crédits…</p>}
+          {!creditsError && !creditsPending && credits?.length === 0 && <p className="text-sm text-muted-foreground">Aucun mouvement de crédit enregistré.</p>}
           {!creditsError && credits && credits.length > 0 && (
             <div>
               <h3 className="font-semibold mb-2">Historique des crédits</h3>
+              <p className="text-xs text-muted-foreground mb-2">50 dernières opérations au maximum.</p>
               <div className="space-y-2 max-h-40 overflow-y-auto">
                 {credits.map((c: Database["public"]["Tables"]["customer_credits"]["Row"]) => (
-                  <div key={c.id} className="flex items-center justify-between p-2 bg-muted/50 rounded-lg text-sm">
+                  <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-3 bg-muted/50 rounded-lg text-sm">
                     <div className="flex items-center gap-2">
                       {c.type === "credit" ? (
                         <ArrowUpRight className="h-4 w-4 text-destructive" />
@@ -99,7 +103,7 @@ export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
                       )}
                       <span>{c.description || (c.type === "credit" ? "Crédit" : "Paiement")}</span>
                     </div>
-                    <div className="text-right">
+                    <div className="text-right tabular-nums break-words min-w-0">
                       <span className={c.type === "credit" ? "text-destructive" : "text-success"}>
                         {c.type === "credit" ? "+" : "-"}{formatPrice(Number(c.amount))}
                       </span>
@@ -116,6 +120,7 @@ export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
           {/* Purchase History */}
           <div>
             <h3 className="font-semibold mb-2">Derniers achats</h3>
+            <p className="text-xs text-muted-foreground mb-2">20 derniers achats au maximum.</p>
             {salesError ? (
               <DataErrorNotice onRetry={() => { void retrySales(); }} />
             ) : salesPending ? (
