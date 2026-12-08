@@ -57,6 +57,23 @@ export async function testStockCreditIntegrityReal(db, connect) {
       c1.query("SELECT * FROM public.adjust_product_stock($1,'loss',1,'x')", [foreignProduct]),
       /hors de votre organisation/);
 
+    // Concurrent stock receipts must serialize and preserve both quantities.
+    await Promise.all([
+      c1.query("SELECT * FROM public.adjust_product_stock($1,'restock',11,'concurrent-receipt-a')", [product]),
+      c2.query("SELECT * FROM public.adjust_product_stock($1,'restock',17,'concurrent-receipt-b')", [product]),
+    ]);
+    const { rows: [stock] } = await db.query("SELECT stock_quantity FROM public.products WHERE id=$1", [product]);
+    assert.equal(stock.stock_quantity, 28);
+    const { rows: receipts } = await db.query(
+      "SELECT previous_quantity,new_quantity,quantity FROM public.stock_movements WHERE product_id=$1 AND reason IN ('concurrent-receipt-a','concurrent-receipt-b') ORDER BY previous_quantity", [product]);
+    assert.equal(receipts.length, 2);
+    assert.equal(receipts[0].previous_quantity, 0);
+    assert.equal(receipts[0].new_quantity, receipts[1].previous_quantity);
+    assert.equal(receipts[1].new_quantity, 28);
+    assert.equal(receipts.reduce((total,row)=>total+row.quantity,0),28);
+    const zero = await adjust(c1, 'adjustment', 0, 'physical-count-zero');
+    assert.deepEqual({previous:zero.m.previous_quantity,next:zero.m.new_quantity,delta:zero.m.quantity},{previous:28,next:0,delta:-28});
+
     // Two sessions each pay 80 on a 100 balance, with an observed lock wait.
     await c1.query('BEGIN');
     await c1.query("SELECT public.process_credit_payment($1,80,'integrity-1')", [customer]);
