@@ -93,10 +93,9 @@ export const StockAdjustDialog = ({
   };
 
   const newQuantity = getNewQuantity();
-  const isValid =
-    Number.isSafeInteger(quantity) && quantity > 0 && quantity <= 1_000_000 &&
-    reason.trim().length > 0 &&
+  const validQuantity = Number.isSafeInteger(quantity) && quantity >= (adjustType === "adjustment" ? 0 : 1) && quantity <= 1_000_000 &&
     (adjustType !== "loss" || quantity <= product.stock_quantity);
+  const isValid = validQuantity && reason.trim().length > 0;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,13 +120,7 @@ export const StockAdjustDialog = ({
       return;
     }
 
-    onConfirm({
-      productId: product.id,
-      type: adjustType,
-      quantity,
-      reason,
-      previousQuantity: product.stock_quantity,
-    });
+    onConfirm({ ...validation.data, previousQuantity: product.stock_quantity });
   };
 
   const resetAndClose = () => {
@@ -235,7 +228,7 @@ export const StockAdjustDialog = ({
               <Input
                 id="qty"
                 type="number"
-                min={1}
+                min={adjustType === "adjustment" ? 0 : 1}
                 max={adjustType === "loss" ? product.stock_quantity : undefined}
                 step={1}
                 value={quantityInput}
@@ -256,7 +249,7 @@ export const StockAdjustDialog = ({
             <div className="flex justify-between items-center">
               <span className="text-sm text-muted-foreground">Nouveau stock</span>
               <span className="text-xl font-bold text-primary">
-                {Number.isSafeInteger(quantity) && quantity > 0 && quantity <= 1_000_000 && (adjustType !== "loss" || quantity <= product.stock_quantity) ? newQuantity : "—"} {product.unit || "unité(s)"}
+                {validQuantity ? newQuantity : "—"} {product.unit || "unité(s)"}
               </span>
             </div>
             {!!product.min_stock_alert && isValid && newQuantity <= product.min_stock_alert && (
