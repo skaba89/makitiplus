@@ -132,9 +132,9 @@ export const stockAdjustmentSchema = z.object({
     .max(1_000_000, "Quantité trop élevée"),
   reason: z
     .string()
+    .trim()
     .min(1, "La raison est requise")
-    .max(500, "Raison trop longue")
-    .trim(),
+    .max(500, "Raison trop longue"),
   previousQuantity: z
     .number()
     .int()
