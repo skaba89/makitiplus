@@ -242,7 +242,7 @@ const Customers = () => {
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">{t("title")}</h1>
             <p className="text-muted-foreground mt-1">{t("subtitle")}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <FeatureGate feature="exports">
             <Button
               variant="outline"
@@ -303,36 +303,36 @@ const Customers = () => {
 
         {statsError && <DataErrorNotice onRetry={() => { void retryStats(); }} />}
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-3 sm:gap-4">
-          <Card className="card-elevated">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
+          <Card className="card-elevated min-w-0">
             <CardContent className="pt-6">
-              <div className="flex items-center gap-3">
+              <div className="flex items-start gap-3 min-w-0">
                 <div className="p-2 rounded-lg bg-primary/10"><Users className="h-5 w-5 text-primary" /></div>
                 <div>
                   <p className="text-sm text-muted-foreground">{t("stats.totalCustomers")}</p>
-                  <p className="text-lg sm:text-2xl font-bold">{totalCount}</p>
+                  <p className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{totalCount}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
-          <Card className="card-elevated">
+          <Card className="card-elevated min-w-0">
             <CardContent className="pt-6">
-              <div className="flex items-center gap-3">
+              <div className="flex items-start gap-3 min-w-0">
                 <div className="p-2 rounded-lg bg-destructive/10"><Wallet className="h-5 w-5 text-destructive" /></div>
                 <div>
                   <p className="text-sm text-muted-foreground">{t("stats.creditsInProgress")}</p>
-                  <p className="text-lg sm:text-2xl font-bold text-destructive">{statsError || !customerStats ? "—" : formatDisplayPrice(totalCredit, { showOriginal: isConverted })}</p>
+                  <p className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] text-destructive">{statsError || !customerStats ? "—" : formatDisplayPrice(totalCredit, { showOriginal: isConverted })}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
-          <Card className="card-elevated">
+          <Card className="card-elevated min-w-0">
             <CardContent className="pt-6">
-              <div className="flex items-center gap-3">
+              <div className="flex items-start gap-3 min-w-0">
                 <div className="p-2 rounded-lg bg-success/10"><CreditCard className="h-5 w-5 text-success" /></div>
                 <div>
                   <p className="text-sm text-muted-foreground">{t("stats.customersWithCredit")}</p>
-                  <p className="text-lg sm:text-2xl font-bold">{statsError || !customerStats ? "—" : customersWithCredit}</p>
+                  <p className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{statsError || !customerStats ? "—" : customersWithCredit}</p>
                 </div>
               </div>
             </CardContent>
@@ -366,7 +366,7 @@ const Customers = () => {
 
         {/* Table */}
         {customers && customers.length > 0 ? (
-          <Card className="card-elevated">
+          <Card className="card-elevated min-w-0">
             <CardContent className="p-0">
               <div className="overflow-x-auto">
               <Table>
@@ -382,7 +382,7 @@ const Customers = () => {
                 <TableBody>
                   {customers.map((customer) => (
                     <TableRow key={customer.id}>
-                      <TableCell className="font-medium">{customer.name}</TableCell>
+                      <TableCell className="font-medium [overflow-wrap:anywhere]">{customer.name}</TableCell>
                       <TableCell className="hidden sm:table-cell">{customer.phone || t("table.noPhone")}</TableCell>
                       <TableCell className="hidden md:table-cell">{formatDisplayPrice(Number(customer.total_purchases), { showOriginal: isConverted })}</TableCell>
                       <TableCell>
@@ -393,11 +393,11 @@ const Customers = () => {
                         )}
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" className="hidden sm:inline-flex" onClick={() => { setSelectedCustomer(customer); setIsDetailOpen(true); }} aria-label={t("table.viewDetailsAria")}>
+                        <div className="flex flex-wrap justify-end gap-1">
+                          <Button variant="ghost" size="icon" className="inline-flex" onClick={() => { setSelectedCustomer(customer); setIsDetailOpen(true); }} aria-label={t("table.viewDetailsAria")}>
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" className="hidden sm:inline-flex" onClick={() => { setSelectedCustomer(customer); setIsCreditOpen(true); }} aria-label={t("table.customerCreditAria")}>
+                          <Button variant="ghost" size="icon" className="inline-flex" onClick={() => { setSelectedCustomer(customer); setIsCreditOpen(true); }} aria-label={t("table.customerCreditAria")}>
                             <Wallet className="h-4 w-4" />
                           </Button>
                           {canModify && (
@@ -423,7 +423,7 @@ const Customers = () => {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between pt-4 border-t">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t">
             <p className="text-sm text-muted-foreground">
               {t("pagination.showing", { from: ((currentPage - 1) * PAGE_SIZE) + 1, to: Math.min(currentPage * PAGE_SIZE, totalCount), total: totalCount })}
             </p>
