@@ -79,9 +79,9 @@ export const POSCart = memo(({
   };
 
   return (
-    <Card className="h-full flex flex-col card-elevated w-full" data-testid="pos-cart">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
+    <Card className="h-full flex flex-col w-full min-w-0 rounded-xl border shadow-soft" data-testid="pos-cart">
+      <CardHeader className="pb-3 px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
             <ShoppingCart className="h-5 w-5" />
             Panier
@@ -108,8 +108,8 @@ export const POSCart = memo(({
       <CardContent className="flex-1 px-4 pb-0 min-h-0">
         {items.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center py-8">
-            <ShoppingCart className="h-12 w-12 text-muted-foreground/50 mb-4" />
-            <p className="text-muted-foreground" data-testid="cart-empty">Panier vide</p>
+            <div className="rounded-full bg-primary/10 p-5 mb-4"><ShoppingCart className="h-9 w-9 text-primary" /></div>
+            <p className="font-semibold text-foreground" data-testid="cart-empty">Panier vide</p>
             <p className="text-sm text-muted-foreground">
               Cliquez sur un produit pour l'ajouter
             </p>
@@ -120,10 +120,10 @@ export const POSCart = memo(({
               {items.map((item) => (
                 <div
                   key={item.product.id}
-                  className="flex items-center gap-3 p-3 rounded-lg bg-muted/50"
+                  className="flex flex-wrap items-center gap-2 p-3 rounded-lg bg-muted/40 border border-border/50"
                 >
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-medium text-sm line-clamp-1">
+                  <div className="flex-1 min-w-[8rem]">
+                    <h4 className="font-medium text-sm [overflow-wrap:anywhere]">
                       {item.product.name}
                     </h4>
                     <p className="text-sm text-muted-foreground">
@@ -174,7 +174,7 @@ export const POSCart = memo(({
         )}
       </CardContent>
 
-      <CardFooter className="flex-col gap-3 pt-4">
+      <CardFooter className="flex-col gap-3 pt-4 px-4 border-t">
         <Separator />
         
         {/* Ligne remise */}
@@ -271,7 +271,7 @@ export const POSCart = memo(({
           </div>
         )}
         
-        <div className="w-full flex items-center justify-between text-lg font-bold">
+        <div className="w-full flex flex-wrap items-center justify-between gap-2 text-lg font-bold tabular-nums">
           <span>Total</span>
           <span className="text-primary" data-testid="cart-total">{formatPrice(total)}</span>
         </div>
