@@ -10,6 +10,7 @@
  */
 
 import { useState } from "react";
+import { validatePurchaseLines } from "@/lib/purchaseOrderValidation";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -298,16 +299,14 @@ const PurchaseOrders = () => {
   // ─── Create order ────────────────────────────────────────────
   const createMutation = useMutation({
     mutationFn: async () => {
+      const validated = validatePurchaseLines(formItems);
+      if (!effectiveOrgId || !formSupplier) throw new Error("Organisation ou fournisseur manquant");
       // Generate order number — l'org est déterminée côté serveur via
       // get_user_organization_id(), pas de paramètre d'org côté client
       const { data: orderNumber, error: orderNumberError } = await supabase.rpc("generate_order_number");
       if (orderNumberError) throw orderNumberError;
 
-      const subtotal = formItems.reduce((s, i) => s + i.line_total, 0);
-      const taxAmount = formItems.reduce(
-        (s, i) => s + (i.line_total * i.tax_rate) / 100,
-        0
-      );
+      const { subtotal, taxAmount } = validated;
 
       const { data: order, error: orderError } = await supabase
         .from("purchase_orders")
@@ -333,8 +332,7 @@ const PurchaseOrders = () => {
       if (orderError) throw orderError;
 
       // Insert items
-      const items = formItems
-        .filter((i) => i.product_name && i.quantity_ordered > 0)
+      const items = validated.items
         .map((item) => ({
           purchase_order_id: order.id,
           product_id: item.product_id,
@@ -364,7 +362,7 @@ const PurchaseOrders = () => {
       toast({
         variant: "destructive",
         title: "Erreur",
-        description: "Impossible de créer la commande",
+        description: error instanceof RangeError ? error.message : "Impossible de créer la commande",
       });
     },
   });
@@ -1064,8 +1062,9 @@ ${profile?.business_name || "MakitiPlus"}`;
                     <p className="text-sm">
                       Sous-total : <span className="font-medium">{formatDisplayPrice(formItems.reduce((s, i) => s + i.line_total, 0), { showOriginal: isConverted })}</span>
                     </p>
+                    <p className="text-sm">Taxes : {formatDisplayPrice(formItems.reduce((s, i) => s + i.line_total * i.tax_rate / 100, 0), { showOriginal: isConverted })}</p>
                     <p className="text-lg font-bold">
-                      Total : {formatDisplayPrice(formItems.reduce((s, i) => s + i.line_total, 0), { showOriginal: isConverted })}
+                      Total : {formatDisplayPrice(formItems.reduce((s, i) => s + i.line_total * (1 + i.tax_rate / 100), 0), { showOriginal: isConverted })}
                     </p>
                   </div>
                 </div>
