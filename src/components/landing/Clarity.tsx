@@ -25,12 +25,12 @@ const faq = [
 export const Clarity = () => (
   <div className="bg-secondary/40 border-y border-border">
     <div className="container-app py-16 sm:py-20">
-      <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Ce qui est prêt, ce qui ne l'est pas</h2>
+      <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Une offre claire, sans mauvaises surprises</h2>
       <p className="text-muted-foreground mt-4 max-w-2xl">
         Avant de confier votre caisse à un logiciel, vous devez savoir ce qu'il fait aujourd'hui.
       </p>
-      <div className="grid md:grid-cols-2 gap-10 mt-10">
-        <div>
+      <div className="grid md:grid-cols-2 gap-5 mt-10">
+        <div className="rounded-2xl border bg-card p-6">
           <h3 className="font-bold text-lg mb-4">Disponible</h3>
           <ul className="space-y-3">
             {available.map((t) => (
@@ -38,7 +38,7 @@ export const Clarity = () => (
             ))}
           </ul>
         </div>
-        <div>
+        <div className="rounded-2xl border bg-card p-6">
           <h3 className="font-bold text-lg mb-4">Pas encore disponible</h3>
           <ul className="space-y-3">
             {notYet.map((t) => (
@@ -69,15 +69,16 @@ export const CTA = () => (
   <div className="bg-foreground text-background">
     <div className="container-app py-16 sm:py-20 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
       <div>
-        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-balance">Voyons si MakitiPlus convient à votre commerce</h2>
-        <p className="mt-4">
+        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-balance">Votre prochain chapitre commence avec MakitiPlus</h2>
+        <p className="mt-4 max-w-xl">Découvrez le produit avec notre équipe et échangez sur les besoins de votre commerce.</p>
+        <p className="mt-3">
           Écrivez à{" "}
           <a className="underline underline-offset-4 font-semibold" href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
         </p>
       </div>
       <div className="flex flex-col sm:flex-row gap-3 shrink-0">
         <Button asChild size="lg" className="h-auto min-h-14 px-5 sm:px-8 whitespace-normal text-center"><a href={CONTACT_MAILTO}>Demander une démonstration</a></Button>
-        <Button asChild size="lg" variant="secondary"><Link to="/auth">Se connecter</Link></Button>
+        <Button asChild size="lg" variant="secondary"><Link to="/pricing">Comparer les offres</Link></Button>
       </div>
     </div>
   </div>
