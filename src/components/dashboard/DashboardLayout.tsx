@@ -28,6 +28,7 @@ import {
   CreditCard,
   Sparkles,
   Building2,
+  Search,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -64,6 +65,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [navigationSearch, setNavigationSearch] = useState("");
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const { isDemo } = useDemo();
 
@@ -221,6 +223,9 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     (item) => userRole && item.roles.includes(userRole)
   );
 
+  const normalizedSearch = navigationSearch.trim().toLocaleLowerCase("fr");
+  const visibleMenuItems = filteredMenuItems.filter(item => item.name.toLocaleLowerCase("fr").includes(normalizedSearch));
+
   const initials = profile?.owner_name
     ? profile.owner_name
         .split(" ")
@@ -310,24 +315,24 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       <aside
         id="dashboard-sidebar"
         className={cn(
-          "fixed top-0 left-0 z-40 h-full w-64 bg-sidebar-background border-r border-sidebar-border transition-transform duration-300 motion-reduce:transition-none lg:translate-x-0",
+          "fixed top-0 left-0 z-40 h-full w-64 flex flex-col bg-sidebar-background border-r border-sidebar-border transition-transform duration-300 motion-reduce:transition-none lg:translate-x-0",
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
         {/* Logo */}
-        <div className="h-16 flex items-center justify-between gap-3 px-6 border-b border-sidebar-border">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-hero-gradient flex items-center justify-center overflow-hidden">
+        <div className="min-h-16 shrink-0 flex items-center justify-between gap-2 px-3 py-3 border-b border-sidebar-border">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-hero-gradient flex items-center justify-center overflow-hidden">
               {displayLogo ? (
                 <img src={displayLogo} alt={displayName} className="w-full h-full object-contain" />
               ) : (
                 <span className="text-xl font-bold text-primary-foreground">{displayName.charAt(0)}</span>
               )}
             </div>
-            <div>
-              <span className="font-bold text-sidebar-foreground">{displayName}</span>
+            <div className="min-w-0">
+              <span className="block font-bold text-sm text-sidebar-foreground truncate" title={displayName}>{displayName}</span>
               {isDemo && <Badge variant="outline" className="ml-1.5 text-xs border-amber-500 text-amber-600 bg-amber-50 dark:bg-amber-950/30">Démo</Badge>}
-              <p className="text-xs text-muted-foreground">{isSuperAdmin && selectedOrgName ? selectedOrgName : profile?.business_name}</p>
+              <p className="text-xs text-muted-foreground truncate">{isSuperAdmin && selectedOrgName ? selectedOrgName : profile?.business_name}</p>
             </div>
           </div>
           {/* Online indicator in sidebar header */}
@@ -340,8 +345,13 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         </div>
 
         {/* Navigation */}
-        <nav aria-label="Navigation principale" className="p-4 space-y-1 overflow-y-auto" style={{ maxHeight: "calc(100vh - 200px)", paddingBottom: "80px" }}>
-          {filteredMenuItems.map((item) => {
+        <div className="relative mx-3 mt-3 shrink-0">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+          <input type="search" aria-label="Filtrer les modules du menu" placeholder="Filtrer les modules" value={navigationSearch} onChange={e => setNavigationSearch(e.target.value)} className="w-full h-10 pl-9 pr-2 rounded-lg border bg-background text-sm" />
+        </div>
+        <nav aria-label="Navigation principale" className="flex-1 min-h-0 p-3 space-y-1 overflow-y-auto">
+          {visibleMenuItems.length === 0 && <p className="p-3 text-xs text-muted-foreground">Aucun module trouvé.</p>}
+          {visibleMenuItems.map((item) => {
             const isActive = (href: string) => {
               if (href === "/dashboard") return location.pathname === "/dashboard";
               return location.pathname === href || location.pathname.startsWith(`${href}/`);
@@ -352,15 +362,15 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 key={item.href}
                 to={item.href}
                 aria-current={active ? "page" : undefined}
-                onClick={() => setIsSidebarOpen(false)}
+                onClick={() => { setIsSidebarOpen(false); setNavigationSearch(""); }}
                 className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all",
+                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors motion-reduce:transition-none",
                   active
                     ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-soft"
                     : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                 )}
               >
-                <item.icon className="h-5 w-5" />
+                <item.icon className="h-5 w-5 shrink-0" />
                 {item.name}
               </Link>
             );
@@ -368,7 +378,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         </nav>
 
         {/* User section */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-sidebar-border">
+        <div className="shrink-0 p-3 border-t border-sidebar-border">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-sidebar-accent transition-colors" aria-label={`Menu utilisateur — ${profile?.owner_name || 'Utilisateur'}`}>
@@ -377,8 +387,8 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                     {initials}
                   </AvatarFallback>
                 </Avatar>
-                <div className="flex-1 text-left">
-                  <p className="text-sm font-medium text-sidebar-foreground">
+                <div className="flex-1 min-w-0 text-left">
+                  <p className="text-sm font-medium text-sidebar-foreground truncate">
                     {profile?.owner_name || "Utilisateur"}
                   </p>
                   <p className="text-xs text-muted-foreground">
