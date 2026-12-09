@@ -26,7 +26,7 @@ export const POSProductList = memo(({ products, onAddToCart, hasMore, isLoadingM
   const getQty = (productId: string) => quantities[productId] || 1;
 
   const setQty = (productId: string, qty: number) => {
-    if (qty < 1) return;
+    if (!Number.isSafeInteger(qty) || qty < 1) return;
     const product = products.find((p) => p.id === productId);
     if (product && qty > product.stock_quantity) return;
     setQuantities((prev) => ({ ...prev, [productId]: qty }));
@@ -34,6 +34,7 @@ export const POSProductList = memo(({ products, onAddToCart, hasMore, isLoadingM
 
   const handleAdd = (product: Product) => {
     const qty = getQty(product.id);
+    if (!Number.isSafeInteger(qty) || qty < 1 || qty > product.stock_quantity) return;
     onAddToCart(product, qty);
     setQuantities((prev) => {
       const next = { ...prev };
@@ -43,9 +44,9 @@ export const POSProductList = memo(({ products, onAddToCart, hasMore, isLoadingM
   };
 
   return (
-    <div>
+    <div className="@container rounded-xl border bg-card overflow-hidden">
       {/* Table header */}
-      <div className="hidden md:grid md:grid-cols-[1fr_90px_80px_90px_120px] lg:grid-cols-[1fr_100px_100px_90px_130px] gap-2 px-3 py-2 text-xs font-medium text-muted-foreground border-b bg-muted/30 rounded-t-lg">
+      <div className="hidden @[720px]:grid @[720px]:grid-cols-[minmax(160px,1fr)_minmax(100px,0.65fr)_64px_120px_96px] gap-2 px-3 py-2 text-xs font-medium text-muted-foreground border-b bg-muted/30 rounded-t-lg">
         <span>Produit</span>
         <span className="text-right">Prix</span>
         <span className="text-right">Stock</span>
@@ -56,13 +57,13 @@ export const POSProductList = memo(({ products, onAddToCart, hasMore, isLoadingM
       {/* Product rows */}
       <div className="divide-y">
         {products.map((product) => {
-          const outOfStock = product.stock_quantity === 0;
+          const outOfStock = product.stock_quantity <= 0;
           const qty = getQty(product.id);
 
           return (
             <div
               key={product.id}
-              className={`grid grid-cols-[1fr_auto] md:grid-cols-[1fr_90px_80px_90px_120px] lg:grid-cols-[1fr_100px_100px_90px_130px] gap-2 items-center px-2 sm:px-3 py-2 sm:py-2.5 hover:bg-muted/30 transition-colors ${
+              className={`grid grid-cols-[minmax(0,1fr)] @[720px]:grid-cols-[minmax(160px,1fr)_minmax(100px,0.65fr)_64px_120px_96px] gap-2 items-center px-2 sm:px-3 py-2 sm:py-2.5 hover:bg-muted/30 transition-colors ${
                 outOfStock ? "opacity-50" : ""
               }`}
             >
@@ -73,6 +74,8 @@ export const POSProductList = memo(({ products, onAddToCart, hasMore, isLoadingM
                     <img
                       src={product.image_url}
                       alt={product.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   ) : (
@@ -80,7 +83,7 @@ export const POSProductList = memo(({ products, onAddToCart, hasMore, isLoadingM
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="font-medium text-sm truncate">{product.name}</p>
+                  <p className="font-semibold text-sm break-words [overflow-wrap:anywhere]">{product.name}</p>
                   {product.categories && (
                     <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
                       {product.categories.name}
@@ -90,7 +93,7 @@ export const POSProductList = memo(({ products, onAddToCart, hasMore, isLoadingM
               </div>
 
               {/* Price — visible on md+ */}
-              <div className="hidden md:block text-right">
+              <div className="hidden @[720px]:block text-right">
                 <span className="font-bold text-sm text-primary">
                   {formatPrice(product.price)}
                 </span>
@@ -100,7 +103,7 @@ export const POSProductList = memo(({ products, onAddToCart, hasMore, isLoadingM
               </div>
 
               {/* Stock — visible on md+ */}
-              <div className="hidden md:block text-right">
+              <div className="hidden @[720px]:block text-right">
                 {outOfStock ? (
                   <Badge variant="destructive" className="text-micro px-1.5 py-0">
                     Rupture
@@ -117,13 +120,13 @@ export const POSProductList = memo(({ products, onAddToCart, hasMore, isLoadingM
               </div>
 
               {/* Quantity selector — visible on md+ */}
-              <div className="hidden md:flex md:justify-center">
+              <div className="hidden @[720px]:flex justify-center">
                 {!outOfStock && (
                   <div className="flex items-center gap-1">
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-7 w-7"
+                      className="h-8 w-8 shrink-0"
                       onClick={() => setQty(product.id, qty - 1)}
                       disabled={qty <= 1}
                       aria-label={`Diminuer quantité ${product.name}`}
@@ -136,12 +139,14 @@ export const POSProductList = memo(({ products, onAddToCart, hasMore, isLoadingM
                       max={product.stock_quantity}
                       value={qty}
                       onChange={(e) => {
-                        const v = parseInt(e.target.value, 10);
-                        if (!isNaN(v) && v >= 1 && v <= product.stock_quantity) {
+                        const v = Number(e.target.value);
+                        if (Number.isSafeInteger(v) && v >= 1 && v <= product.stock_quantity) {
                           setQty(product.id, v);
                         }
                       }}
-                      className="h-7 w-12 text-center text-sm font-semibold p-0 border rounded"
+                      aria-label={`Quantité ${product.name}`}
+                      step={1}
+                      className="h-8 w-10 min-w-0 text-center text-sm font-semibold p-0 border rounded"
                     />
                     <Button
                       variant="outline"
@@ -158,12 +163,12 @@ export const POSProductList = memo(({ products, onAddToCart, hasMore, isLoadingM
               </div>
 
               {/* Add button — visible on md+ */}
-              <div className="hidden md:flex md:justify-center">
+              <div className="hidden @[720px]:flex justify-center">
                 <Button
                   size="sm"
                   disabled={outOfStock}
                   onClick={() => handleAdd(product)}
-                  className="h-7 gap-1"
+                  className="h-9 gap-1 px-2"
                 >
                   <Plus className="h-3 w-3" />
                   Ajouter
@@ -171,7 +176,7 @@ export const POSProductList = memo(({ products, onAddToCart, hasMore, isLoadingM
               </div>
 
               {/* Mobile: price + stock + add button compact */}
-              <div className="flex md:hidden items-center gap-2">
+              <div className="flex @[720px]:hidden items-center justify-between gap-2 flex-wrap pl-12">
                 <div className="text-right">
                   <span className="font-bold text-sm text-primary">
                     {formatPrice(product.price)}
@@ -191,10 +196,10 @@ export const POSProductList = memo(({ products, onAddToCart, hasMore, isLoadingM
                   <Button
                     size="sm"
                     onClick={() => handleAdd(product)}
-                    className="h-7 w-7 p-0"
+                    className="h-10 px-3 gap-1"
                     aria-label={`Ajouter ${product.name}`}
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-4 w-4" /> Ajouter
                   </Button>
                 )}
               </div>

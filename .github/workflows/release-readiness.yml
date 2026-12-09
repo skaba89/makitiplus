@@ -114,7 +114,7 @@ jobs:
   e2e-pilot:
     name: E2E Pilot (blocking)
     needs: [code-quality, sql-validation, security-audit]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     # ❌ PAS de continue-on-error — ce job doit être bloquant
     steps:
@@ -166,7 +166,7 @@ jobs:
   e2e-seller-activity:
     name: E2E Seller Activity (blocking)
     needs: [code-quality, sql-validation, security-audit]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -203,7 +203,7 @@ jobs:
   e2e-staging:
     name: E2E Staging (blocking)
     needs: [code-quality, sql-validation, security-audit]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -246,7 +246,7 @@ jobs:
   e2e-sales-store-scope:
     name: E2E Sales Store Scope (blocking)
     needs: [code-quality, sql-validation, security-audit]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -279,7 +279,7 @@ jobs:
   e2e-cash-closing:
     name: E2E Cash Closing
     needs: [code-quality, sql-validation, security-audit]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
