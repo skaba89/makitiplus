@@ -444,7 +444,7 @@ const Products = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-4 sm:space-y-6 min-w-0">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -496,7 +496,7 @@ const Products = () => {
         {statsError && <DataErrorNotice onRetry={() => { void retryStats(); }} />}
         {/* Stock alerts banner */}
         {!statsError && (lowStockCount > 0 || outOfStockCount > 0) && (
-          <div className="flex items-center gap-3 p-3 bg-warning/10 border border-warning/20 rounded-lg">
+          <div className="flex items-start gap-3 p-3 bg-warning/10 border border-warning/20 rounded-lg">
             <AlertTriangle className="h-5 w-5 text-warning flex-shrink-0" />
             <div className="text-sm">
               {outOfStockCount > 0 && (
@@ -517,8 +517,8 @@ const Products = () => {
         )}
 
         {/* Search + Store Filter */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1 max-w-md">
+        <div className="flex flex-col sm:flex-row gap-3 rounded-xl border bg-card p-3">
+          <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder={t("search.placeholder")}
@@ -554,7 +554,7 @@ const Products = () => {
 
         {/* Category Filters */}
         {categories && categories.length > 0 && (
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex gap-2 flex-wrap max-h-36 overflow-y-auto">
             <Button
               variant={selectedCategory === null ? "default" : "outline"}
               size="sm"
@@ -596,7 +596,7 @@ const Products = () => {
             onStockHistory={handleStockHistory}
           />
         ) : (
-          <div className="text-center py-12 bg-card rounded-xl border">
+          <div className="text-center px-4 py-12 bg-card rounded-xl border">
             <Package className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-50" />
             <h3 className="text-lg font-medium mb-2">{t("empty.title")}</h3>
             <p className="text-muted-foreground mb-4">
@@ -613,7 +613,7 @@ const Products = () => {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between pt-4 border-t">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t">
             <p className="text-sm text-muted-foreground">
               {t("pagination.showing", { from: ((safeCurrentPage - 1) * PAGE_SIZE) + 1, to: Math.min(safeCurrentPage * PAGE_SIZE, totalCount), total: totalCount })}
             </p>
