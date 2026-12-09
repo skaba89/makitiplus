@@ -1,4 +1,4 @@
-import { ArrowRight, Check, WifiOff } from "lucide-react";
+import { ArrowRight, Check, WifiOff, ShoppingCart, Package, BarChart3 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { CONTACT_MAILTO } from "./content";
@@ -10,14 +10,14 @@ const points = [
 ];
 
 export const Hero = () => (
-  <section className="border-b border-border">
-    <div className="container-app grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 items-center py-14 sm:py-20 lg:py-24">
+  <section className="border-b border-border bg-gradient-to-br from-background via-background to-secondary/60">
+    <div className="container-app grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-14 items-center py-16 sm:py-24 lg:py-28">
       <div>
-        <p className="text-sm font-semibold text-primary mb-4">
+        <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary mb-6">
           Caisse et gestion commerciale, depuis Conakry
         </p>
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.08] tracking-tight text-balance">
-          Le réseau coupe. La caisse continue.
+          Pilotez votre commerce. <span className="text-primary">Même quand le réseau coupe.</span>
         </h1>
         <p className="text-lg text-muted-foreground mt-6 max-w-xl leading-relaxed">
           MakitiPlus réunit la vente, le stock, le crédit client et la clôture de
@@ -44,9 +44,19 @@ export const Hero = () => (
         </div>
       </div>
 
-      <figure>
+      <figure className="min-w-0 space-y-4">
+        <div className="rounded-2xl border bg-card p-5 shadow-soft">
+          <div className="flex items-center justify-between gap-2 border-b pb-4"><span className="font-bold">MakitiPlus</span><span className="rounded-full bg-secondary px-3 py-1 text-xs text-secondary-foreground">Aperçu illustratif</span></div>
+          <div className="grid gap-3 mt-4 sm:grid-cols-3">
+            {[[ShoppingCart,"Ventes"],[Package,"Stocks"],[BarChart3,"Rapports"]].map(([Icon,label]) => {
+              const FeatureIcon = Icon as typeof ShoppingCart;
+              return <div key={String(label)} className="rounded-xl border bg-muted/30 p-3"><FeatureIcon className="h-5 w-5 text-primary mb-3" aria-hidden="true"/><p className="text-sm font-semibold">{String(label)}</p></div>;
+            })}
+          </div>
+          <div className="mt-4 rounded-xl bg-primary/5 p-4"><p className="text-xs text-muted-foreground">Exemple de panier</p><p className="mt-1 text-2xl font-bold tabular-nums">505 000 GNF</p><p className="text-sm text-muted-foreground mt-1">Riz et huile — données fictives</p></div>
+        </div>
         <div
-          className="rounded-lg border border-border bg-card shadow-medium"
+          className="rounded-2xl border border-border bg-card shadow-soft"
           role="img"
           aria-label="Schéma du parcours d'une vente hors connexion : enregistrée sur l'appareil, mise en attente, puis envoyée au retour du réseau"
         >
