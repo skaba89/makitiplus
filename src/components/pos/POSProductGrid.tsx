@@ -35,7 +35,7 @@ const ProductCard = memo(({
       }
     }}
   >
-    <div className="aspect-square bg-muted flex items-center justify-center overflow-hidden">
+    <div className="aspect-[4/3] bg-muted flex items-center justify-center overflow-hidden">
       {product.image_url ? (
         <img
           src={product.image_url}
@@ -49,9 +49,9 @@ const ProductCard = memo(({
       )}
     </div>
     <CardContent className="p-2 sm:p-3">
-      <h3 className="font-semibold text-sm line-clamp-2 min-h-[2.5rem] mb-1 break-words">{product.name}</h3>
-      <div className="flex flex-wrap items-center justify-between gap-1">
-        <span className="text-primary font-bold text-sm sm:text-base tabular-nums break-words min-w-0">
+      <h3 className="font-semibold text-sm leading-snug mb-2 [overflow-wrap:anywhere]">{product.name}</h3>
+      <div className="flex flex-col items-start gap-1">
+        <span className="text-primary font-bold text-sm tabular-nums [overflow-wrap:anywhere] min-w-0">
           {formattedPrice}
         </span>
         <span className={`text-[10px] sm:text-xs ${product.stock_quantity <= 0 ? 'text-destructive font-bold' : 'text-muted-foreground'}`}>
@@ -79,7 +79,7 @@ export const POSProductGrid = memo(({ products, onAddToCart, hasMore, isLoadingM
 
   return (
     <div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
         {products.map((product) => (
           <ProductCard
             key={product.id}
