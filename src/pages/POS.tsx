@@ -230,9 +230,9 @@ const POS = () => {
       {!isOnline && <OfflineBanner />}
       <div className="h-[calc(100dvh-10rem)] sm:h-[calc(100dvh-9rem)] md:h-[calc(100dvh-8rem)] lg:h-[calc(100dvh-2.5rem)] flex flex-col lg:flex-row gap-3 lg:gap-4">
         {/* Products Section */}
-        <div className="flex-1 flex flex-col min-h-0">
+        <div className="flex-1 flex flex-col min-h-0 min-w-0">
           {/* Search and Categories */}
-          <div className="space-y-3 mb-3 lg:mb-4">
+          <div className="space-y-2 mb-3 lg:mb-4 rounded-xl border bg-card p-3">
             <div className="flex gap-2">
               <ProductAutocomplete
                 inputRef={searchInputRef}
@@ -275,7 +275,7 @@ const POS = () => {
                 {t("productsCount", { count: products.length })}
                 {totalProductCount > 0 && t("productsCountTotal", { total: totalProductCount })}
               </div>
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <CurrencySelector variant="compact" />
                 {/* View mode toggle */}
                 <div className="flex items-center border rounded-md">
@@ -283,6 +283,7 @@ const POS = () => {
                     variant={viewMode === "grid" ? "default" : "ghost"}
                     size="icon"
                     className="h-7 w-7 rounded-r-none"
+                    aria-pressed={viewMode === "grid"}
                     onClick={() => setViewMode("grid")}
                     aria-label={t("viewMode.gridAriaLabel")}
                   >
@@ -292,6 +293,7 @@ const POS = () => {
                     variant={viewMode === "list" ? "default" : "ghost"}
                     size="icon"
                     className="h-7 w-7 rounded-l-none"
+                    aria-pressed={viewMode === "list"}
                     onClick={() => setViewMode("list")}
                     aria-label={t("viewMode.listAriaLabel")}
                   >
@@ -312,10 +314,12 @@ const POS = () => {
             </div>
             
             {/* Category Filters */}
-            <div className="flex gap-1.5 sm:gap-2 flex-wrap overflow-x-auto no-scrollbar pb-1">
+            <div className="flex gap-1.5 flex-wrap max-h-32 overflow-y-auto pb-1">
               <Button
                 variant={selectedCategory === null ? "default" : "outline"}
                 size="sm"
+                className="h-9 px-3 rounded-lg"
+                aria-pressed={selectedCategory === null}
                 onClick={() => setSelectedCategory(null)}
               >
                 {t("categories.all")}
@@ -326,21 +330,17 @@ const POS = () => {
                   variant={selectedCategory === category.id ? "default" : "outline"}
                   size="sm"
                   onClick={() => setSelectedCategory(category.id)}
-                  style={{
-                    backgroundColor:
-                      selectedCategory === category.id
-                        ? category.color || undefined
-                        : undefined,
-                  }}
+                  className="h-9 px-3 rounded-lg max-w-full"
+                  aria-pressed={selectedCategory === category.id}
                 >
-                  <CategoryIcon iconName={category.icon} className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{category.name}</span><span className="sm:hidden">{category.name.length > 8 ? category.name.slice(0, 8) + '…' : category.name}</span>
+                  <CategoryIcon iconName={category.icon} className="h-3.5 w-3.5" /> <span className="truncate" title={category.name}>{category.name}</span>
                 </Button>
               ))}
             </div>
           </div>
 
           {/* Products Grid */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 min-h-0 min-w-0 overflow-y-auto">
             {isLoading ? (
               viewMode === "grid" ? (
                 <POSProductGridSkeleton />
@@ -377,7 +377,7 @@ const POS = () => {
         </div>
 
         {/* Cart Section — hidden on mobile, visible on lg+ */}
-        <div className="hidden lg:flex lg:w-80 xl:w-96 flex-shrink-0">
+        <div className="hidden lg:flex lg:w-[clamp(16rem,30%,22rem)] flex-shrink-0 min-w-0">
           {isLoading ? (
             <POSCartSkeleton />
           ) : (
