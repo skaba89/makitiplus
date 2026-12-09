@@ -347,7 +347,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         {/* Navigation */}
         <div className="relative mx-3 mt-3 shrink-0">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-          <input type="search" aria-label="Rechercher dans le menu" placeholder="Rechercher un module" value={navigationSearch} onChange={e => setNavigationSearch(e.target.value)} className="w-full h-10 pl-9 pr-2 rounded-lg border bg-background text-sm" />
+          <input type="search" aria-label="Filtrer les modules du menu" placeholder="Filtrer les modules" value={navigationSearch} onChange={e => setNavigationSearch(e.target.value)} className="w-full h-10 pl-9 pr-2 rounded-lg border bg-background text-sm" />
         </div>
         <nav aria-label="Navigation principale" className="flex-1 min-h-0 p-3 space-y-1 overflow-y-auto">
           {visibleMenuItems.length === 0 && <p className="p-3 text-xs text-muted-foreground">Aucun module trouvé.</p>}
