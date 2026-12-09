@@ -100,7 +100,10 @@ describe("useCustomerStats", () => {
       wrapper: createWrapper(),
     });
 
+    expect(result.current.fetchStatus).toBe("idle");
     expect(result.current.data).toBeUndefined();
+    await result.current.refetch();
+    await waitFor(() => expect(result.current.isError).toBe(true));
     expect(mockRpc).not.toHaveBeenCalled();
   });
 

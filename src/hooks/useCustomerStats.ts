@@ -20,7 +20,7 @@ export function useCustomerStats() {
     queryKey: ["customers-stats", user?.id, effectiveOrgId ?? null],
     queryFn: async () => {
       if (!effectiveOrgId) {
-        return { totalCustomers: 0, totalCredit: 0, customersWithCredit: 0 };
+        throw new Error("Customer organization unavailable");
       }
       const { data, error } = await supabase.rpc("get_customer_stats");
       if (error) {
@@ -35,6 +35,6 @@ export function useCustomerStats() {
         customersWithCredit: typed.customersWithCredit ?? 0,
       };
     },
-    enabled: !!user,
+    enabled: !!user && !!effectiveOrgId,
   });
 }
