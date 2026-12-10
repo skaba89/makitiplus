@@ -45,15 +45,40 @@ export const Hero = () => (
       </div>
 
       <figure className="min-w-0 space-y-4">
-        <div className="rounded-2xl border bg-card p-5 shadow-soft">
-          <div className="flex items-center justify-between gap-2 border-b pb-4"><span className="font-bold">MakitiPlus</span><span className="rounded-full bg-secondary px-3 py-1 text-xs text-secondary-foreground">Aperçu illustratif</span></div>
-          <div className="grid gap-3 mt-4 sm:grid-cols-3">
-            {[[ShoppingCart,"Ventes"],[Package,"Stocks"],[BarChart3,"Rapports"]].map(([Icon,label]) => {
-              const FeatureIcon = Icon as typeof ShoppingCart;
-              return <div key={String(label)} className="rounded-xl border bg-muted/30 p-3"><FeatureIcon className="h-5 w-5 text-primary mb-3" aria-hidden="true"/><p className="text-sm font-semibold">{String(label)}</p></div>;
-            })}
+        <div className="rounded-2xl border bg-card shadow-medium overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+            <span className="flex items-center gap-2 font-bold"><span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">M</span> MakitiPlus</span>
+            <span className="rounded-full bg-secondary px-3 py-1 text-xs text-secondary-foreground">Aperçu illustratif</span>
           </div>
-          <div className="mt-4 rounded-xl bg-primary/5 p-4"><p className="text-xs text-muted-foreground">Exemple de panier</p><p className="mt-1 text-2xl font-bold tabular-nums">505 000 GNF</p><p className="text-sm text-muted-foreground mt-1">Riz et huile — données fictives</p></div>
+          <div className="bg-muted/30 p-3 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-lg font-bold tracking-tight">Tableau de bord</p>
+              <span className="text-xs text-muted-foreground">Exemple de présentation</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
+              {[
+                { icon: ShoppingCart, label: "Ventes", value: "4 800 000 GNF" },
+                { icon: Package, label: "Produits", value: "128" },
+                { icon: BarChart3, label: "Transactions", value: "86" },
+                { icon: WifiOff, label: "Ventes en attente", value: "2" },
+              ].map(({ icon: Icon, label, value }) => (
+                <div key={label} className="min-w-0 rounded-xl border bg-card p-3">
+                  <Icon className="h-4 w-4 text-primary mb-2" aria-hidden="true" />
+                  <p className="text-xs text-muted-foreground">{label}</p>
+                  <p className="text-sm sm:text-base font-bold tabular-nums [overflow-wrap:anywhere]">{value}</p>
+                </div>
+              ))}
+            </div>
+            <div className="rounded-xl border bg-card p-4">
+              <p className="font-semibold text-sm">Évolution des ventes</p>
+              <svg viewBox="0 0 320 100" className="w-full mt-3 text-primary" aria-hidden="true">
+                <path d="M0 25H320 M0 50H320 M0 75H320" fill="none" stroke="currentColor" opacity=".12" />
+                <path d="M0 88 L40 70 L80 76 L120 46 L160 56 L200 30 L240 40 L280 15 L320 8 V100 H0Z" fill="currentColor" opacity=".09" />
+                <path d="M0 88 L40 70 L80 76 L120 46 L160 56 L200 30 L240 40 L280 15 L320 8" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" fill="none" />
+              </svg>
+              <p className="text-xs text-muted-foreground mt-2">Graphique et chiffres fictifs, non contractuels.</p>
+            </div>
+          </div>
         </div>
         <div
           className="rounded-2xl border border-border bg-card shadow-soft"
@@ -82,7 +107,7 @@ export const Hero = () => (
           </ol>
         </div>
         <figcaption className="text-sm text-muted-foreground mt-3">
-          Schéma de fonctionnement, pas une capture d'écran.
+          Illustration du produit et schéma de fonctionnement, pas une capture d’écran réelle.
         </figcaption>
       </figure>
     </div>
