@@ -172,9 +172,9 @@ const AIAssistant = () => {
           </div>
         }
       >
-        <div className="flex flex-col h-[calc(100vh-8rem)]">
+        <div className="flex flex-col min-w-0 h-[calc(100dvh-8rem)] min-h-[24rem]">
           {/* Header */}
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-primary/10">
                 <Sparkles className="h-6 w-6 text-primary" />
@@ -193,8 +193,8 @@ const AIAssistant = () => {
           </div>
 
           {/* Chat area */}
-          <Card className="flex-1 flex flex-col overflow-hidden">
-            <ScrollArea className="flex-1 p-4" ref={scrollRef}>
+          <Card className="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden rounded-2xl">
+            <ScrollArea className="flex-1 min-h-0 p-3 sm:p-4" ref={scrollRef}>
               <div className="space-y-4 max-w-3xl mx-auto">
                 {messages.map((msg) => (
                   <div
@@ -209,13 +209,13 @@ const AIAssistant = () => {
                       </div>
                     )}
                     <div
-                      className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+                      className={`min-w-0 max-w-[85%] rounded-2xl px-3 sm:px-4 py-3 ${
                         msg.role === "user"
                           ? "bg-primary text-primary-foreground"
                           : "bg-muted"
                       }`}
                     >
-                      <div className="text-sm whitespace-pre-wrap">{msg.content}</div>
+                      <div className="text-sm whitespace-pre-wrap [overflow-wrap:anywhere]">{msg.content}</div>
 
                       {/* Suggestions */}
                       {msg.suggestions && msg.suggestions.length > 0 && (
@@ -262,7 +262,7 @@ const AIAssistant = () => {
             {/* Suggested prompts (show only initially) */}
             {messages.length <= 1 && (
               <div className="border-t px-4 py-3">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-3xl mx-auto">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2 max-w-3xl mx-auto">
                   {SUGGESTED_PROMPTS.map((prompt) => (
                     <button
                       key={prompt.text}
