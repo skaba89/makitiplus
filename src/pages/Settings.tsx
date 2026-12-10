@@ -175,10 +175,10 @@ const Settings = () => {
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex gap-1 p-1 bg-muted rounded-xl">
+        <div className="flex flex-wrap gap-1 p-1 bg-muted rounded-xl">
           <button
             onClick={() => setActiveTab("general")}
-            className={`flex items-center justify-center gap-2 flex-1 px-3 sm:px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
+            className={`flex items-center justify-center gap-2 flex-1 min-w-[6rem] px-2 sm:px-4 py-2.5 rounded-lg text-sm font-medium transition-colors motion-reduce:transition-none ${
               activeTab === "general"
                 ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
@@ -190,7 +190,7 @@ const Settings = () => {
           </button>
           <button
             onClick={() => setActiveTab("branding")}
-            className={`flex items-center justify-center gap-2 flex-1 px-3 sm:px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
+            className={`flex items-center justify-center gap-2 flex-1 min-w-[6rem] px-2 sm:px-4 py-2.5 rounded-lg text-sm font-medium transition-colors motion-reduce:transition-none ${
               activeTab === "branding"
                 ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
@@ -205,7 +205,7 @@ const Settings = () => {
           </button>
           <button
             onClick={() => setActiveTab("subscription")}
-            className={`flex items-center justify-center gap-2 flex-1 px-3 sm:px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
+            className={`flex items-center justify-center gap-2 flex-1 min-w-[6rem] px-2 sm:px-4 py-2.5 rounded-lg text-sm font-medium transition-colors motion-reduce:transition-none ${
               activeTab === "subscription"
                 ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
@@ -259,7 +259,7 @@ const Settings = () => {
                   <div className="space-y-2">
                     <Label htmlFor="phone">Téléphone</Label>
                     <div className="flex gap-2">
-                      <div className="w-24 flex items-center justify-center px-3 bg-muted rounded-lg text-sm font-medium">
+                      <div className="w-24 shrink-0 flex items-center justify-center px-3 bg-muted rounded-lg text-sm font-medium">
                         {selectedCountryData?.phoneCode}
                       </div>
                       <Input
@@ -392,7 +392,7 @@ const Settings = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="space-y-1">
                       <p className="font-medium">Activer le NFC</p>
                       <p className="text-sm text-muted-foreground">
