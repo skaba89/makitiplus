@@ -140,7 +140,7 @@ jobs:
   # Requires VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY secrets
   # If E2E_TEST_EMAIL/E2E_TEST_PASSWORD secrets are missing, login tests are skipped gracefully
   pilot-e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build-and-test
     timeout-minutes: 20
     steps:
@@ -173,7 +173,7 @@ jobs:
   # (audit Phase 0 P0-7: the two unstable pilot scenarios were fixed, not
   # silenced — e2e/pilot-critical.spec.ts).
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build-and-test
     timeout-minutes: 20
     steps:
