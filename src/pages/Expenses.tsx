@@ -343,7 +343,7 @@ const Expenses = () => {
                  </Button>
                </DialogTrigger>
              )}
-             <DialogContent className="max-w-md" aria-describedby={undefined}>
+             <DialogContent className="max-w-md max-h-[85dvh] overflow-y-auto" aria-describedby={undefined}>
                <DialogHeader>
                  <DialogTitle>
                    {editingExpense ? "Modifier la dépense" : "Ajouter une dépense"}
@@ -438,7 +438,7 @@ const Expenses = () => {
          </div>
  
          {/* Stats Cards */}
-         <div className="grid grid-cols-2 gap-3 sm:gap-4">
+         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-3 sm:gap-4">
            <Card>
              <CardHeader className="flex flex-row items-center justify-between pb-2">
                <CardTitle className="text-sm font-medium">
@@ -447,7 +447,7 @@ const Expenses = () => {
                <Calendar className="h-4 w-4 text-muted-foreground" />
              </CardHeader>
              <CardContent>
-               <div className="text-lg sm:text-2xl font-bold text-destructive">
+               <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] text-destructive">
                  {formatDisplayPrice(thisMonthExpenses, { showOriginal: isConverted })}
                </div>
              </CardContent>
@@ -461,7 +461,7 @@ const Expenses = () => {
                <Receipt className="h-4 w-4 text-muted-foreground" />
              </CardHeader>
              <CardContent>
-               <div className="text-lg sm:text-2xl font-bold">
+               <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">
                  {thisMonthCount}
                </div>
                <p className="text-xs text-muted-foreground">
@@ -524,10 +524,10 @@ const Expenses = () => {
                                {catInfo.label}
                              </Badge>
                            </TableCell>
-                           <TableCell className="hidden sm:table-cell max-w-xs truncate">
+                           <TableCell className="hidden sm:table-cell max-w-xs [overflow-wrap:anywhere]">
                              {expense.description || "-"}
                            </TableCell>
-                           <TableCell className="text-right font-medium text-destructive">
+                           <TableCell className="text-right font-medium text-destructive tabular-nums">
                              -{formatDisplayPrice(expense.amount, { showOriginal: isConverted })}
                            </TableCell>
                            <TableCell>
@@ -564,7 +564,7 @@ const Expenses = () => {
 
              {/* Pagination */}
              {totalPages > 1 && (
-               <div className="flex items-center justify-between pt-4 border-t">
+               <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t">
                  <p className="text-sm text-muted-foreground">
                    {((currentPage - 1) * PAGE_SIZE) + 1}–{Math.min(currentPage * PAGE_SIZE, totalCount)} sur {totalCount}
                  </p>
