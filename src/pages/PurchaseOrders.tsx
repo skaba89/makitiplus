@@ -704,8 +704,8 @@ ${profile?.business_name || "MakitiPlus"}`;
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Card className="card-elevated">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
+            <Card className="card-elevated min-w-0">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-primary/10">
@@ -713,12 +713,12 @@ ${profile?.business_name || "MakitiPlus"}`;
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Total commandes</p>
-                    <p className="text-2xl font-bold">{totalOrders}</p>
+                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{totalOrders}</p>
                   </div>
                 </div>
               </CardContent>
             </Card>
-            <Card className="card-elevated">
+            <Card className="card-elevated min-w-0">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-amber-500/10">
@@ -726,12 +726,12 @@ ${profile?.business_name || "MakitiPlus"}`;
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">En attente</p>
-                    <p className="text-2xl font-bold">{pendingOrders}</p>
+                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{pendingOrders}</p>
                   </div>
                 </div>
               </CardContent>
             </Card>
-            <Card className="card-elevated">
+            <Card className="card-elevated min-w-0">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-green-500/10">
@@ -739,7 +739,7 @@ ${profile?.business_name || "MakitiPlus"}`;
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Valeur totale</p>
-                    <p className="text-2xl font-bold">{formatDisplayPrice(totalValue, { showOriginal: isConverted })}</p>
+                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(totalValue, { showOriginal: isConverted })}</p>
                   </div>
                 </div>
               </CardContent>
@@ -747,8 +747,8 @@ ${profile?.business_name || "MakitiPlus"}`;
           </div>
 
           {/* Filters */}
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1 max-w-md">
+          <div className="flex flex-col sm:flex-row gap-3 rounded-xl border bg-card p-3">
+            <div className="relative flex-1 min-w-0">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Rechercher par n° commande ou fournisseur..."
@@ -779,7 +779,7 @@ ${profile?.business_name || "MakitiPlus"}`;
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           ) : filtered && filtered.length > 0 ? (
-            <Card className="card-elevated">
+            <Card className="card-elevated min-w-0">
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
                   <Table>
@@ -818,11 +818,11 @@ ${profile?.business_name || "MakitiPlus"}`;
                                 {statusConfig.label}
                               </Badge>
                             </TableCell>
-                            <TableCell className="text-right font-medium">
+                            <TableCell className="text-right font-medium tabular-nums">
                               {formatDisplayPrice(Number(order.total_amount), { showOriginal: isConverted })}
                             </TableCell>
                             <TableCell className="text-right">
-                              <div className="flex justify-end gap-1">
+                              <div className="flex flex-wrap justify-end gap-1">
                                 <Button
                                   variant="ghost"
                                   size="icon"
@@ -901,7 +901,7 @@ ${profile?.business_name || "MakitiPlus"}`;
 
           {/* Create Order Dialog */}
           <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-            <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto" aria-describedby={undefined}>
+            <DialogContent className="sm:max-w-3xl max-h-[85dvh] overflow-y-auto" aria-describedby={undefined}>
               <DialogHeader>
                 <DialogTitle>Nouvelle commande fournisseur</DialogTitle>
                 <DialogDescription className="sr-only">
