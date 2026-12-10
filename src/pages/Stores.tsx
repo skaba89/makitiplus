@@ -606,7 +606,7 @@ const Stores = () => {
                   <span className="sm:hidden">Nouveau</span>
                 </Button>
               </DialogTrigger>
-            <DialogContent className="sm:max-w-2xl max-h-[92vh] overflow-y-auto w-[95vw] sm:w-full p-4 sm:p-6">
+            <DialogContent className="sm:max-w-2xl max-h-[90dvh] overflow-y-auto w-[95vw] sm:w-full p-4 sm:p-6">
               <DialogHeader>
                 <DialogTitle className="text-lg sm:text-xl">
                   {createMode === "org" ? "Créer une organisation" : "Ajouter un magasin"}
@@ -866,17 +866,17 @@ const Stores = () => {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3 sm:gap-4">
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Total magasins</CardDescription>
-              <CardTitle className="text-3xl">{stores.length}</CardTitle>
+              <CardTitle className="text-2xl sm:text-3xl tabular-nums [overflow-wrap:anywhere]">{stores.length}</CardTitle>
             </CardHeader>
           </Card>
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Utilisateurs totaux</CardDescription>
-              <CardTitle className="text-3xl">
+              <CardTitle className="text-2xl sm:text-3xl tabular-nums [overflow-wrap:anywhere]">
                 {stores.reduce((sum, s) => sum + (s.user_count || 0), 0)}
               </CardTitle>
             </CardHeader>
@@ -884,7 +884,7 @@ const Stores = () => {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Magasins sans admin</CardDescription>
-              <CardTitle className="text-3xl">
+              <CardTitle className="text-2xl sm:text-3xl tabular-nums [overflow-wrap:anywhere]">
                 {stores.filter((s) => s.admin_name === "—").length}
               </CardTitle>
             </CardHeader>
@@ -892,7 +892,7 @@ const Stores = () => {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Types de magasins</CardDescription>
-              <CardTitle className="text-3xl">
+              <CardTitle className="text-2xl sm:text-3xl tabular-nums [overflow-wrap:anywhere]">
                 {Object.keys(categoryCounts).length}
               </CardTitle>
             </CardHeader>
@@ -956,7 +956,7 @@ const Stores = () => {
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
                             <Store className="h-4 w-4 text-primary shrink-0" />
-                            <span className="font-semibold truncate">{store.name}</span>
+                            <span className="font-semibold [overflow-wrap:anywhere]">{store.name}</span>
                           </div>
                           <Badge variant="outline" className="capitalize text-xs shrink-0">
                             {store.subscription_plan || "starter"}
@@ -1006,7 +1006,7 @@ const Stores = () => {
                               >
                                 <span className="flex items-center gap-1 min-w-0">
                                   <Store className="h-3 w-3 text-primary shrink-0" />
-                                  <span className="truncate">{rs.name}</span>
+                                  <span className="[overflow-wrap:anywhere]">{rs.name}</span>
                                   {rs.is_headquarters && (
                                     <Badge variant="outline" className="text-[10px] px-1 shrink-0">Siège</Badge>
                                   )}
@@ -1034,11 +1034,11 @@ const Stores = () => {
                         )}
 
                         {/* Actions principales */}
-                        <div className="flex gap-2 pt-2 border-t">
+                        <div className="flex flex-wrap gap-2 pt-2 border-t">
                           <Button
                             size="sm"
                             variant="outline"
-                            className="gap-1 flex-1"
+                            className="gap-1 flex-1 min-w-0 h-auto min-h-10 whitespace-normal"
                             onClick={() => {
                               setSelectedStore(store);
                               setAdminDialogOpen(true);
@@ -1085,7 +1085,7 @@ const Stores = () => {
                 <TableBody>
                   {filteredStores.map((store) => (
                     <TableRow key={store.id}>
-                      <TableCell className="font-medium">{store.name}</TableCell>
+                      <TableCell className="font-medium [overflow-wrap:anywhere]">{store.name}</TableCell>
                       <TableCell className="hidden sm:table-cell">
                         {store.real_stores && store.real_stores.length > 0 ? (
                           <div className="space-y-1">
