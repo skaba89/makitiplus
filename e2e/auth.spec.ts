@@ -43,7 +43,7 @@ test.describe("Authentication", () => {
 
     // Should show error message
     await expect(
-      page.getByText(/email ou mot de passe incorrect|incorrect email or password/i)
+      page.getByText(/^(?:email ou mot de passe incorrect|incorrect email or password)\.?$/i)
     ).toBeVisible({ timeout: 10_000 });
   });
 
