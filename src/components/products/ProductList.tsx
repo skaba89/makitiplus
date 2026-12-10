@@ -70,7 +70,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
   const [wholesaleProduct, setWholesaleProduct] = useState<Product | null>(null);
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-3 sm:gap-4">
       {products.map((product) => {
         const isLowStock =
           product.min_stock_alert && product.stock_quantity <= product.min_stock_alert;
@@ -87,21 +87,21 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
         return (
           <Card
             key={product.id}
-            className={`card-elevated overflow-hidden transition-opacity ${
-              !isActive ? "opacity-60" : ""
+            className={`card-elevated flex flex-col min-w-0 overflow-hidden p-2 transition-opacity motion-reduce:transition-none ${
+              !isActive ? "opacity-60" : isOutOfStock ? "border-destructive/40" : ""
             }`}
           >
-            <div className="aspect-square bg-muted flex items-center justify-center relative">
+            <div className="aspect-[16/10] max-h-44 rounded-xl bg-muted flex items-center justify-center relative overflow-hidden">
               {product.image_url ? (
                 <img
                   src={product.image_url}
                   alt={product.name}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                 />
               ) : (
-                <Package className="h-16 w-16 text-muted-foreground" />
+                <Package className="h-10 w-10 text-muted-foreground" />
               )}
               {/* Stock + expiry + active badges overlay */}
               <div className="absolute top-2 right-2 flex flex-col gap-1 items-end">
@@ -135,9 +135,9 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
                 )}
               </div>
             </div>
-            <CardContent className="p-3 sm:p-4">
+            <CardContent className="flex flex-1 flex-col min-w-0 p-3">
               <div className="flex items-start justify-between gap-2 mb-2">
-                <h3 className="font-semibold text-foreground line-clamp-2 break-words">
+                <h3 className="font-semibold text-foreground [overflow-wrap:anywhere]">
                   {product.name}
                 </h3>
               </div>
@@ -145,17 +145,13 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
               {product.categories && (
                 <Badge
                   variant="secondary"
-                  className="mb-2"
-                  style={{
-                    backgroundColor: product.categories.color || undefined,
-                    color: product.categories.color ? "hsl(0 0% 100%)" : undefined,
-                  }}
+                  className="mb-2 self-start max-w-full whitespace-normal text-left [overflow-wrap:anywhere]"
                 >
                   <CategoryIcon iconName={product.categories.icon} className="h-3 w-3 mr-1" /> {product.categories.name}
                 </Badge>
               )}
 
-              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1 sm:mb-2">
+              <div className="flex flex-col items-start gap-1 mb-2">
                 <span className="text-base sm:text-lg font-bold text-primary tabular-nums min-w-0 break-words">
                   {formatDisplayPrice(product.price, { showOriginal: isConverted })}
                 </span>
@@ -175,8 +171,8 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
               {/* Marge + péremption info */}
               <div className="flex flex-wrap items-center gap-1 mb-2 text-xs">
                 {costPrice > 0 && (
-                  <Badge variant="outline" className="text-xs gap-1" title={`Coût: ${formatDisplayPrice(costPrice, { showOriginal: isConverted })}`}>
-                    <TrendingUp className="h-3 w-3" />
+                  <Badge variant="outline" className={`max-w-full whitespace-normal text-xs gap-1 [overflow-wrap:anywhere] ${margin < 0 ? "text-destructive border-destructive/30 bg-destructive/5" : "text-success border-success/20 bg-success/5"}`} title={`Coût: ${formatDisplayPrice(costPrice, { showOriginal: isConverted })}`}>
+                    <TrendingUp className="h-3 w-3 shrink-0" />
                     Marge: {formatDisplayPrice(margin, { showOriginal: isConverted })} ({marginPct === null ? "—" : `${marginPct}%`})
                   </Badge>
                 )}
@@ -189,15 +185,15 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
               </div>
 
               {/* Stock management buttons */}
-              <div className="flex gap-1.5 mb-2">
+              <div className="flex gap-2 mt-auto pt-2 mb-2">
                 <Button
                   variant="default"
                   size="sm"
-                  className="flex-1 gap-1"
+                  className="flex-1 min-w-0 h-auto min-h-10 whitespace-normal gap-1"
                   onClick={() => onStockAdjust(product)}
                 >
                   <Warehouse className="h-3.5 w-3.5" />
-                  Stock
+                  Gérer le stock
                 </Button>
                 <Button
                   variant="outline"
@@ -211,13 +207,13 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
               </div>
 
               {isActive && (
-                <Button variant="outline" size="sm" className="w-full mb-2" onClick={() => setReorderProduct(product)}>
-                  Estimer le réapprovisionnement
+                <Button variant="outline" size="sm" className="w-full mb-2 h-auto min-h-10 whitespace-normal px-2 text-xs" aria-label="Estimer le réapprovisionnement" onClick={() => setReorderProduct(product)}>
+                  Réapprovisionnement
                 </Button>
               )}
-              {isActive && <Button variant="outline" size="sm" className="w-full mb-2" onClick={() => setWholesaleProduct(product)}>Estimer une vente en gros</Button>}
+              {isActive && <Button variant="outline" size="sm" className="w-full mb-2 h-auto min-h-10 whitespace-normal px-2 text-xs" aria-label="Estimer une vente en gros" onClick={() => setWholesaleProduct(product)}>Vente en gros</Button>}
               {/* Edit / Delete buttons */}
-              <div className="flex gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 <Button
                   variant="outline"
                   size="sm"
@@ -230,11 +226,12 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
                 <Button
                   variant="outline"
                   size="sm"
-                  className="flex-1"
+                  className="min-w-0"
+                  aria-label="Modifier le produit"
+                  title="Modifier le produit"
                   onClick={() => onEdit(product)}
                 >
-                  <Edit className="h-4 w-4 mr-1" />
-                  Modifier
+                  <Edit className="h-4 w-4" />
                 </Button>
                 <Button
                   variant="outline"
