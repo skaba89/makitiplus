@@ -7,22 +7,22 @@
 
 @layer base {
   :root {
-    /* Couleurs principales - Tons chauds africains */
-    --background: 36 33% 97%;
-    --foreground: 160 16% 12%;
+    /* Couleurs principales - Émeraude Prestige */
+    --background: 140 18% 97%;
+    --foreground: 167 47% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 160 16% 12%;
+    --card-foreground: 167 47% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 160 16% 12%;
+    --popover-foreground: 167 47% 12%;
 
-    /* Terracotta - Couleur principale vibrante */
-    --primary: 16 70% 40%;
+    /* Émeraude - Couleur principale */
+    --primary: 161 94% 24%;
     --primary-foreground: 0 0% 100%;
 
-    /* Sable doré - Secondaire */
-    --secondary: 36 48% 91%;
+    /* Vert doux - Secondaire */
+    --secondary: 152 39% 90%;
     --secondary-foreground: 160 25% 17%;
 
     /* Vert succès - Confiance financière */
@@ -30,64 +30,64 @@
     --success-foreground: 0 0% 100%;
 
     /* Tons neutres */
-    --muted: 36 20% 93%;
+    --muted: 150 15% 93%;
     --muted-foreground: 160 10% 35%;
 
-    --accent: 38 65% 87%;
+    --accent: 40 49% 84%;
     --accent-foreground: 160 25% 17%;
 
     --destructive: 0 72% 43%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 35 18% 84%;
-    --input: 35 18% 84%;
-    --ring: 16 70% 40%;
+    --border: 150 14% 84%;
+    --input: 150 14% 84%;
+    --ring: 161 94% 24%;
 
     --radius: 1rem;
 
     /* Gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(16 80% 50%) 0%, hsl(38 80% 55%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(161 94% 24%) 0%, hsl(167 47% 12%) 100%);
     --gradient-success: linear-gradient(135deg, hsl(152 60% 42%) 0%, hsl(165 55% 48%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(30 25% 98%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(150 18% 98%) 100%);
 
     /* Shadows */
-    --shadow-soft: 0 4px 20px -4px hsl(20 30% 12% / 0.08);
-    --shadow-medium: 0 8px 30px -6px hsl(20 30% 12% / 0.12);
-    --shadow-strong: 0 20px 50px -12px hsl(20 30% 12% / 0.2);
-    --shadow-glow: 0 0 40px -8px hsl(16 80% 50% / 0.3);
+    --shadow-soft: 0 4px 20px -4px hsl(167 30% 12% / 0.08);
+    --shadow-medium: 0 8px 30px -6px hsl(167 30% 12% / 0.12);
+    --shadow-strong: 0 20px 50px -12px hsl(167 30% 12% / 0.2);
+    --shadow-glow: 0 0 40px -8px hsl(161 94% 24% / 0.3);
 
     /* Couleurs de marque par défaut (réutilisées dans BrandingContext et StoreCustomization) */
-    --brand-primary-hex: #E8612D;
-    --brand-secondary-hex: #FAF0E2;
-    --brand-accent-hex: #F5E6CE;
-    --brand-success-hex: #2BA84A;
+    --brand-primary-hex: #047857;
+    --brand-secondary-hex: #DDF0E7;
+    --brand-accent-hex: #EADDC2;
+    --brand-success-hex: #166534;
 
     /* Sidebar */
-    --sidebar-background: 36 25% 95%;
+    --sidebar-background: 150 18% 95%;
     --sidebar-foreground: 160 25% 17%;
-    --sidebar-primary: 16 70% 40%;
+    --sidebar-primary: 161 94% 24%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 153 23% 88%;
     --sidebar-accent-foreground: 160 25% 17%;
-    --sidebar-border: 35 18% 84%;
-    --sidebar-ring: 16 70% 40%;
+    --sidebar-border: 150 14% 84%;
+    --sidebar-ring: 161 94% 24%;
   }
 
   .dark {
     --background: 160 16% 9%;
-    --foreground: 36 25% 95%;
+    --foreground: 150 18% 95%;
 
     --card: 160 13% 13%;
-    --card-foreground: 36 25% 95%;
+    --card-foreground: 150 18% 95%;
 
     --popover: 160 13% 13%;
-    --popover-foreground: 36 25% 95%;
+    --popover-foreground: 150 18% 95%;
 
-    --primary: 16 82% 69%;
+    --primary: 158 64% 58%;
     --primary-foreground: 160 20% 10%;
 
     --secondary: 160 15% 21%;
-    --secondary-foreground: 36 25% 95%;
+    --secondary-foreground: 150 18% 95%;
 
     --success: 152 55% 65%;
     --success-foreground: 160 20% 10%;
@@ -103,16 +103,16 @@
 
     --border: 160 10% 27%;
     --input: 160 10% 27%;
-    --ring: 16 82% 69%;
+    --ring: 158 64% 58%;
 
     --sidebar-background: 160 22% 11%;
-    --sidebar-foreground: 36 25% 95%;
-    --sidebar-primary: 16 82% 69%;
+    --sidebar-foreground: 150 18% 95%;
+    --sidebar-primary: 158 64% 58%;
     --sidebar-primary-foreground: 160 20% 10%;
     --sidebar-accent: 160 17% 22%;
-    --sidebar-accent-foreground: 36 25% 95%;
+    --sidebar-accent-foreground: 150 18% 95%;
     --sidebar-border: 160 12% 25%;
-    --sidebar-ring: 16 82% 69%;
+    --sidebar-ring: 158 64% 58%;
   }
 }
 
