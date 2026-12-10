@@ -18,8 +18,8 @@ export interface BrandingConfig {
 
 const DEFAULT_BRANDING: BrandingConfig = {
   appName: "MakitiPlus",
-  brandColor: "16 80% 50%",
-  accentColor: "38 70% 88%",
+  brandColor: "161 94% 24%",
+  accentColor: "40 49% 84%",
   logoUrl: null,
   themeMode: "system",
   receiptTemplate: "default",
