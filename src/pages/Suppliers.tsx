@@ -347,8 +347,8 @@ const Suppliers = () => {
         </div>
 
         {/* Statistiques */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Card className="card-elevated">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
+          <Card className="card-elevated min-w-0">
             <CardContent className="pt-6">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-primary/10">
@@ -358,12 +358,12 @@ const Suppliers = () => {
                   <p className="text-sm text-muted-foreground">
                     {t("stats.activeSuppliers")}
                   </p>
-                  <p className="text-2xl font-bold">{activeSuppliers.length}</p>
+                  <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{activeSuppliers.length}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
-          <Card className="card-elevated">
+          <Card className="card-elevated min-w-0">
             <CardContent className="pt-6">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-green-500/10">
@@ -373,12 +373,12 @@ const Suppliers = () => {
                   <p className="text-sm text-muted-foreground">
                     {t("stats.productsSupplied")}
                   </p>
-                  <p className="text-2xl font-bold">{totalProductCount}</p>
+                  <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{totalProductCount}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
-          <Card className="card-elevated">
+          <Card className="card-elevated min-w-0">
             <CardContent className="pt-6">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-blue-500/10">
@@ -388,7 +388,7 @@ const Suppliers = () => {
                   <p className="text-sm text-muted-foreground">
                     {t("stats.stockValue")}
                   </p>
-                  <p className="text-2xl font-bold">
+                  <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">
                     {formatDisplayPrice(totalStockValue, { showOriginal: isConverted })}
                   </p>
                 </div>
@@ -398,7 +398,7 @@ const Suppliers = () => {
         </div>
 
         {/* Recherche */}
-        <div className="relative max-w-md">
+        <div className="relative w-full max-w-xl">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder={t("search.placeholder")}
@@ -414,7 +414,7 @@ const Suppliers = () => {
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
           </div>
         ) : filtered && filtered.length > 0 ? (
-          <Card className="card-elevated">
+          <Card className="card-elevated min-w-0">
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <Table>
@@ -436,7 +436,7 @@ const Suppliers = () => {
                     {filtered.map((supplier) => (
                       <TableRow key={supplier.id}>
                         <TableCell>
-                          <div className="font-medium">{supplier.name}</div>
+                          <div className="font-medium [overflow-wrap:anywhere]">{supplier.name}</div>
                           {supplier.email && (
                             <div className="text-xs text-muted-foreground sm:hidden">
                               {supplier.email}
@@ -478,11 +478,11 @@ const Suppliers = () => {
                           )}
                         </TableCell>
                         <TableCell className="text-right">
-                          <div className="flex justify-end gap-1">
+                          <div className="flex flex-wrap justify-end gap-1">
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="hidden sm:inline-flex"
+                              className="inline-flex"
                               onClick={() => {
                                 setSelectedSupplier(supplier);
                                 setIsDetailOpen(true);
