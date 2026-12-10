@@ -309,7 +309,7 @@ const Categories = () => {
 
         {/* Search & Sort Bar */}
         {categories && categories.length > 0 && (
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col sm:flex-row gap-3 rounded-xl border bg-card p-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -335,7 +335,7 @@ const Categories = () => {
 
         {/* Categories Grid */}
         {isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-3 sm:gap-4">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="rounded-xl border p-4 space-y-3">
                 <div className="flex items-center gap-3">
@@ -351,24 +351,24 @@ const Categories = () => {
             ))}
           </div>
         ) : filteredCategories && filteredCategories.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-3 sm:gap-4">
             {filteredCategories.map((category) => {
               const productCount = category.products?.[0]?.count || 0;
               const isDefault = category.is_default;
               return (
-                <Card key={category.id} className="card-elevated group">
+                <Card key={category.id} className="card-elevated group min-w-0">
                   <CardContent className="p-4">
-                    <div className="flex items-start justify-between">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
                         <div
-                          className="w-12 h-12 rounded-xl flex items-center justify-center"
+                          className="w-12 h-12 shrink-0 rounded-xl flex items-center justify-center"
                           style={{ backgroundColor: `${category.color}20` }}
                         >
                           <CategoryIcon iconName={category.icon} className="h-6 w-6" />
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <h3 className="font-semibold truncate">{category.name}</h3>
+                            <h3 className="font-semibold [overflow-wrap:anywhere]">{category.name}</h3>
                             {isDefault && (
                               <Badge variant="secondary" className="text-micro px-1.5 py-0 shrink-0">
                                 {t("card.defaultBadge")}
@@ -392,7 +392,7 @@ const Categories = () => {
                         </div>
                       </div>
                       {canModify && (
-                        <div className="flex gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                        <div className="flex gap-1 shrink-0">
                           <Button
                             variant="ghost"
                             size="icon"
