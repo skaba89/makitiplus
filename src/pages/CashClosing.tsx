@@ -613,17 +613,17 @@ ${mySummary.notes ? t("whatsapp.notesLine", { notes: mySummary.notes }) : ""}
                       const v = (mySummary[key] as number) ?? 0;
                       if (v <= 0 && mySummary.transaction_count === 0) return null;
                       return (
-                        <div key={m} className="flex items-center justify-between p-2 bg-muted/50 rounded-lg text-sm">
+                        <div key={m} className="flex flex-wrap items-center justify-between gap-2 p-2 bg-muted/50 rounded-lg text-sm">
                           <span>{PAYMENT_ICONS[m]} {getPaymentLabel(m)}</span>
                           <span className="font-medium">{formatDisplayPrice(v, { showOriginal: isConverted })}</span>
                         </div>
                       );
                     })}
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3 mt-4">
                   <div>
                     <p className="text-xs text-muted-foreground">{t("currentSession.totalSales")}</p>
-                    <p className="font-bold text-primary">{formatDisplayPrice(mySummary.total_sales, { showOriginal: isConverted })}</p>
+                    <p className="font-bold text-primary tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(mySummary.total_sales, { showOriginal: isConverted })}</p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">{t("currentSession.transactions")}</p>
@@ -631,7 +631,7 @@ ${mySummary.notes ? t("whatsapp.notesLine", { notes: mySummary.notes }) : ""}
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">{t("currentSession.expenses")}</p>
-                    <p className="font-bold text-destructive">{formatDisplayPrice(mySummary.total_expenses, { showOriginal: isConverted })}</p>
+                    <p className="font-bold text-destructive tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(mySummary.total_expenses, { showOriginal: isConverted })}</p>
                   </div>
                 </div>
               </CardContent>
@@ -647,7 +647,7 @@ ${mySummary.notes ? t("whatsapp.notesLine", { notes: mySummary.notes }) : ""}
                 <CardContent className="space-y-4">
                   <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
                     <p className="text-sm text-muted-foreground">{t("counting.expectedCashLabel")}</p>
-                    <p className="text-xl font-bold text-primary">
+                    <p className="text-xl font-bold text-primary tabular-nums [overflow-wrap:anywhere]">
                       {formatDisplayPrice(mySummary.expected_cash, { showOriginal: isConverted })}
                     </p>
                   </div>
@@ -712,7 +712,7 @@ ${mySummary.notes ? t("whatsapp.notesLine", { notes: mySummary.notes }) : ""}
                 </CardContent>
               </Card>
             ) : (
-              <div className="flex items-center gap-3 p-4 rounded-lg bg-warning/10 border border-warning/30">
+              <div className="flex flex-wrap items-start gap-3 p-4 rounded-lg bg-warning/10 border border-warning/30">
                 <AlertTriangle className="h-5 w-5 text-warning shrink-0" />
                 <div>
                   <p className="font-medium text-sm">{t("pendingApproval.title")}</p>
@@ -720,7 +720,7 @@ ${mySummary.notes ? t("whatsapp.notesLine", { notes: mySummary.notes }) : ""}
                     {t("pendingApproval.gap", { amount: formatDisplayPrice(mySummary.cash_difference ?? 0, { showOriginal: isConverted }) })}
                   </p>
                 </div>
-                <div className="ml-auto flex gap-2">
+                <div className="ml-auto flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" onClick={handlePrint} className="gap-2">
                     <Printer className="h-4 w-4" /> {t("pendingApproval.printButton")}
                   </Button>
