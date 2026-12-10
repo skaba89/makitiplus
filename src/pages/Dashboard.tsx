@@ -412,10 +412,10 @@ ${t("whatsapp.footer")}`;
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
           {stats.map((stat) => (
             <Card key={stat.title} className="card-elevated min-w-0">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
                 <div className="p-2 rounded-lg bg-primary/10"><stat.icon className="h-4 w-4 text-primary" /></div>
               </CardHeader>
@@ -439,14 +439,14 @@ ${t("whatsapp.footer")}`;
         {/* Net Profit + Suppliers Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Card className="card-elevated">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">{t("netProfit.title")}</CardTitle>
               <div className={`p-2 rounded-lg ${netProfit >= 0 ? "bg-green-500/10" : "bg-destructive/10"}`}>
                 <DollarSign className={`h-4 w-4 ${netProfit >= 0 ? "text-green-600" : "text-destructive"}`} />
               </div>
             </CardHeader>
             <CardContent>
-              <div className={`text-2xl font-bold ${netProfit >= 0 ? "text-green-600" : "text-destructive"}`}>
+              <div className={`text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${netProfit >= 0 ? "text-green-600" : "text-destructive"}`}>
                 {netProfit >= 0 ? "+" : ""}{formatDisplayPrice(netProfit, { showOriginal: isConverted })}
               </div>
               <div className="flex items-center gap-1 mt-1">
@@ -471,14 +471,14 @@ ${t("whatsapp.footer")}`;
             onClick={() => navigate("/dashboard/suppliers")}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/suppliers"); } }}
           >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">{t("suppliers.title")}</CardTitle>
               <div className="p-2 rounded-lg bg-blue-500/10">
                 <Truck className="h-4 w-4 text-blue-600" />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{suppliersCount || 0}</div>
+              <div className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{suppliersCount || 0}</div>
               <div className="flex items-center gap-1 mt-1">
                 <ArrowUpRight className="h-4 w-4 text-blue-600" />
                 <span className="text-sm text-blue-600 group-hover:underline">
@@ -498,14 +498,14 @@ ${t("whatsapp.footer")}`;
             onClick={() => navigate("/dashboard/customers")}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/customers"); } }}
           >
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">{t("customerCredits.title")}</CardTitle>
               <div className="p-2 rounded-lg bg-amber-500/10">
                 <Wallet className="h-4 w-4 text-amber-600" />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">
                 {formatDisplayPrice(dashboardStats?.totalCredits ?? 0, { showOriginal: isConverted })}
               </div>
               <div className="flex items-center gap-1 mt-1">
@@ -641,7 +641,7 @@ ${t("whatsapp.footer")}`;
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/admin-analytics"); } }}
               >
                 <CardContent className="flex flex-col items-center justify-center py-8">
-                  <div className="p-4 rounded-2xl bg-purple-500/10 mb-4 group-hover:scale-110 transition-transform">
+                  <div className="p-4 rounded-2xl bg-purple-500/10 mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
                     <BarChart3 className="h-8 w-8 text-purple-600" />
                   </div>
                   <span className="font-medium">{t("quickActions.multiStoreAnalytics")}</span>
@@ -658,7 +658,7 @@ ${t("whatsapp.footer")}`;
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/pos"); } }}
               >
                 <CardContent className="flex flex-col items-center justify-center py-6 sm:py-8">
-                  <div className="p-3 sm:p-4 rounded-2xl bg-hero-gradient mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
+                  <div className="p-3 sm:p-4 rounded-2xl bg-hero-gradient mb-3 sm:mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
                     <ShoppingCart className="h-6 w-6 sm:h-8 sm:w-8 text-primary-foreground" />
                   </div>
                   <span className="font-medium text-sm sm:text-base">{t("quickActions.newSale")}</span>
@@ -675,7 +675,7 @@ ${t("whatsapp.footer")}`;
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/products"); } }}
               >
                 <CardContent className="flex flex-col items-center justify-center py-6 sm:py-8">
-                  <div className="p-3 sm:p-4 rounded-2xl bg-success-gradient mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
+                  <div className="p-3 sm:p-4 rounded-2xl bg-success-gradient mb-3 sm:mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
                     <Package className="h-6 w-6 sm:h-8 sm:w-8 text-success-foreground" />
                   </div>
                   <span className="font-medium text-sm sm:text-base">{t("quickActions.addProduct")}</span>
@@ -691,7 +691,7 @@ ${t("whatsapp.footer")}`;
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/suppliers"); } }}
               >
                 <CardContent className="flex flex-col items-center justify-center py-8">
-                  <div className="p-4 rounded-2xl bg-blue-500/10 mb-4 group-hover:scale-110 transition-transform">
+                  <div className="p-4 rounded-2xl bg-blue-500/10 mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
                     <Truck className="h-8 w-8 text-blue-600" />
                   </div>
                   <span className="font-medium">{t("quickActions.suppliers")}</span>
@@ -708,7 +708,7 @@ ${t("whatsapp.footer")}`;
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/expenses"); } }}
               >
                 <CardContent className="flex flex-col items-center justify-center py-6 sm:py-8">
-                  <div className="p-3 sm:p-4 rounded-2xl bg-secondary mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
+                  <div className="p-3 sm:p-4 rounded-2xl bg-secondary mb-3 sm:mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
                     <Wallet className="h-6 w-6 sm:h-8 sm:w-8 text-secondary-foreground" />
                   </div>
                   <span className="font-medium text-sm sm:text-base">{t("quickActions.recordExpense")}</span>
@@ -724,7 +724,7 @@ ${t("whatsapp.footer")}`;
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/reports"); } }}
             >
               <CardContent className="flex flex-col items-center justify-center py-6 sm:py-8">
-                <div className="p-3 sm:p-4 rounded-2xl bg-muted mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
+                <div className="p-3 sm:p-4 rounded-2xl bg-muted mb-3 sm:mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
                   <TrendingUp className="h-6 w-6 sm:h-8 sm:w-8 text-muted-foreground" />
                 </div>
                 <span className="font-medium text-sm sm:text-base">{t("quickActions.seeReports")}</span>
@@ -746,7 +746,7 @@ ${t("whatsapp.footer")}`;
               {recentSales && recentSales.length > 0 ? (
                 <div className="space-y-3">
                   {recentSales.map((sale) => (
-                    <div key={sale.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                    <div key={sale.id} className="flex flex-wrap items-center justify-between gap-2 p-3 bg-muted/50 rounded-lg">
                       <div>
                         <p className="font-medium text-sm">{sale.sale_number}</p>
                         <p className="text-xs text-muted-foreground">
@@ -779,21 +779,21 @@ ${t("whatsapp.footer")}`;
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-3">
-                <div className="flex items-center justify-between p-3 bg-primary/5 rounded-lg">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-primary/5 rounded-lg">
                   <div className="flex items-center gap-2">
                     <TrendingUp className="h-4 w-4 text-primary" />
                     <span className="text-sm">{t("financialSummary.totalSales")}</span>
                   </div>
                   <span className="font-bold text-primary">{formatDisplayPrice(totalSalesMonth, { showOriginal: isConverted })}</span>
                 </div>
-                <div className="flex items-center justify-between p-3 bg-destructive/5 rounded-lg">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-destructive/5 rounded-lg">
                   <div className="flex items-center gap-2">
                     <Wallet className="h-4 w-4 text-destructive" />
                     <span className="text-sm">{t("financialSummary.expenses")}</span>
                   </div>
                   <span className="font-bold text-destructive">{formatDisplayPrice(totalExpensesMonth, { showOriginal: isConverted })}</span>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-lg border-2 border-dashed">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border-2 border-dashed">
                   <div className="flex items-center gap-2">
                     <BarChart3 className="h-4 w-4" />
                     <span className="text-sm font-medium">{t("financialSummary.netResult")}</span>
@@ -813,7 +813,7 @@ ${t("whatsapp.footer")}`;
                       <div key={i} className="flex items-center justify-between text-sm">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="text-xs text-muted-foreground w-4">{i + 1}.</span>
-                          <span className="truncate">{item.product_name}</span>
+                          <span className="[overflow-wrap:anywhere]">{item.product_name}</span>
                         </div>
                         <div className="flex items-center gap-2 flex-shrink-0">
                           <Badge variant="secondary" className="text-micro">x{item.total_quantity}</Badge>
