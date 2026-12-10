@@ -16,7 +16,7 @@ jobs:
         env:
           POSTGRES_PASSWORD: postgres
         ports:
-          - 55432:5432
+          - 5432
         options: >-
           --health-cmd pg_isready
           --health-interval 5s
@@ -83,6 +83,17 @@ jobs:
             sleep 1
           done
           test "$(docker exec "$POSTGRES_CONTAINER" psql -U postgres -v ON_ERROR_STOP=1 -Atc 'SHOW cron.launch_active_jobs')" = off
+          # Docker may reassign an ephemeral published port after restart.
+          export MKP_TEST_PG_PORT="$(docker inspect --format '{{(index (index .NetworkSettings.Ports "5432/tcp") 0).HostPort}}' "$POSTGRES_CONTAINER")"
+          test "$MKP_TEST_PG_PORT" -gt 0
+          node --input-type=module -e '
+            import pg from "pg";
+            for (let attempt = 0; attempt < 30; attempt++) {
+              const client = new pg.Client({host:"127.0.0.1", port:Number(process.env.MKP_TEST_PG_PORT), user:"postgres", password:"postgres", database:"postgres", connectionTimeoutMillis:1000});
+              try { await client.connect(); await client.query("SELECT 1"); await client.end(); process.exit(0); }
+              catch (error) { await client.end().catch(()=>{}); if (attempt === 29) throw error; await new Promise(resolve=>setTimeout(resolve,1000)); }
+            }
+          '
           node scripts/test-postgres-replay.mjs
 
       - name: Restore reconstructed synthetic database into a second isolated cluster (MKP-005)
