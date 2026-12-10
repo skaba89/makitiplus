@@ -16,7 +16,7 @@ jobs:
         env:
           POSTGRES_PASSWORD: postgres
         ports:
-          - 55432:5432
+          - 5432
         options: >-
           --health-cmd pg_isready
           --health-interval 5s
@@ -70,6 +70,7 @@ jobs:
       - name: Execute migrations on disposable PostgreSQL 16 (P0 regression gate)
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          MKP_TEST_PG_PORT: ${{ job.services.postgres.ports[5432] }}
         run: |
           set -euo pipefail
           docker exec -u root "$POSTGRES_CONTAINER" sh -ec 'apt-get update && apt-get install -y --no-install-recommends postgresql-16-cron'
