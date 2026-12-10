@@ -41,16 +41,16 @@ interface ThemeContextType {
 }
 
 const DEFAULT_COLORS = {
-  primary: "16 70% 40%",
-  secondary: "36 48% 91%",
-  accent: "38 65% 87%",
+  primary: "161 94% 24%",
+  secondary: "152 39% 90%",
+  accent: "40 49% 84%",
   success: "153 65% 25%",
 };
 
 // Template-specific color presets
 export const TEMPLATE_PRESETS: Record<TemplateName, { label: string; description: string; primary: string; secondary: string; accent: string }> = {
   default: {
-    label: "Signature MakitiPlus",
+    label: "Terracotta Premium",
     description: "Terracotta chaleureux — identité africaine authentique",
     primary: "16 70% 40%",
     secondary: "36 48% 91%",
@@ -71,11 +71,11 @@ export const TEMPLATE_PRESETS: Record<TemplateName, { label: string; description
     accent: "210 10% 93%",
   },
   african: {
-    label: "Émeraude & or",
+    label: "Émeraude Prestige",
     description: "Vert émeraude et or — richesse et nature",
-    primary: "153 60% 30%",
-    secondary: "45 80% 88%",
-    accent: "40 70% 80%",
+    primary: "161 94% 24%",
+    secondary: "152 39% 90%",
+    accent: "40 49% 84%",
   },
   luxury: {
     label: "Or impérial",
