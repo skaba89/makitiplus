@@ -58,7 +58,7 @@ export default function Pricing() {
     <main className="min-h-screen bg-background pt-16 sm:pt-20">
       {/* Header */}
       <div className="text-center pt-16 pb-8 px-4">
-        <h1 className="text-4xl font-bold mb-4">
+        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-balance mb-4">
           {t("title")}
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -68,7 +68,7 @@ export default function Pricing() {
 
       {/* Plans Grid */}
       <div className="max-w-6xl mx-auto px-4 pb-16">
-        <div className="grid md:grid-cols-2 gap-6 lg:gap-8 max-w-4xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-6 lg:gap-8 max-w-4xl mx-auto items-stretch">
           {plans?.map((plan) => (
             <PlanCard
               key={plan.id}
@@ -178,7 +178,7 @@ function PlanCard({ plan, highlight, isCurrent, onSelect }: PlanCardProps) {
   ];
 
   return (
-    <Card className={`relative flex flex-col ${isPopular ? "border-primary shadow-lg scale-105" : ""} ${isEnterprise ? "border-amber-400" : ""}`}>
+    <Card className={`relative flex flex-col min-w-0 rounded-2xl ${isPopular ? "border-primary shadow-lg" : ""} ${isEnterprise ? "border-amber-400" : ""}`}>
       {isPopular && (
         <Badge className="absolute -top-3 left-1/2 -translate-x-1/2" variant="default">
           {t("popular")}
@@ -190,7 +190,7 @@ function PlanCard({ plan, highlight, isCurrent, onSelect }: PlanCardProps) {
         </Badge>
       )}
 
-      <CardHeader className="text-center pb-2">
+      <CardHeader className="text-center pt-8 pb-2">
         <CardTitle className="text-2xl">{plan.name}</CardTitle>
         <p className="text-sm text-muted-foreground">{highlight}</p>
       </CardHeader>
@@ -200,11 +200,11 @@ function PlanCard({ plan, highlight, isCurrent, onSelect }: PlanCardProps) {
         <div className="text-center mb-6">
           {plan.price_monthly === 0 ? (
             <div>
-              <span className="text-4xl font-bold">{t("free")}</span>
+              <span className="text-2xl sm:text-4xl font-bold tabular-nums [overflow-wrap:anywhere]">{t("free")}</span>
             </div>
           ) : (
             <div>
-              <span className="text-4xl font-bold">{displayPrice(plan.price_monthly)}</span>
+              <span className="text-2xl sm:text-4xl font-bold tabular-nums [overflow-wrap:anywhere]">{displayPrice(plan.price_monthly)}</span>
               <span className="text-muted-foreground">{t("perMonth")}</span>
               {plan.price_yearly && (
                 <p className="text-sm text-muted-foreground mt-1">
@@ -218,7 +218,7 @@ function PlanCard({ plan, highlight, isCurrent, onSelect }: PlanCardProps) {
         {/* Features */}
         <ul className="space-y-2">
           {features.map((feature) => (
-            <li key={feature.label} className="flex items-center gap-2 text-sm">
+            <li key={feature.label} className="flex items-start gap-2 text-sm leading-relaxed">
               {feature.included ? (
                 <Check className="h-4 w-4 text-green-500 shrink-0" />
               ) : (
