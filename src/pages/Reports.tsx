@@ -401,7 +401,7 @@ const Reports = () => {
               onRefreshRates={refreshRates}
             />
             <Tabs value={period} onValueChange={(v) => setPeriod(v as typeof period)}>
-              <TabsList className="flex flex-wrap">
+              <TabsList className="flex flex-wrap h-auto gap-1">
                 <TabsTrigger value="day" className="gap-1.5">
                   <Calendar className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">{t("periods.todayFull")}</span>
@@ -477,18 +477,18 @@ const Reports = () => {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <Card className="card-elevated">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
+          <Card className="card-elevated min-w-0">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 {t("stats.revenue.title")}
               </CardTitle>
-              <div className="p-2 rounded-lg bg-primary/10">
+              <div className="shrink-0 p-2 rounded-lg bg-primary/10">
                 <ShoppingCart className="h-4 w-4 text-primary" />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-lg sm:text-2xl font-bold">{formatDisplayPrice(totalSales, { showOriginal: isConverted })}</div>
+              <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(totalSales, { showOriginal: isConverted })}</div>
               <div className="flex items-center gap-1 mt-1">
                 <ArrowUpRight className="h-4 w-4 text-success" />
                 <span className="text-success text-sm">{t("stats.revenue.salesCount", { count: totalTransactions })}</span>
@@ -496,17 +496,17 @@ const Reports = () => {
             </CardContent>
           </Card>
 
-          <Card className="card-elevated">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
+          <Card className="card-elevated min-w-0">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 {t("stats.transactions.title")}
               </CardTitle>
-              <div className="p-2 rounded-lg bg-success/10">
+              <div className="shrink-0 p-2 rounded-lg bg-success/10">
                 <TrendingUp className="h-4 w-4 text-success" />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-lg sm:text-2xl font-bold">{totalTransactions}</div>
+              <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{totalTransactions}</div>
               <div className="text-muted-foreground text-sm mt-1">
                 {totalTransactions > 0
                   ? t("stats.transactions.averageBasket", { amount: formatDisplayPrice(Math.round(totalSales / totalTransactions), { showOriginal: isConverted }) })
@@ -515,17 +515,17 @@ const Reports = () => {
             </CardContent>
           </Card>
 
-          <Card className="card-elevated">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
+          <Card className="card-elevated min-w-0">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 {t("stats.expenses.title")}
               </CardTitle>
-              <div className="p-2 rounded-lg bg-destructive/10">
+              <div className="shrink-0 p-2 rounded-lg bg-destructive/10">
                 <Wallet className="h-4 w-4 text-destructive" />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-lg sm:text-2xl font-bold">{formatDisplayPrice(totalExpenses, { showOriginal: isConverted })}</div>
+              <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(totalExpenses, { showOriginal: isConverted })}</div>
               <div className="flex items-center gap-1 mt-1">
                 <ArrowDownRight className="h-4 w-4 text-destructive" />
                 <span className="text-destructive text-sm">
@@ -535,8 +535,8 @@ const Reports = () => {
             </CardContent>
           </Card>
 
-          <Card className="card-elevated">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
+          <Card className="card-elevated min-w-0">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 {t("stats.netResult.title")}
               </CardTitle>
@@ -545,7 +545,7 @@ const Reports = () => {
               </div>
             </CardHeader>
             <CardContent>
-              <div className={`text-lg sm:text-2xl font-bold ${netProfit >= 0 ? "text-success" : "text-destructive"}`}>
+              <div className={`text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${netProfit >= 0 ? "text-success" : "text-destructive"}`}>
                 {formatDisplayPrice(netProfit, { showOriginal: isConverted })}
               </div>
               <div className="text-muted-foreground text-sm mt-1">
@@ -569,19 +569,19 @@ const Reports = () => {
                 : t("profitability.noSales")}
             </Badge>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
             {/* Marge brute */}
             <Card className="card-elevated border-primary/30">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   {t("profitability.grossMargin.title")}
                 </CardTitle>
-                <div className="p-2 rounded-lg bg-primary/10">
+                <div className="shrink-0 p-2 rounded-lg bg-primary/10">
                   <TrendingUp className="h-4 w-4 text-primary" />
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-lg sm:text-2xl font-bold text-primary">
+                <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] text-primary">
                   {formatDisplayPrice(grossMargin, { showOriginal: isConverted })}
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
@@ -597,16 +597,16 @@ const Reports = () => {
 
             {/* % marge brute */}
             <Card className="card-elevated border-primary/30">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   {t("profitability.marginRate.title")}
                 </CardTitle>
-                <div className="p-2 rounded-lg bg-primary/10">
+                <div className="shrink-0 p-2 rounded-lg bg-primary/10">
                   <TrendingUp className="h-4 w-4 text-primary" />
                 </div>
               </CardHeader>
               <CardContent>
-                <div className={`text-lg sm:text-2xl font-bold ${
+                <div className={`text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${
                   grossMarginPct >= 30 ? "text-success" : grossMarginPct >= 10 ? "text-primary" : "text-destructive"
                 }`}>
                   {grossMarginPct}%
@@ -625,16 +625,16 @@ const Reports = () => {
 
             {/* Total remises */}
             <Card className={`card-elevated ${totalDiscount > 0 ? "border-orange-500/30" : ""}`}>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   {t("profitability.discounts.title")}
                 </CardTitle>
-                <div className="p-2 rounded-lg bg-orange-500/10">
+                <div className="shrink-0 p-2 rounded-lg bg-orange-500/10">
                   <Tag className="h-4 w-4 text-orange-600" />
                 </div>
               </CardHeader>
               <CardContent>
-                <div className={`text-lg sm:text-2xl font-bold ${totalDiscount > 0 ? "text-orange-600" : ""}`}>
+                <div className={`text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${totalDiscount > 0 ? "text-orange-600" : ""}`}>
                   {formatDisplayPrice(totalDiscount, { showOriginal: isConverted })}
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
@@ -649,7 +649,7 @@ const Reports = () => {
             <Card className={`card-elevated border-2 ${
               netProfitWithMargin >= 0 ? "border-success/40" : "border-destructive/40"
             }`}>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   {t("profitability.netProfitReal.title")}
                 </CardTitle>
@@ -658,7 +658,7 @@ const Reports = () => {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className={`text-lg sm:text-2xl font-bold ${
+                <div className={`text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${
                   netProfitWithMargin >= 0 ? "text-success" : "text-destructive"
                 }`}>
                   {netProfitWithMargin >= 0 ? "+" : ""}{formatDisplayPrice(netProfitWithMargin, { showOriginal: isConverted })}
@@ -681,7 +681,7 @@ const Reports = () => {
         {/* Charts Row */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           {/* Sales Chart */}
-          <Card className="card-elevated">
+          <Card className="card-elevated min-w-0">
             <CardHeader>
               <CardTitle>{t("charts.salesEvolution")}</CardTitle>
             </CardHeader>
@@ -704,7 +704,7 @@ const Reports = () => {
           </Card>
 
           {/* Payment Distribution */}
-          <Card className="card-elevated">
+          <Card className="card-elevated min-w-0">
             <CardHeader>
               <CardTitle>{t("charts.paymentDistribution.title")}</CardTitle>
             </CardHeader>
@@ -743,7 +743,7 @@ const Reports = () => {
         </div>
 
         {/* Top Products */}
-        <Card className="card-elevated">
+        <Card className="card-elevated min-w-0">
           <CardHeader>
             <CardTitle>{t("topProducts.title")}</CardTitle>
           </CardHeader>
@@ -785,7 +785,7 @@ const Reports = () => {
         <FeatureGate feature="supplier_management">
         <div className="space-y-6">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-blue-500/10">
+            <div className="shrink-0 p-2 rounded-lg bg-blue-500/10">
               <Truck className="h-5 w-5 text-blue-600" />
             </div>
             <div>
@@ -798,7 +798,7 @@ const Reports = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Supplier Stock Value Chart */}
-            <Card className="card-elevated">
+            <Card className="card-elevated min-w-0">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <DollarSign className="h-4 w-4" />
@@ -830,7 +830,7 @@ const Reports = () => {
             </Card>
 
             {/* Supplier Detail Table */}
-            <Card className="card-elevated">
+            <Card className="card-elevated min-w-0">
               <CardHeader>
                 <CardTitle>{t("supplierAnalytics.detailTable.title")}</CardTitle>
                 <CardDescription>
