@@ -1,0 +1,96 @@
+{
+  "nav": "Relances",
+  "title": "Relances de paiement",
+  "intro": "Une relance exige le consentement du client pour le canal choisi. SMS, WhatsApp et e-mail restent coupés tant que le connecteur n'est pas configuré et explicitement autorisé.",
+  "connectors": {
+    "title": "Connecteurs",
+    "configured": "Configuré",
+    "authorized": "Autorisé explicitement",
+    "save": "Enregistrer le connecteur",
+    "disabled": "Désactivé",
+    "notAuthorized": "Configuré, pas autorisé",
+    "ready": "Autorisé, fournisseur non raccordé",
+    "sms": "SMS",
+    "whatsapp": "WhatsApp",
+    "email": "E-mail",
+    "note": "Aucun message ne part vers un fournisseur depuis cet écran."
+  },
+  "templates": {
+    "title": "Modèles",
+    "channel": "Canal",
+    "locale": "Langue du message",
+    "body": "Texte",
+    "save": "Enregistrer le modèle",
+    "empty": "Aucun modèle",
+    "preview": "Aperçu",
+    "placeholder": "Bonjour {{customer_name}}, montant dû {{amount_minor}}, échéance {{due_date}}."
+  },
+  "consent": {
+    "title": "Consentement",
+    "phone": "Téléphone du client",
+    "customerId": "Identifiant client",
+    "source": "Origine du consentement",
+    "save": "Enregistrer le consentement",
+    "empty": "Aucun consentement",
+    "active": "Actif",
+    "stopped": "Désinscrit",
+    "link": "Lien de désinscription",
+    "either": "Indiquez le téléphone ou l'identifiant, dans cette organisation."
+  },
+  "queue": {
+    "title": "Préparer une relance",
+    "amount": "Montant en unités mineures",
+    "due": "Échéance",
+    "template": "Modèle",
+    "submit": "Mettre en file locale",
+    "hint": "La file locale ne transmet rien à un fournisseur."
+  },
+  "history": {
+    "title": "Historique",
+    "empty": "Aucune relance",
+    "when": "Date",
+    "channel": "Canal",
+    "amount": "Montant",
+    "due": "Échéance",
+    "dispatch": "Envoi externe",
+    "check": "Vérifier l'envoi"
+  },
+  "loyalty": {
+    "title": "Fidélité au point de vente",
+    "enabled": "Activer les points",
+    "rate": "Unités mineures pour 1 point",
+    "save": "Enregistrer la fidélité",
+    "hint": "Un numéro de vente ne crédite les points qu'une fois, quand la vente est enregistrée en ligne."
+  },
+  "unsubscribe": {
+    "title": "Désinscription des relances",
+    "body": "Confirmez pour arrêter les relances de paiement liées à ce lien.",
+    "confirm": "Arrêter les relances",
+    "done": "Si ce lien est valide, les relances sont arrêtées.",
+    "failed": "La demande n'a pas abouti. Réessayez.",
+    "missing": "Lien incomplet."
+  },
+  "errors": {
+    "missing_consent": "Consentement manquant pour ce canal.",
+    "unsubscribed": "Ce client est désinscrit.",
+    "duplicate": "Cette relance existe déjà.",
+    "invalid_amount": "Le montant doit être un entier strictement positif.",
+    "invalid_template": "Modèle invalide.",
+    "invalid_channel": "Canal invalide.",
+    "channel_mismatch": "Le modèle ne correspond pas au canal.",
+    "invalid_due_date": "Date d'échéance invalide.",
+    "customer_unresolved": "Client introuvable dans cette organisation.",
+    "forbidden": "Action non autorisée.",
+    "not_configured": "Connecteur non configuré.",
+    "not_authorized": "Connecteur non autorisé.",
+    "provider_not_wired": "Aucun fournisseur n'est raccordé. Aucun message n'est parti.",
+    "invalid_consent": "Origine du consentement invalide.",
+    "generic": "L'opération a échoué."
+  },
+  "states": {
+    "loading": "Chargement",
+    "saved": "Enregistré",
+    "languageFr": "FR",
+    "languageEn": "EN"
+  }
+}

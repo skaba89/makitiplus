@@ -2574,6 +2574,45 @@ export type Database = {
           success: boolean
         }[]
       }
+      dispatch_payment_reminder: { Args: { p_history_id: string }; Returns: Json }
+      earn_loyalty_points_for_sale: {
+        Args: { p_sale_id: string; p_sale_number: string }
+        Returns: Json
+      }
+      grant_message_consent: {
+        Args: {
+          p_channel: string
+          p_consent_source: string
+          p_customer_id?: string
+          p_customer_phone?: string
+        }
+        Returns: Json
+      }
+      list_payment_reminder_desk: { Args: never; Returns: Json }
+      queue_payment_reminder: {
+        Args: {
+          p_amount_minor: number
+          p_channel: string
+          p_customer_id?: string
+          p_customer_phone?: string
+          p_due_date: string
+          p_template_id: string
+        }
+        Returns: Json
+      }
+      save_message_template: {
+        Args: { p_body: string; p_channel: string; p_locale: string }
+        Returns: Json
+      }
+      set_loyalty_program: {
+        Args: { p_enabled: boolean; p_minor_units_per_point: number }
+        Returns: Json
+      }
+      set_message_connector_settings: {
+        Args: { p_channel: string; p_configured: boolean; p_explicitly_authorized: boolean }
+        Returns: Json
+      }
+      unsubscribe_message_consent: { Args: { p_token: string }; Returns: Json }
       touch_last_login: { Args: never; Returns: undefined }
       update_business_type: {
         Args: { p_category: string; p_country?: string; p_currency?: string }
