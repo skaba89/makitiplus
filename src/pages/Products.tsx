@@ -99,12 +99,13 @@ const Products = () => {
   // - "all" : tous les produits de l'org (par défaut)
   // - storeId : produits d'un magasin spécifique
   const [storeFilter, setStoreFilter] = useState<string>("all");
+  const [stockFilter, setStockFilter] = useState("all");
   const { currentStore: activeCurrentStore, stores } = useStore();
 
   // Reset to page 1 whenever filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, selectedCategory, storeFilter]);
+  }, [searchQuery, selectedCategory, storeFilter, stockFilter]);
 
   const filters: Array<{
     column: string;
@@ -114,6 +115,8 @@ const Products = () => {
   if (selectedCategory) {
     filters.push({ column: "category_id", operator: "eq", value: selectedCategory });
   }
+  if (stockFilter === "available") filters.push({ column: "stock_quantity", operator: "gt", value: 0 });
+  if (stockFilter === "out") filters.push({ column: "stock_quantity", operator: "lte", value: 0 });
   // Filtre magasin EXPLICITE (vs ancien filtre invisible)
   if (storeFilter !== "all") {
     filters.push({ column: "store_id", operator: "eq", value: storeFilter });
@@ -527,6 +530,15 @@ const Products = () => {
               className="pl-10"
             />
           </div>
+          <Select value={stockFilter} onValueChange={setStockFilter}>
+            <SelectTrigger aria-label="Filtrer par disponibilité" className="w-full sm:w-44"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous les stocks</SelectItem>
+              <SelectItem value="available">En stock</SelectItem>
+              <SelectItem value="out">En rupture</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button variant="outline" onClick={() => { setSearchInput(""); setSelectedCategory(null); setStoreFilter("all"); setStockFilter("all"); setCurrentPage(1); }}>Réinitialiser</Button>
           {/* Filtre magasin explicite — visible pour l'utilisateur */}
           {stores.length > 1 && (
             <Select value={storeFilter} onValueChange={setStoreFilter}>
@@ -558,6 +570,7 @@ const Products = () => {
             <Button
               variant={selectedCategory === null ? "default" : "outline"}
               size="sm"
+              aria-pressed={selectedCategory === null}
               onClick={() => setSelectedCategory(null)}
             >
               {statsError || !productStats ? t("categoryFilter.all", { count: totalProducts }).replace(/\(\d+\)/, "(—)") : t("categoryFilter.all", { count: totalProducts })}
@@ -569,6 +582,7 @@ const Products = () => {
                   key={category.id}
                   variant={selectedCategory === category.id ? "default" : "outline"}
                   size="sm"
+                  aria-pressed={selectedCategory === category.id}
                   onClick={() => setSelectedCategory(category.id)}
                   style={{
                     backgroundColor:
