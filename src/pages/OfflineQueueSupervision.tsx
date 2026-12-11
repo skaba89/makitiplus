@@ -111,9 +111,9 @@ export default function OfflineQueueSupervision() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 min-w-0">
         <div>
-          <h1 className="text-2xl font-bold">{en ? "Offline sales — all devices" : "Ventes hors ligne — tous les appareils"}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{en ? "Offline sales — all devices" : "Ventes hors ligne — tous les appareils"}</h1>
           <p className="text-sm text-muted-foreground">{en
             ? "Consolidated server view, per store. Devices publish a snapshot of their local queue every 30 seconds while signed in."
             : "Vue serveur consolidée, par magasin. Chaque appareil publie un instantané de sa file locale toutes les 30 secondes lorsqu'il est connecté."}</p>
@@ -129,7 +129,7 @@ export default function OfflineQueueSupervision() {
             ? `${overdueStores.length} store(s) have mutations pending for more than 24 hours`
             : `${overdueStores.length} magasin(s) ont des opérations en attente depuis plus de 24 h`}</p>
         </div>}
-        {error && <div role="alert" className="text-destructive">{error}</div>}
+        {error && <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-destructive">{error}</div>}
         <Card>
           <CardHeader>
             <CardTitle>{en ? "Consolidated view" : "Vue consolidée"} ({rows.length})</CardTitle>
@@ -155,8 +155,8 @@ export default function OfflineQueueSupervision() {
                   <th className="p-2">{en ? "Status" : "Statut"}</th>
                 </tr></thead>
                 <tbody>{rows.map(row => <tr className="border-b" key={row.store_id ?? "none"}>
-                  <td className="p-2">{row.store_name ?? (en ? "(no store)" : "(sans magasin)")}</td>
-                  <td className="p-2">{row.pending_mutations_total ?? 0}</td>
+                  <td className="p-2 [overflow-wrap:anywhere]">{row.store_name ?? (en ? "(no store)" : "(sans magasin)")}</td>
+                  <td className="p-2 tabular-nums">{row.pending_mutations_total ?? 0}</td>
                   <td className="p-2 whitespace-nowrap">{row.oldest_pending_mutation_at ? new Date(row.oldest_pending_mutation_at).toLocaleString(en ? "en-GB" : "fr-FR") : "—"}</td>
                   <td className="p-2">{row.devices_reporting_24h ?? 0} / {row.devices_known ?? 0}</td>
                   <td className="p-2 whitespace-nowrap">{row.last_report_at ? new Date(row.last_report_at).toLocaleString(en ? "en-GB" : "fr-FR") : "—"}</td>
@@ -167,7 +167,7 @@ export default function OfflineQueueSupervision() {
                       : (en ? "OK" : "OK")}</td>
                 </tr>)}</tbody>
               </table>
-              {rows.length === 0 && <p className="text-muted-foreground p-4">{en
+              {!error && rows.length === 0 && <p className="text-muted-foreground p-4">{en
                 ? "No device has reported yet for this organization."
                 : "Aucun appareil n'a encore publié pour cette organisation."}</p>}
             </div>
