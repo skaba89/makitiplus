@@ -135,7 +135,7 @@ export const POSCart = memo(({
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-7 w-7"
+                      className="h-10 w-10 shrink-0"
                       onClick={() =>
                         onUpdateQuantity(item.product.id, item.quantity - 1)
                       }
@@ -143,13 +143,13 @@ export const POSCart = memo(({
                     >
                       <Minus className="h-3 w-3" />
                     </Button>
-                    <span className="w-8 text-center text-sm font-medium">
+                    <span className="min-w-8 text-center text-sm font-medium tabular-nums">
                       {item.quantity}
                     </span>
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-7 w-7"
+                      className="h-10 w-10 shrink-0"
                       onClick={() =>
                         onUpdateQuantity(item.product.id, item.quantity + 1)
                       }
@@ -160,7 +160,7 @@ export const POSCart = memo(({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-7 w-7 text-destructive hover:text-destructive"
+                      className="h-10 w-10 shrink-0 text-destructive hover:text-destructive"
                       onClick={() => onRemove(item.product.id)}
                       aria-label="Supprimer du panier"
                     >
@@ -179,7 +179,7 @@ export const POSCart = memo(({
         
         {/* Ligne remise */}
         {discount > 0 && (
-          <div className="w-full flex items-center justify-between text-sm text-muted-foreground">
+          <div className="w-full flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
             <span className="flex items-center gap-1">
               <Tag className="h-3 w-3" />
               Remise {discountType === "percent" ? `(${discountValue}%)` : ""}
@@ -265,7 +265,7 @@ export const POSCart = memo(({
 
         {/* Sous-total si remise active */}
         {discount > 0 && (
-          <div className="w-full flex items-center justify-between text-sm text-muted-foreground">
+          <div className="w-full flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
             <span>Sous-total</span>
             <span className="line-through">{formatPrice(subtotal)}</span>
           </div>
@@ -273,7 +273,7 @@ export const POSCart = memo(({
         
         <div className="w-full flex flex-wrap items-center justify-between gap-2 text-lg font-bold tabular-nums">
           <span>Total</span>
-          <span className="text-primary" data-testid="cart-total">{formatPrice(total)}</span>
+          <span className="text-primary [overflow-wrap:anywhere]" data-testid="cart-total">{formatPrice(total)}</span>
         </div>
         <Button
           className="w-full"
