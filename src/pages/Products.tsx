@@ -531,14 +531,14 @@ const Products = () => {
             />
           </div>
           <Select value={stockFilter} onValueChange={setStockFilter}>
-            <SelectTrigger aria-label="Filtrer par disponibilité" className="w-full sm:w-44"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={t("availabilityFilter.label")} className="w-full sm:w-44"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Tous les stocks</SelectItem>
-              <SelectItem value="available">En stock</SelectItem>
-              <SelectItem value="out">En rupture</SelectItem>
+              <SelectItem value="all">{t("availabilityFilter.all")}</SelectItem>
+              <SelectItem value="available">{t("availabilityFilter.available")}</SelectItem>
+              <SelectItem value="out">{t("availabilityFilter.out")}</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" onClick={() => { setSearchInput(""); setSelectedCategory(null); setStoreFilter("all"); setStockFilter("all"); setCurrentPage(1); }}>Réinitialiser</Button>
+          <Button variant="outline" onClick={() => { setSearchInput(""); setSelectedCategory(null); setStoreFilter("all"); setStockFilter("all"); setCurrentPage(1); }}>{t("availabilityFilter.reset")}</Button>
           {/* Filtre magasin explicite — visible pour l'utilisateur */}
           {stores.length > 1 && (
             <Select value={storeFilter} onValueChange={setStoreFilter}>
