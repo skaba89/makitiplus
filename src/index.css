@@ -63,13 +63,13 @@
     --brand-success-hex: #166534;
 
     /* Sidebar */
-    --sidebar-background: 150 18% 95%;
-    --sidebar-foreground: 160 25% 17%;
+    --sidebar-background: 167 47% 12%;
+    --sidebar-foreground: 150 18% 95%;
     --sidebar-primary: 161 94% 24%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 153 23% 88%;
-    --sidebar-accent-foreground: 160 25% 17%;
-    --sidebar-border: 150 14% 84%;
+    --sidebar-accent: 164 30% 20%;
+    --sidebar-accent-foreground: 150 18% 95%;
+    --sidebar-border: 164 22% 30%;
     --sidebar-ring: 161 94% 24%;
   }
 
