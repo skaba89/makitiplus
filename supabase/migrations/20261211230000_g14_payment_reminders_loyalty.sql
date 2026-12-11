@@ -265,20 +265,31 @@ BEGIN
 END;
 $fn$;
 
--- Public unsubscribe. The token is the only credential. The response does not
--- reveal whether a row matched.
+-- Public unsubscribe. Anonymous callers are authorized by the token alone.
+-- A signed-in caller may use that token only inside their own organization.
+-- The response does not reveal whether a row matched.
 CREATE OR REPLACE FUNCTION public.unsubscribe_message_consent(p_token text)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $fn$
+DECLARE
+  v_caller uuid;
+  v_caller_org uuid;
 BEGIN
+  v_caller := auth.uid();
+  v_caller_org := public.get_user_organization_id();
   IF p_token IS NOT NULL AND char_length(p_token) >= 32 THEN
     UPDATE public.customer_message_consents
     SET unsubscribed_at = now()
     WHERE unsubscribe_token = p_token
-      AND unsubscribed_at IS NULL;
+      AND unsubscribed_at IS NULL
+      AND (
+        v_caller IS NULL
+        OR v_caller_org IS NULL
+        OR organization_id = v_caller_org
+      );
   END IF;
   RETURN jsonb_build_object('ok', true);
 END;

@@ -37,6 +37,9 @@ describe("server-side reminder and loyalty checks", () => {
     expect(unsubscribe).toContain("SET unsubscribed_at = now()");
     expect(unsubscribe).toContain("unsubscribe_token = p_token");
     expect(unsubscribe).toContain("unsubscribed_at IS NULL");
+    expect(unsubscribe).toContain("v_caller := auth.uid()");
+    expect(unsubscribe).toContain("v_caller IS NULL");
+    expect(unsubscribe).toContain("organization_id = v_caller_org");
     expect(sql).toMatch(/GRANT EXECUTE ON FUNCTION public\.unsubscribe_message_consent\(text\) TO anon, authenticated/);
     expect(sql).not.toMatch(/GRANT EXECUTE ON FUNCTION public\.queue_payment_reminder\([^)]*\) TO [^;]*\banon\b/);
   });
