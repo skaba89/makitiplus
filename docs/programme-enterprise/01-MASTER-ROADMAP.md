@@ -14,7 +14,7 @@ Les portes ne recréent pas la caisse, la file offline, le crédit atomique, la 
 | G02 | Recaler `docs/ARCHITECTURE.md` sur les compteurs réels (171 migrations, 13 functions, Postgres 16 en CI) | — | tout |
 | G03 | Remplir le journal SHA Render de MKP-006 | dispositif préparé et intégré (`scripts/check-build-sha.mjs`) | preuve prod, donc non qualifié |
 | G04 | Comparer `schema_migrations` hébergé aux 171 fichiers | — | lecture seule propriétaire |
-| G05 | Rendre `pilot-e2e` insensible au 403 `packages.microsoft.com` | — | le job #347 a échoué avant Playwright |
+| G05 | Rendre `pilot-e2e` insensible au 403 `packages.microsoft.com` | développé sur #347 (`a4f327d2`), pas sur `main` | CI de ce HEAD encore en cours à 22:53 ; non intégré |
 
 ## V02 — Fiabilité des ventes
 
@@ -23,7 +23,7 @@ Les portes ne recréent pas la caisse, la file offline, le crédit atomique, la 
 | G06 | MKP-001 : prouver en prod la migration `20261102100000` et l'absence de perte | développé, intégré, testé (`offlineSaleZeroLoss.test.ts`), fusionné | déployé, vérifié |
 | G07 | MKP-002 : décision produit puis régularisation de stock tracée | préparé (doc + quarantaine locale) | décision, mouvement serveur |
 | G08 | MKP-003 : prouver `create_credit_sale_atomic` en prod | développé, intégré, testé (`atomicCreditSale.test.ts`), fusionné | déployé, vérifié |
-| G09 | MKP-004 : file gérant | développé, intégré, testé par les tests de file, fusionné | relance inter-appareils ; #349 non fusionnée |
+| G09 | MKP-004 : file gérant | développé, intégré, testé par les tests de file, fusionné. Le polish #349 est sur `main` depuis `248995d4` (22:51) | relance inter-appareils ; QA navigateur non jointe |
 | G10 | MKP-005 : restauration staging chronométrée, données synthétiques | préparé ; replay synthétique testé en CI | RTO/RPO, qualifié, aucun déploiement de drill |
 
 ## V03 — Stock, coût, retours

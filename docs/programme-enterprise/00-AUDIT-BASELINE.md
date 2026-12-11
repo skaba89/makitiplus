@@ -12,7 +12,11 @@ Cet audit lit l'arbre. Il ne reprend pas comme fait le score provisoire 73/100, 
 |---|---|---|---|
 | `HEAD` et `origin/main` | `2abeb319050fd9a8ee3be5ac539526ccfe9019c0` | 11 déc. 2026, 22:22 | `test(ui): verify landing page viewport containment (#350)` |
 
-Le SHA annoncé comme « dernière baseline auditée » **est** le sommet de `origin/main` au moment du fetch. Cette égalité est vérifiée. Elle ne prouve pas qu'un audit antérieur a eu lieu, ni que 73/100 a été calculé.
+Le SHA annoncé comme « dernière baseline auditée » **était** le sommet de `origin/main` au premier fetch. Cette égalité est vérifiée. Elle ne prouve pas qu'un audit antérieur a eu lieu, ni que 73/100 a été calculé.
+
+Pendant la rédaction, `main` a avancé d'un commit : `248995d4c26715c89615ab1226c461701bafea22` (11 déc. 2026, 22:51 Europe/Paris), fusion de la PR #349. Le diff est celui déjà lu sur la PR (6 lignes dans `src/pages/OfflineQueueSupervision.tsx`). L'arbre parcouru ligne à ligne reste `2abeb319`. Le blob `6bff922f` cité pour cet écran est celui d'avant la fusion.
+
+Au même moment, #347 a avancé de `b293afbd` à `a4f327d2` et a ajouté le correctif apt (porte G05) sans le fusionner. Sa nouvelle CI était `in_progress` à 22:53. Ce correctif n'est pas dans l'arbre audité.
 
 Auteur du commit : `SK_DATA_ENGINEER` (`64856267+skaba89@users.noreply.github.com`).
 
@@ -86,7 +90,7 @@ Légende : **intégré** = le code d'acceptation principal est sur `main`. **par
 | MKP-001 | intégré, prod non prouvée | migration `20261102100000` ; `src/test/offlineSaleZeroLoss.test.ts` ; file dans `src/lib/offlineQueue.ts` | preuve que la migration est appliquée en production |
 | MKP-002 | partiel | `docs/production/OFFLINE_STOCK_RECONCILIATION_MKP002.md` ; quarantaine locale dans `src/pages/OfflineSalesQueue.tsx` (blob `1a16cf7e`) | décision (a) stock négatif ou (b) arbitrage ; pas de mouvement `stock_movements` automatique ; alerte locale |
 | MKP-003 | intégré, prod non prouvée | `20261103160000_atomic_credit_sale.sql` ; `src/hooks/useOfflineSale.ts` appelle `create_credit_sale_atomic` | absence de la RPC en production non contrôlée |
-| MKP-004 | intégré côté code, prod non prouvée | liste, CSV, relance, rôle `MANAGEMENT_ROLES`, alerte 24 h dans `OfflineSalesQueue.tsx` ; vue serveur lecture seule `OfflineQueueSupervision.tsx` (blob `6bff922f`) | la relance reste sur l'appareil ; PR #349 encore ouverte (polish) |
+| MKP-004 | intégré côté code, prod non prouvée | liste, CSV, relance, rôle `MANAGEMENT_ROLES`, alerte 24 h dans `OfflineSalesQueue.tsx` ; vue serveur lecture seule lue au blob `6bff922f`. Le polish #349 est entré sur `main` à `248995d4` (22:51), après cette lecture | la relance reste sur l'appareil |
 | MKP-005 | partiel | `scripts/test-postgres-restore.sh` dans `ci.yml` ; `scripts/verify_staging_restore.py` ; `RESTORE_DRILL_MKP005.md` dit qu'aucun exercice réel n'a été fait dans cette PR | RTO/RPO datés, projet staging isolé, approbation |
 | MKP-006 | partiel | `scripts/check-build-sha.mjs` dans `ci.yml` ; méta `x-app-commit` décrite dans `MKP006_DEPLOYMENT_ALIGNMENT.md` | journal de preuve (table vide, ligne modèle) ; `/diagnostic` vs dernière migration prod non lu |
 | MKP-007 | partiel | `scripts/check_tenant_rpc_guard.py` + tests `scripts/test_tenant_rpc_guard.py`, étape CI sur le diff | le script demandé `check_security_definer_tenant_guard.py` n'existe pas ; les fonctions déjà sur `main` ne sont pas rebalayées à chaque PR |

@@ -12,12 +12,12 @@ Relevé après `git fetch origin`, 11 décembre 2026 (Europe/Paris). `origin/mai
 
 ## Pull requests ouvertes
 
-Deux PR ouvertes au relevé (API `state=open`, tri `updated`). Aucune autre.
+Premier relevé (`state=open`) : #347 et #349 seulement. À 22:53 Europe/Paris, #349 est fusionnée et #347 est la seule PR produit encore ouverte, avec un HEAD nouveau.
 
 | PR | Branche | HEAD | Base | État fusion | CI |
 |---|---|---|---|---|---|
-| [#347](https://github.com/skaba89/makitiplus/pull/347) | `feature/mkp-ux42-stock-filter` | `b293afbd5b743f11f7d544eb34cad1a24bbf6f01` | `2abeb319…` | ouverte, `mergeable: true`, `mergeable_state: unstable`, non brouillon, 12 commits, +29/−1, 3 fichiers | 12 checks verts, `pilot-e2e` **failure** |
-| [#349](https://github.com/skaba89/makitiplus/pull/349) | `feature/mkp-ux45-offline-supervision` | `b4635b0ed38a610e476362c60e5eade2139e3395` | `2abeb319…` | ouverte, `mergeable: true`, `mergeable_state: clean`, non brouillon, 7 commits, +6/−6, 1 fichier | 13 checks verts |
+| [#347](https://github.com/skaba89/makitiplus/pull/347) | `feature/mkp-ux42-stock-filter` | `a4f327d2be8f55893db5d982d8418948cd8e16b5` (précédent `b293afbd`) | `248995d4` | ouverte, `mergeable: true`, `mergeable_state: blocked`, 14 commits, +356/−55, 7 fichiers | ancien HEAD : `pilot-e2e` failure (apt 403). Nouveau HEAD : `build-and-test` et `native-snapshot` in_progress à 22:53 |
+| [#349](https://github.com/skaba89/makitiplus/pull/349) | `feature/mkp-ux45-offline-supervision` | `b4635b0ed38a610e476362c60e5eade2139e3395` | était `2abeb319` | **fusionnée** 22:51, commit `248995d4`, par `skaba89` | 13/13 verts avant fusion |
 
 Détail et reste à faire : `11-PR-TRACKER.md`. Ne pas pousser sur ces branches.
 
@@ -34,4 +34,4 @@ Zones déjà occupées par ces historiques, à ne pas réécrire en parallèle :
 
 ## Travail actif retenu
 
-Seul le travail avec une PR ouverte est traité comme actif : #347, #349, et cette baseline une fois sa PR ouverte. Les 248 autres têtes ne réservent pas de fichier tant qu'aucune PR n'est ouverte, mais leurs sujets (réception, coût, replay) restent des zones de collision si quelqu'un les réveille.
+Travail actif à 22:53 Europe/Paris : #347 (ouverte, CI en cours sur `a4f327d2`) et cette baseline. #349 est fusionnée. Les autres têtes distantes ne réservent pas de fichier tant qu'aucune PR n'est ouverte, mais leurs sujets (réception, coût, replay) restent des zones de collision si quelqu'un les réveille.

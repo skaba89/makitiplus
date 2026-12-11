@@ -58,7 +58,7 @@ Retrait : le corpus déjà fusionné n'est pas rebalayé. L'allowlist existe. Le
 
 fr/en, composants de caisse et de liste, correctifs récents fusionnés (#346, #348, #350, #353), règles jsx-a11y présentes.
 
-Retrait : ces règles sont des warnings. Aucune grille clavier / mouvement réduit / téléphone n'est cochée dans `ENTERPRISE_QUALIFICATION_GATES.md`. #347 et #349, qui touchent le filtre produits et la supervision, ne sont pas sur `main`.
+Retrait : ces règles sont des warnings. Aucune grille clavier / mouvement réduit / téléphone n'est cochée dans `ENTERPRISE_QUALIFICATION_GATES.md`. Le polish supervision #349 est arrivé sur `main` à 22:51 (`248995d4`) sans QA navigateur jointe. Le filtre produits reste sur #347, hors `main`.
 
 ## Mobile / offline — 6
 
