@@ -69,7 +69,11 @@ import { PasswordStrengthMeter } from "@/components/users/PasswordStrengthMeter"
 import { UsersPageSkeleton } from "@/components/skeletons/PageSkeletons";
 import { checkPassword } from "@/lib/passwordPolicy";
 import { reportError } from "@/lib/sentry";
-import { AdminActionResponse, ResetLinkResponse, isAdminRole } from "@/types";
+import { AdminActionResponse, MANAGEMENT_ROLES, ResetLinkResponse, isAdminRole } from "@/types";
+import { StaffLimitsPanel } from "@/components/users/StaffLimitsPanel";
+import { ensureStaffLimitsI18n } from "@/lib/staffLimits";
+
+ensureStaffLimitsI18n();
 import {
   Loader2,
   UserPlus,
@@ -155,6 +159,7 @@ const Users = () => {
   const { user, userRole } = useAuth();
   const { blockMutation } = useDemo();
   const { t } = useTranslation("common");
+  const { t: tStaff } = useTranslation("staffLimits");
   const [users, setUsers] = useState<UserRow[]>([]);
   const [, setAudit] = useState<AuditRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -708,6 +713,11 @@ const Users = () => {
             <TabsTrigger value="security" className="gap-1.5 text-xs sm:text-sm">
               <ShieldCheck className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Sécurité</span><span className="sm:hidden">Sec.</span>
             </TabsTrigger>
+            {userRole && MANAGEMENT_ROLES.includes(userRole) && (
+              <TabsTrigger value="staff" className="gap-1.5 text-xs sm:text-sm" data-testid="staff-limits-tab">
+                <KeyRound className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{tStaff("tab")}</span><span className="sm:hidden">PIN</span>
+              </TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="users" className="mt-4">
@@ -863,6 +873,14 @@ const Users = () => {
           <TabsContent value="security" className="mt-4">
             <SecurityDiagnosticPanel />
           </TabsContent>
+          {userRole && MANAGEMENT_ROLES.includes(userRole) && (
+            <TabsContent value="staff" className="mt-4">
+              <StaffLimitsPanel
+                organizationId={effectiveOrgId ?? null}
+                users={users.map((row) => ({ user_id: row.user_id, owner_name: row.owner_name }))}
+              />
+            </TabsContent>
+          )}
         </Tabs>
       </div>
 
