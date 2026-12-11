@@ -9,4 +9,4 @@ SHA `2abeb319050fd9a8ee3be5ac539526ccfe9019c0`.
 - #347 ajoute un filtre de stock et `aria-pressed` sur les catégories. Pas sur `main`.
 - #349 ajuste contrastes et le vide vs l'erreur de supervision. Fusionnée à 22:51 dans `248995d4`, après la lecture du blob `6bff922f`.
 
-Aucun parcours clavier ni capture d'écran n'a été produit par cet audit.
+Aucun parcours clavier ni capture d'écran n'a été produit par cet audit. C'est la porte G20, non qualifiée.

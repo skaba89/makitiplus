@@ -12,7 +12,7 @@ Tenu dans l'arbre :
 
 Non tenu :
 
-- Balayage complet du corpus déjà fusionné (G20).
-- Preuve que la production exécute ces définitions (G04, G22).
+- Balayage complet du corpus déjà fusionné (G23).
+- Preuve que la production exécute ces définitions (G23 pour le schéma servi, G24 pour la restauration, G32 pour la qualification).
 - Liste des CVE hors allowlist : le `npm ci` de #347 a affiché 22 avis en incluant le dev ; le gate prod était vert sur `main`, sans dump JSON relu ici.
 - Revue navigateur des parcours d'élévation de rôle.

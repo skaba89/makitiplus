@@ -40,7 +40,7 @@ Invalidation React Query observée : `src/contexts/StoreContext.tsx` (produits, 
 | Fidélité | colonne de plan et table citée par un test RLS | POS |
 | Transfert | tables et types | écran |
 | IA | function avec garde de plan | coût et qualification |
-| Export | CSV file offline, export produits | archive d'organisation |
+| Export | CSV file offline, export produits | archive d'organisation (MKP-019). Ce n'est pas la porte G25 : G25 est l'intelligence commerciale, PR #358 |
 
 ## Absent
 

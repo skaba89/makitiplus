@@ -16,7 +16,9 @@ Le SHA annoncé comme « dernière baseline auditée » **était** le sommet de 
 
 Pendant la rédaction, `main` a avancé d'un commit : `248995d4c26715c89615ab1226c461701bafea22` (11 déc. 2026, 22:51 Europe/Paris), fusion de la PR #349. Le diff est celui déjà lu sur la PR (6 lignes dans `src/pages/OfflineQueueSupervision.tsx`). L'arbre parcouru ligne à ligne reste `2abeb319`. Le blob `6bff922f` cité pour cet écran est celui d'avant la fusion.
 
-Au même moment, #347 a avancé de `b293afbd` à `a4f327d2` et a ajouté le correctif apt (porte G05) sans le fusionner. Sa nouvelle CI était `in_progress` à 22:53. Ce correctif n'est pas dans l'arbre audité.
+Au même moment, #347 a avancé de `b293afbd` à `a4f327d2` et a ajouté le correctif apt (porte G01) sans le fusionner. Sa nouvelle CI était `in_progress` à 22:53. Ce correctif n'est pas dans l'arbre audité.
+
+Les identifiants G01–G32 de ce dossier sont ceux de la mission (voir `01-MASTER-ROADMAP.md`). Une rédaction antérieure leur avait donné d'autres intitulés ; ces intitulés sont retirés. Le score 56/100 et les preuves ci-dessous ne changent pas.
 
 Auteur du commit : `SK_DATA_ENGINEER` (`64856267+skaba89@users.noreply.github.com`).
 

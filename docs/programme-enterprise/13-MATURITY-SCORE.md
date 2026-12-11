@@ -8,6 +8,8 @@ Dix axes, chacun de 0 à 10. Le score est la **somme**. 10 = critère du backlog
 
 Le 73/100 annoncé est **provisoire et non retenu**. Aucune feuille de calcul antérieure n'est dans l'arbre pour le justifier. Cette note est 56/100. Elle n'est pas un objectif commercial et elle baisse dès qu'une preuve de production contredit l'arbre.
 
+Le remplacement des intitulés de portes par les identifiants G01–G32 de la mission ne change pas ces notes ni les preuves de ce fichier.
+
 | Axe | /10 |
 |---|---|
 | Architecture | 7 |

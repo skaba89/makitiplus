@@ -4,7 +4,7 @@ SHA `2abeb319050fd9a8ee3be5ac539526ccfe9019c0`. Ce ne sont pas des incidents con
 
 1. Dérive doc / arbre : décider sur 88 migrations ou 780 tests serait faux (`docs/ARCHITECTURE.md`).
 2. Production peut être en retard sur `main` : journal MKP-006 vide depuis l'avertissement du 29 nov. 2026.
-3. `pilot-e2e` dépend d'`apt-get update` sans tolérance au 403 Microsoft (#347).
+3. `pilot-e2e` de #347 (G01) a échoué sur `apt-get` 403 avant tout test. Le correctif est sur la branche de #347, pas sur `main`.
 4. MKP-007 ne revoit pas les fonctions déjà fusionnées.
 5. Coût de marge encore égal au `cost_price` courant ou au snapshot simple, pas à une moyenne historisée.
 6. Vente offline refusée pour stock : visible sur l'appareil, pas régularisée en comptabilité.

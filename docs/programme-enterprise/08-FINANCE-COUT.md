@@ -8,6 +8,6 @@ SHA `2abeb319050fd9a8ee3be5ac539526ccfe9019c0`.
 - Clôture : `src/pages/CashClosing.tsx`, spec `e2e/cash-closing.spec.ts`, job `E2E Cash Closing` vert sur #347 et #349. Contenu métier du job non relu.
 - Crédit : `create_credit_sale_atomic` sur `main`. Balance âgée non affichée.
 - Prix d'abonnement : `20260705010000` fixe 39,90 et 99,90 et commente « € ». Défaut de colonne `USD`. Affichage visiteur en GNF via taux. Trois représentations coexistent.
-- Rapports : `src/pages/Reports.tsx` calcule des marges à partir du coût courant ou du snapshot selon la RPC ; la cohérence avec un coût historique n'est pas qualifiée (G11).
+- Rapports : `src/pages/Reports.tsx` calcule des marges à partir du coût courant ou du snapshot selon la RPC ; la cohérence avec un coût historique n'est pas qualifiée (G06, puis G07).
 
 Non vérifié : sommes de caisse sur données réelles, écart de change, export SYSCOHADA (absent).
