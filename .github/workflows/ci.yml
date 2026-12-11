@@ -64,6 +64,9 @@ jobs:
       - name: Test migration safety gate (MKP-025)
         run: python3 -m unittest discover -s scripts -p 'test_migration_safety.py' -v
 
+      - name: Test Playwright browser install drops the unused Microsoft apt repo
+        run: python3 -m unittest discover -s scripts -p 'test_install_playwright_chromium.py' -v
+
       - name: Block destructive data scripts and credentials in migrations (MKP-025)
         run: python3 scripts/check_migration_safety.py
 
@@ -164,13 +167,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Install Playwright browsers
-        run: |
-          sudo apt-get update
-          if ! apt-cache show fonts-unifont >/dev/null 2>&1 || ! apt-cache show fonts-freefont-ttf >/dev/null 2>&1; then
-            sudo add-apt-repository -y universe
-            sudo apt-get update
-          fi
-          npx playwright install --with-deps chromium
+        run: python3 scripts/install_playwright_chromium.py
       - name: Pilot critical E2E
         run: npm run e2e:pilot
         env:
@@ -203,13 +200,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Install Playwright browsers
-        run: |
-          sudo apt-get update
-          if ! apt-cache show fonts-unifont >/dev/null 2>&1 || ! apt-cache show fonts-freefont-ttf >/dev/null 2>&1; then
-            sudo add-apt-repository -y universe
-            sudo apt-get update
-          fi
-          npx playwright install --with-deps chromium
+        run: python3 scripts/install_playwright_chromium.py
       - name: E2E tests
         run: npx playwright test
         env:
