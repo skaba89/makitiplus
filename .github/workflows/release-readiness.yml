@@ -127,14 +127,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Install Playwright browsers
-        run: |
-          # Restore Ubuntu package metadata if the runner has incomplete apt sources.
-          sudo apt-get update
-          if ! apt-cache show fonts-unifont >/dev/null 2>&1 || ! apt-cache show fonts-freefont-ttf >/dev/null 2>&1; then
-            sudo add-apt-repository -y universe
-            sudo apt-get update
-          fi
-          npx playwright install --with-deps chromium
+        run: python3 scripts/install_playwright_chromium.py
       - name: Check required secrets
         id: check-secrets
         run: |
@@ -185,14 +178,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Install Playwright browsers
-        run: |
-          # Restore Ubuntu package metadata if the runner has incomplete apt sources.
-          sudo apt-get update
-          if ! apt-cache show fonts-unifont >/dev/null 2>&1 || ! apt-cache show fonts-freefont-ttf >/dev/null 2>&1; then
-            sudo add-apt-repository -y universe
-            sudo apt-get update
-          fi
-          npx playwright install --with-deps chromium
+        run: python3 scripts/install_playwright_chromium.py
       - name: Seller Activity E2E
         run: npm run e2e:seller-activity
         env:
@@ -229,14 +215,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Install Playwright browsers
-        run: |
-          # Restore Ubuntu package metadata if the runner has incomplete apt sources.
-          sudo apt-get update
-          if ! apt-cache show fonts-unifont >/dev/null 2>&1 || ! apt-cache show fonts-freefont-ttf >/dev/null 2>&1; then
-            sudo add-apt-repository -y universe
-            sudo apt-get update
-          fi
-          npx playwright install --with-deps chromium
+        run: python3 scripts/install_playwright_chromium.py
       - name: Staging real flow E2E
         run: npm run e2e:staging
         env:
@@ -279,14 +258,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Install Playwright browsers
-        run: |
-          # Restore Ubuntu package metadata if the runner has incomplete apt sources.
-          sudo apt-get update
-          if ! apt-cache show fonts-unifont >/dev/null 2>&1 || ! apt-cache show fonts-freefont-ttf >/dev/null 2>&1; then
-            sudo add-apt-repository -y universe
-            sudo apt-get update
-          fi
-          npx playwright install --with-deps chromium
+        run: python3 scripts/install_playwright_chromium.py
       - name: Sales Store Scope E2E
         run: npm run e2e:sales-store-scope
         env:
@@ -322,14 +294,7 @@ jobs:
         run: npm ci
 
       - name: Install Playwright
-        run: |
-          # Restore Ubuntu package metadata if the runner has incomplete apt sources.
-          sudo apt-get update
-          if ! apt-cache show fonts-unifont >/dev/null 2>&1 || ! apt-cache show fonts-freefont-ttf >/dev/null 2>&1; then
-            sudo add-apt-repository -y universe
-            sudo apt-get update
-          fi
-          npx playwright install --with-deps chromium
+        run: python3 scripts/install_playwright_chromium.py
 
       - name: Cash Closing E2E
         run: npm run e2e:cash-closing
