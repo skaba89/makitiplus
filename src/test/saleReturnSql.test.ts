@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 
-const sql = fs.readFileSync(path.join(process.cwd(), "supabase/migrations/20261211230000_sale_returns_refunds.sql"), "utf8");
+const sql = fs.readFileSync(path.join(process.cwd(), "supabase/migrations/20261212020000_sale_returns_refunds.sql"), "utf8");
 const page = fs.readFileSync(path.join(process.cwd(), "src/pages/Returns.tsx"), "utf8");
 
 describe("sale return server contract", () => {
