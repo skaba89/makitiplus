@@ -43,6 +43,7 @@
     "totalSales": "Total ventes",
     "transactions": "Transactions",
     "expenses": "Dépenses",
+    "cashRefunds": "Remboursements espèces",
     "loadingSession": "Chargement de la session…"
   },
   "counting": {
@@ -118,6 +119,7 @@
     "amountColumn": "Montant",
     "totalSalesLabel": "Total ventes",
     "expensesLabel": "Dépenses",
+    "cashRefundsLabel": "Remboursements espèces",
     "expectedCashLabel": "Caisse attendue",
     "actualCashLabel": "Caisse réelle",
     "gapLabel": "Écart",

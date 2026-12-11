@@ -32,6 +32,7 @@
       "sendWhatsAppMessage": "Envoyer un message WhatsApp",
       "exportAuditLog": "Exporter l'historique d'audit",
       "recordSale": "Enregistrer une vente",
+      "recordReturn": "Enregistrer un retour",
       "editSubscription": "Modifier l'abonnement",
       "extendSubscription": "Prolonger l'abonnement",
       "manageSubscription": "Gérer l'abonnement",

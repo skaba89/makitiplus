@@ -70,6 +70,9 @@ KNOWN_TABLES = {
     "stock_transfer_items", "audit_logs", "usage_counters",
     "cash_register_sessions",
     "device_offline_queue_snapshots",
+    "sale_returns",
+    "sale_return_lines",
+    "sale_return_permission_overrides",
 }
 
 # Fonctions dont le nom suit un pattern de type table (à ignorer si elles

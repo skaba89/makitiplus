@@ -7,7 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { SentryErrorBoundary, reportError } from "@/lib/sentry";
 import { repairPwaCache, isPwaCacheError } from "@/lib/pwaRepair";
 import { extractErrorMessage } from "@/lib/extractErrorMessage";
-import { ADMIN_ROLES, FINANCIAL_ROLES, POS_ROLES, STORE_ROLES, MANAGEMENT_ROLES, PRODUCT_MANAGEMENT_ROLES, CASH_CLOSING_ACCESS_ROLES } from "@/types";
+import { ADMIN_ROLES, FINANCIAL_ROLES, POS_ROLES, STORE_ROLES, MANAGEMENT_ROLES, PRODUCT_MANAGEMENT_ROLES, CASH_CLOSING_ACCESS_ROLES, SALE_RETURN_ROLES } from "@/types";
 import { toast as sonnerToast } from "sonner";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProfileLanguageSync } from "@/components/i18n/ProfileLanguageSync";
@@ -83,6 +83,7 @@ const Pricing = lazyWithRecovery(() => import("./pages/Pricing"));
 const Onboarding = lazyWithRecovery(() => import("./pages/Onboarding"));
 const PurchaseOrders = lazyWithRecovery(() => import("./pages/PurchaseOrders"));
 const CashClosing = lazyWithRecovery(() => import("./pages/CashClosing"));
+const Returns = lazyWithRecovery(() => import("./pages/Returns"));
 const AIAssistant = lazyWithRecovery(() => import("./pages/AIAssistant"));
 const OrganizationManagement = lazyWithRecovery(() => import("./pages/OrganizationManagement"));
 const SellerActivity = lazyWithRecovery(() => import("./pages/SellerActivity"));
@@ -470,6 +471,14 @@ const App = () => {
               element={
                 <ProtectedRoute allowedRoles={CASH_CLOSING_ACCESS_ROLES}>
                   <SafePage><CashClosing /></SafePage>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/returns"
+              element={
+                <ProtectedRoute allowedRoles={SALE_RETURN_ROLES}>
+                  <SafePage><Returns /></SafePage>
                 </ProtectedRoute>
               }
             />
