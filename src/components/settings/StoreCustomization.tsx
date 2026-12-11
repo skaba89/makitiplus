@@ -83,9 +83,9 @@ const hexToHslString = (hex: string): string => {
 };
 
 const DEFAULT_COLORS = {
-  primary: "16 80% 50%",
+  primary: "161 94% 24%",
   secondary: "38 60% 92%",
-  accent: "38 70% 88%",
+  accent: "40 49% 84%",
   success: "152 60% 42%",
 };
 
@@ -153,10 +153,10 @@ const StoreCustomization = () => {
   // Sync state when settings load
   useEffect(() => {
     if (settings) {
-      setPrimaryHex(settings.primary_color ? hslStringToHex(settings.primary_color) : "#E8612D");
-      setSecondaryHex(settings.secondary_color ? hslStringToHex(settings.secondary_color) : "#FAF0E2");
-      setAccentHex(settings.accent_color ? hslStringToHex(settings.accent_color) : "#F5E6CE");
-      setSuccessHex(settings.success_color ? hslStringToHex(settings.success_color) : "#2BA84A");
+      setPrimaryHex(settings.primary_color ? hslStringToHex(settings.primary_color) : BRAND_DEFAULTS.primary);
+      setSecondaryHex(settings.secondary_color ? hslStringToHex(settings.secondary_color) : BRAND_DEFAULTS.secondary);
+      setAccentHex(settings.accent_color ? hslStringToHex(settings.accent_color) : BRAND_DEFAULTS.accent);
+      setSuccessHex(settings.success_color ? hslStringToHex(settings.success_color) : BRAND_DEFAULTS.success);
       setReceiptFooter(settings.receipt_footer || "");
       setReceiptShowLogo(settings.receipt_show_logo ?? true);
       setReceiptShowTax(settings.receipt_show_tax ?? true);
@@ -300,7 +300,7 @@ const StoreCustomization = () => {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="branding" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="flex w-full flex-wrap h-auto gap-1">
           <TabsTrigger value="branding" className="gap-1.5 text-xs sm:text-sm">
             <Store className="h-4 w-4 hidden sm:block" />
             Marque
@@ -337,7 +337,7 @@ const StoreCustomization = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center gap-6">
+              <div className="flex flex-wrap items-center gap-4">
                 <div className="w-24 h-24 rounded-2xl border-2 border-dashed border-muted-foreground/25 flex items-center justify-center overflow-hidden bg-muted/50">
                   {settings?.logo_url ? (
                     <img src={settings.logo_url} alt="Logo" className="w-full h-full object-contain p-1" />
@@ -425,7 +425,7 @@ const StoreCustomization = () => {
                           if (/^#[0-9a-fA-F]{6}$/.test(val)) handleColorChange(color.key, val);
                           color.setter(val);
                         }}
-                        className="flex-1 font-mono"
+                        className="flex-1 min-w-0 font-mono"
                         maxLength={7}
                       />
                     </div>
