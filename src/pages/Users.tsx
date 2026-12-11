@@ -576,7 +576,7 @@ const Users = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 min-w-0">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
             <h1 className="text-2xl lg:text-3xl font-bold flex items-center gap-2">
@@ -695,12 +695,12 @@ const Users = () => {
         </div>
 
         <Tabs defaultValue="users">
-          <TabsList className="flex flex-wrap h-auto gap-1">
+          <TabsList className="flex flex-wrap h-auto gap-1 p-1 rounded-xl">
             <TabsTrigger value="users" className="gap-1.5 text-xs sm:text-sm">
-              <Shield className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Utilisateurs</span><span className="sm:hidden">Users</span>
+              <Shield className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Utilisateurs</span><span className="sm:hidden">Comptes</span>
             </TabsTrigger>
             <TabsTrigger value="reset" className="gap-1.5 text-xs sm:text-sm">
-              <KeyRound className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Liens reset</span><span className="sm:hidden">Reset</span>
+              <KeyRound className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Liens reset</span><span className="sm:hidden">Réinit.</span>
             </TabsTrigger>
             <TabsTrigger value="audit" className="gap-1.5 text-xs sm:text-sm">
               <History className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Historique</span><span className="sm:hidden">Audit</span>
@@ -740,7 +740,7 @@ const Users = () => {
                           const isAdmin = isAdminRole(u.role);
                           return (
                             <TableRow key={u.user_id} className={!u.is_active ? "opacity-60" : ""}>
-                              <TableCell className="font-medium">
+                              <TableCell className="font-medium [overflow-wrap:anywhere]">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span>{u.owner_name}</span>
                                   {isSelf && (
@@ -759,7 +759,7 @@ const Users = () => {
                                   )}
                                 </div>
                                 {u.email && (
-                                  <div className="text-xs text-muted-foreground mt-0.5">{u.email}</div>
+                                  <div className="text-xs text-muted-foreground mt-0.5 [overflow-wrap:anywhere]">{u.email}</div>
                                 )}
                               </TableCell>
                               <TableCell className="hidden sm:table-cell">{u.phone || "—"}</TableCell>
@@ -789,7 +789,7 @@ const Users = () => {
                                     {isAdmin && !isSelf ? "Protégé" : ""}
                                   </span>
                                 ) : (
-                                  <div className="flex items-center justify-end gap-1">
+                                  <div className="flex flex-wrap items-center justify-end gap-1">
                                     <Button
                                       size="sm"
                                       variant={u.is_active ? "outline" : "default"}
