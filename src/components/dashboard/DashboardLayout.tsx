@@ -29,6 +29,7 @@ import {
   Sparkles,
   Building2,
   Search,
+  Bell,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -125,6 +126,12 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       name: "Rapports",
       href: "/dashboard/reports",
       icon: BarChart3,
+      roles: FINANCIAL_ROLES,
+    },
+    {
+      name: "Alertes commerciales",
+      href: "/dashboard/commercial-alerts",
+      icon: Bell,
       roles: FINANCIAL_ROLES,
     },
     {

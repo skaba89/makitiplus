@@ -29,6 +29,7 @@ import {
   CreditCard,
   Sparkles,
   BarChart3 as AnalyticsIcon,
+  Bell,
 } from "lucide-react";
 
 interface BottomNavItem {
@@ -89,6 +90,12 @@ const moreNavItems: BottomNavItem[] = [
     name: "Rapports",
     href: "/dashboard/reports",
     icon: BarChart3,
+    roles: FINANCIAL_ROLES,
+  },
+  {
+    name: "Alertes commerciales",
+    href: "/dashboard/commercial-alerts",
+    icon: Bell,
     roles: FINANCIAL_ROLES,
   },
   {
