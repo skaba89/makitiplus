@@ -227,7 +227,13 @@ export const CASH_CLOSING_ACCESS_ROLES: AppRole[] = Array.from(
 
 export const TRANSFER_ROLES: AppRole[] = ["super_admin", "admin", "manager"];
 
-export type TransferStatus = "draft" | "pending" | "in_transit" | "received" | "partial" | "cancelled";
+export type TransferStatus =
+  | "draft"
+  | "shipped"
+  | "in_transit"
+  | "partial_receipt"
+  | "complete_receipt"
+  | "cancelled";
 
 export interface StockTransferRpcRow {
   id: string;

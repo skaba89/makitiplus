@@ -1169,6 +1169,8 @@ try {
     ['20261129210000_offline_queue_snapshots_supervision.sql','eb3c7ad73bb558dcbda92ccc2cb817f3f028e00066406c7013de0913c2e217a5'],
     // MKP-P0-006 (#261): two CREATE OR REPLACE bodies, same signatures and grants.
     ['20261130210000_stock_ledger_and_credit_payment_integrity.sql','87d1ba39a0816e19f000c853e266c79c5fb35aca5178dddb18f0f51149e85268'],
+    // G10: stock-transfer state machine. Exercised and rolled back with the rest.
+    ['20261211120000_g10_stock_transfer_gate.sql','ed0471c7900e520afb3044cf602182f09ecec0984e063220d09dc7bc40be6cf3'],
   ];
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');
   const policyState=async()=> (await db.query(`SELECT p.polname, c.relname, p.polcmd, p.polroles,
@@ -1520,7 +1522,7 @@ try {
   const {rows:[rolledBack]}=await db.query("SELECT to_regclass('public.idx_single_admin') IS NULL AS clean");
   assert.ok(rolledBack.clean,'Historical constraint escaped transaction');
   assert.equal((await db.query('SELECT count(*)::int AS count FROM auth.users')).rows[0].count,0,'Final transaction fixtures escaped rollback');
-  console.log('Native historical coverage PASS: 170 migrations accounted for, 2 reconciled persistently in local snapshot, 167 exercised and rolled back (7 transaction wrappers adapted, 4 verified no-ops), 1 cron registration not executed');
+  console.log('Native historical coverage PASS: 172 migrations accounted for, 2 reconciled persistently in local snapshot, 169 exercised and rolled back (7 transaction wrappers adapted, 4 verified no-ops), 1 cron registration not executed');
 
   const fixtures=[];
   for (const suffix of ['a','b']) {
