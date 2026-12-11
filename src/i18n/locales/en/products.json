@@ -65,5 +65,12 @@
     "exportEmptyTitle": "No products",
     "exportEmptyDescription": "No products to export",
     "exportErrorDescription": "Unable to export products"
+  },
+  "availabilityFilter": {
+    "label": "Filter by availability",
+    "all": "All stock",
+    "available": "In stock",
+    "out": "Out of stock",
+    "reset": "Reset filters"
   }
 }
