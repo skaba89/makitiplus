@@ -8,8 +8,8 @@
 -- whose due_date is null stays null. credit_term_days is applied only when
 -- a new credit row is inserted and the caller did not supply a due date.
 -- A later call to set_credit_due_date writes only the date that call passes.
-
-BEGIN;
+-- No BEGIN/COMMIT wrapper: the native snapshot runs this file inside its
+-- own transaction and rejects an explicit COMMIT.
 
 ALTER TABLE public.customers
   ADD COLUMN IF NOT EXISTS credit_ceiling integer,
@@ -263,5 +263,3 @@ GRANT EXECUTE ON FUNCTION public.enforce_customer_credit_ceiling() TO authentica
 GRANT EXECUTE ON FUNCTION public.prepare_credit_schedule_insert() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.allocate_credit_payment() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.set_credit_due_date(uuid, date) TO authenticated;
-
-COMMIT;

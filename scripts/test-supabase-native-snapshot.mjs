@@ -1169,6 +1169,8 @@ try {
     ['20261129210000_offline_queue_snapshots_supervision.sql','eb3c7ad73bb558dcbda92ccc2cb817f3f028e00066406c7013de0913c2e217a5'],
     // MKP-P0-006 (#261): two CREATE OR REPLACE bodies, same signatures and grants.
     ['20261130210000_stock_ledger_and_credit_payment_integrity.sql','87d1ba39a0816e19f000c853e266c79c5fb35aca5178dddb18f0f51149e85268'],
+    // G13 (#364): credit ceiling, due date, and partial-payment allocation. No transaction wrapper.
+    ['20261212130000_g13_credit_schedules.sql','00908f55184174cc26f62ecdc713e42721c25fd46485d791b14650bf72751665'],
   ];
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');
   const policyState=async()=> (await db.query(`SELECT p.polname, c.relname, p.polcmd, p.polroles,

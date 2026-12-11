@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const sql = fs.readFileSync(
-  path.join(process.cwd(), "supabase/migrations/20261212010000_g13_credit_schedules.sql"),
+  path.join(process.cwd(), "supabase/migrations/20261212130000_g13_credit_schedules.sql"),
   "utf8",
 );
 
