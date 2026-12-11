@@ -139,16 +139,16 @@ export const POSPaymentDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto" aria-describedby={undefined} data-testid="payment-dialog">
+      <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto" aria-describedby={undefined} data-testid="payment-dialog">
         <DialogHeader>
           <DialogTitle>Finaliser la vente</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6">
           {/* Total */}
-          <div className="text-center py-4 bg-primary/10 rounded-xl">
+          <div className="text-center p-4 bg-primary/5 border border-primary/15 rounded-2xl">
             <p className="text-sm text-muted-foreground">Total à payer</p>
-            <p className="text-3xl font-bold text-primary">{formatPrice(total)}</p>
+            <p className="text-2xl sm:text-3xl font-bold text-primary tabular-nums [overflow-wrap:anywhere]">{formatPrice(total)}</p>
           </div>
 
           {/* Payment Method */}
@@ -164,10 +164,10 @@ export const POSPaymentDialog = ({
                   <TabsTrigger
                     key={method.value}
                     value={method.value}
-                    className="flex flex-col gap-1 py-2 px-1"
+                    className="flex flex-col gap-1 min-h-12 h-auto whitespace-normal py-2 px-2"
                   >
                     {method.icon}
-                    <span className="text-micro">{method.label}</span>
+                    <span className="text-xs text-center [overflow-wrap:anywhere]">{method.label}</span>
                   </TabsTrigger>
                 ))}
               </TabsList>
@@ -199,7 +199,7 @@ export const POSPaymentDialog = ({
                 {change > 0 && (
                   <div className="p-3 bg-success/10 rounded-lg" aria-live="polite">
                     <p className="text-sm text-muted-foreground">Monnaie à rendre</p>
-                    <p className="text-xl font-bold text-success">{formatPrice(change)}</p>
+                    <p className="text-xl font-bold text-success tabular-nums [overflow-wrap:anywhere]">{formatPrice(change)}</p>
                   </div>
                 )}
               </TabsContent>
@@ -259,7 +259,7 @@ export const POSPaymentDialog = ({
                 <div className="space-y-2">
                   <Label htmlFor="pos-customer-phone">Téléphone du client</Label>
                   <div className="flex gap-2">
-                    <div className="w-20 flex items-center justify-center px-2 bg-muted rounded-lg text-sm font-medium">
+                    <div className="w-20 shrink-0 flex items-center justify-center px-2 bg-muted rounded-lg text-sm font-medium">
                       {phoneCode}
                     </div>
                     <Input
