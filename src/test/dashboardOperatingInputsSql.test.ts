@@ -3,7 +3,7 @@ import fs from "node:fs";
 
 describe("dashboard operating inputs SQL", () => {
   const sql = fs.readFileSync(
-    "supabase/migrations/20261212030000_dashboard_operating_inputs.sql",
+    "supabase/migrations/20261212140000_dashboard_operating_inputs.sql",
     "utf8",
   );
 
