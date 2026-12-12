@@ -16,6 +16,8 @@ import frProducts from "./locales/fr/products.json";
 import enProducts from "./locales/en/products.json";
 import frCategories from "./locales/fr/categories.json";
 import enCategories from "./locales/en/categories.json";
+import frReminders from "./locales/fr/reminders.json";
+import enReminders from "./locales/en/reminders.json";
 import frCustomers from "./locales/fr/customers.json";
 import enCustomers from "./locales/en/customers.json";
 import frSuppliers from "./locales/fr/suppliers.json";
@@ -24,8 +26,6 @@ import frCashClosing from "./locales/fr/cashClosing.json";
 import enCashClosing from "./locales/en/cashClosing.json";
 import frBilling from "./locales/fr/billing.json";
 import enBilling from "./locales/en/billing.json";
-import frReminders from "./locales/fr/reminders.json";
-import enReminders from "./locales/en/reminders.json";
 
 /**
  * Phase 1 (premier parcours traduit) — docs/production/I18N_MIGRATION_PLAN.md
@@ -38,8 +38,8 @@ import enReminders from "./locales/en/reminders.json";
  */
 i18n.use(initReactI18next).init({
   resources: {
-    fr: { common: frCommon, auth: frAuth, dashboard: frDashboard, pos: frPos, pricing: frPricing, reports: frReports, products: frProducts, categories: frCategories, customers: frCustomers, suppliers: frSuppliers, cashClosing: frCashClosing, billing: frBilling, reminders: frReminders },
-    en: { common: enCommon, auth: enAuth, dashboard: enDashboard, pos: enPos, pricing: enPricing, reports: enReports, products: enProducts, categories: enCategories, customers: enCustomers, suppliers: enSuppliers, cashClosing: enCashClosing, billing: enBilling, reminders: enReminders },
+    fr: { common: frCommon, auth: frAuth, dashboard: frDashboard, pos: frPos, pricing: frPricing, reports: frReports, products: frProducts, categories: frCategories, customers: frCustomers, suppliers: frSuppliers, cashClosing: frCashClosing, billing: frBilling },
+    en: { common: enCommon, auth: enAuth, dashboard: enDashboard, pos: enPos, pricing: enPricing, reports: enReports, products: enProducts, categories: enCategories, customers: enCustomers, suppliers: enSuppliers, cashClosing: enCashClosing, billing: enBilling },
   },
   lng: "fr",
   fallbackLng: "fr",
@@ -48,5 +48,8 @@ i18n.use(initReactI18next).init({
     escapeValue: false, // React échappe déjà le JSX
   },
 });
+
+i18n.addResourceBundle("fr", "reminders", frReminders);
+i18n.addResourceBundle("en", "reminders", enReminders);
 
 export default i18n;

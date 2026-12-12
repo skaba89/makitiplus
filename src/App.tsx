@@ -81,13 +81,13 @@ const Settings = lazyWithRecovery(() => import("./pages/Settings"));
 const Billing = lazyWithRecovery(() => import("./pages/Billing"));
 const Pricing = lazyWithRecovery(() => import("./pages/Pricing"));
 const Onboarding = lazyWithRecovery(() => import("./pages/Onboarding"));
+const PaymentReminders = lazyWithRecovery(() => import("./pages/PaymentReminders"));
+const Unsubscribe = lazyWithRecovery(() => import("./pages/Unsubscribe"));
 const PurchaseOrders = lazyWithRecovery(() => import("./pages/PurchaseOrders"));
 const CashClosing = lazyWithRecovery(() => import("./pages/CashClosing"));
 const AIAssistant = lazyWithRecovery(() => import("./pages/AIAssistant"));
 const OrganizationManagement = lazyWithRecovery(() => import("./pages/OrganizationManagement"));
 const SellerActivity = lazyWithRecovery(() => import("./pages/SellerActivity"));
-const PaymentReminders = lazyWithRecovery(() => import("./pages/PaymentReminders"));
-const Unsubscribe = lazyWithRecovery(() => import("./pages/Unsubscribe"));
 
 /** Minimal loading spinner for lazy-loaded routes */
 const PageLoader = () => (
