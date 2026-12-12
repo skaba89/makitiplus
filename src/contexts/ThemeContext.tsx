@@ -1,8 +1,9 @@
 import { readableThemeForeground } from "@/lib/themeContrast";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
-import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState, ReactNode, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useStoreId } from "./StoreContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { reportError } from "@/lib/sentry";
 
@@ -97,14 +98,16 @@ export const useThemeSettings = () => {
 };
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const { profile } = useAuth();
+  const { user, profile } = useAuth();
+  const storeId = useStoreId();
+  const restoreHead = useRef<(() => void) | null>(null);
   const { effectiveOrgId } = useOrgSelector();
   const queryClient = useQueryClient();
   const [isUpdating, setIsUpdating] = useState(false);
 
   // Fetch store settings
   const { data: settings, isLoading } = useQuery({
-    queryKey: ["storeSettings", effectiveOrgId],
+    queryKey: ["storeSettings", effectiveOrgId, user?.id, storeId],
     queryFn: async () => {
       if (!effectiveOrgId) return null;
 
@@ -149,7 +152,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
       return data as StoreSettings;
     },
-    enabled: !!effectiveOrgId,
+    enabled: !!user?.id && !!effectiveOrgId,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -188,6 +191,20 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
       `0 0 40px -8px hsl(${primaryHsl} / 0.3)`
     );
 
+    restoreHead.current?.();
+    const previousTitle = document.title;
+    const previousIcon = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
+    const previousHref = previousIcon?.getAttribute("href");
+    restoreHead.current = () => {
+      if (settings.store_name && document.title === `${settings.store_name} — MakitiPlus`) {
+        document.title = previousTitle;
+      }
+      if (!settings.favicon_url) return;
+      if (!previousIcon) document.querySelector("link[rel~='icon']")?.remove();
+      else if (previousHref == null) previousIcon.removeAttribute("href");
+      else previousIcon.setAttribute("href", previousHref);
+    };
+
     // Apply logo as favicon if available
     if (settings.favicon_url) {
       let link = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
@@ -207,6 +224,8 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
   // Reset to default theme
   const resetTheme = useCallback(() => {
+    restoreHead.current?.();
+    restoreHead.current = null;
     const root = document.documentElement;
     root.style.removeProperty("--primary");
     root.style.removeProperty("--primary-foreground");
@@ -224,14 +243,11 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   // Apply theme whenever settings change
-  useEffect(() => {
-    if (settings) {
-      applyTheme();
-    }
-    return () => {
-      // Cleanup on unmount
-    };
-  }, [settings, applyTheme]);
+  useLayoutEffect(() => {
+    if (!settings) return;
+    applyTheme();
+    return resetTheme;
+  }, [settings, applyTheme, resetTheme]);
 
   // Update settings mutation
   const updateSettings = useCallback(

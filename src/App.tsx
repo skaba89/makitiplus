@@ -87,6 +87,7 @@ const AIAssistant = lazyWithRecovery(() => import("./pages/AIAssistant"));
 const CommercialAlerts = lazyWithRecovery(() => import("./pages/CommercialAlerts"));
 const OrganizationManagement = lazyWithRecovery(() => import("./pages/OrganizationManagement"));
 const SellerActivity = lazyWithRecovery(() => import("./pages/SellerActivity"));
+const StoreComparison = lazyWithRecovery(() => import("./pages/StoreComparison"));
 
 /** Minimal loading spinner for lazy-loaded routes */
 const PageLoader = () => (
@@ -343,6 +344,14 @@ const App = () => {
               element={
                 <ProtectedRoute allowedRoles={FINANCIAL_ROLES}>
                   <SafePage><Reports /></SafePage>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/store-comparison"
+              element={
+                <ProtectedRoute allowedRoles={FINANCIAL_ROLES}>
+                  <SafePage><StoreComparison /></SafePage>
                 </ProtectedRoute>
               }
             />
