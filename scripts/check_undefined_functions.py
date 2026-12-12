@@ -54,6 +54,17 @@ FUNCTION_CALL_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+# Seule la cible DDL est une relation. Les appels dans les colonnes,
+# expressions d'index et prédicats restent soumis au contrôle.
+DDL_RELATION = re.compile(
+    r"\bCREATE\s+(?:"
+    r"(?:(?:TEMP(?:ORARY)?|UNLOGGED)\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?"
+    r"|(?:UNIQUE\s+)?INDEX\s+(?:CONCURRENTLY\s+)?(?:IF\s+NOT\s+EXISTS\s+)?"
+    r'(?:[a-z_][a-z0-9_]*|"[^"\n]+")\s+ON\s+(?:ONLY\s+)?'
+    r")(?P<relation>public\.[a-z_][a-z0-9_]*)\s*\(",
+    re.IGNORECASE,
+)
+
 # Tables connues du schéma public (à maintenir à jour quand on ajoute des tables)
 # On les exclut car elles ne sont pas des fonctions — même si elles apparaissent
 # avec une parenthèse ouvrante (INSERT INTO public.customers (col1, col2))
@@ -139,12 +150,18 @@ def collect_called_functions(migrations: list[Path]) -> dict[str, list[tuple[str
             content = mig.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             content = mig.read_text(encoding="utf-8", errors="replace")
-        for line_no, line in enumerate(content.splitlines(), start=1):
+        targets = {m.start("relation") for m in DDL_RELATION.finditer(content)}
+        offset = 0
+        for line_no, line in enumerate(content.splitlines(keepends=True), start=1):
+            line_start = offset
+            offset += len(line)
             # Skip les commentaires SQL
             stripped = line.strip()
             if stripped.startswith("--"):
                 continue
             for match in FUNCTION_CALL_PATTERN.finditer(line):
+                if line_start + match.start() in targets:
+                    continue
                 fn_name = match.group(1).lower()
                 if fn_name in BUILT_IN_FUNCTIONS:
                     continue

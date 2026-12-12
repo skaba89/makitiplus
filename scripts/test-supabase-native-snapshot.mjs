@@ -1169,6 +1169,8 @@ try {
     ['20261129210000_offline_queue_snapshots_supervision.sql','eb3c7ad73bb558dcbda92ccc2cb817f3f028e00066406c7013de0913c2e217a5'],
     // MKP-P0-006 (#261): two CREATE OR REPLACE bodies, same signatures and grants.
     ['20261130210000_stock_ledger_and_credit_payment_integrity.sql','87d1ba39a0816e19f000c853e266c79c5fb35aca5178dddb18f0f51149e85268'],
+    // G07: read-only operating-statement sums. No tax rule and no net-profit column.
+    ['20261212140000_dashboard_operating_inputs.sql','c8489fe76097499ed386b7779ccb4825d2f22d37b7cb6ca0b41b461f74966ca4'],
   ];
   // G14 (#359): consent, reminder history, and idempotent loyalty earn.
   next.push(['20261211230100_g14_payment_reminders_loyalty.sql','bbbb118859847eafc38fa7efd6b557d9fd59aedf9e4f6c76ce37e80a70a592ee']);
