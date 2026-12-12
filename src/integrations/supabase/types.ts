@@ -921,6 +921,7 @@ export type Database = {
           currency: string
           expected_delivery: string | null
           id: string
+          idempotency_key: string | null
           notes: string | null
           order_date: string
           order_number: string
@@ -940,6 +941,7 @@ export type Database = {
           currency?: string
           expected_delivery?: string | null
           id?: string
+          idempotency_key?: string | null
           notes?: string | null
           order_date?: string
           order_number: string
@@ -959,6 +961,7 @@ export type Database = {
           currency?: string
           expected_delivery?: string | null
           id?: string
+          idempotency_key?: string | null
           notes?: string | null
           order_date?: string
           order_number?: string
@@ -1924,6 +1927,17 @@ export type Database = {
           p_tax_amount?: number
           p_total_amount: number
           p_user_id: string
+        }
+        Returns: string
+      }
+      create_purchase_order_atomic: {
+        Args: {
+          p_expected_delivery?: string
+          p_idempotency_key: string
+          p_items: Json
+          p_notes?: string
+          p_store_id: string
+          p_supplier_id: string
         }
         Returns: string
       }
