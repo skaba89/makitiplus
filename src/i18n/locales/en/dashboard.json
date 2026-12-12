@@ -30,9 +30,22 @@
     },
     "expensesMonth": { "title": "Monthly expenses", "change": "{{count}} expense(s)" }
   },
-  "netProfit": {
-    "title": "Net profit this month",
-    "formula": "Sales {{sales}} − Expenses {{expenses}}"
+  "operatingStatement": {
+    "title": "This month's activity",
+    "currencyNote": "Whole amounts in {{currency}}. No conversion and no tax recomputation.",
+    "revenue": "Revenue",
+    "costOfGoodsSold": "Cost of goods sold",
+    "grossMargin": "Gross margin",
+    "operatingExpenses": "Operating expenses",
+    "operatingResult": "Operating result",
+    "cashIn": "Cash in",
+    "cashOut": "Cash out",
+    "customerReceivables": "Customer receivables",
+    "unavailable": "—",
+    "costIncomplete": "Cost was not recorded on {{count}} sale(s) or line(s). Gross margin and operating result are not shown.",
+    "cashIncomplete": "Payment method is missing on {{count}} expense(s). Cash out is not shown.",
+    "withheld": "Recorded amounts are not whole numbers, or change given exceeds the amount paid. No rounded figure is shown.",
+    "formula": "Gross margin = revenue − cost of goods sold. Operating result = gross margin − operating expenses."
   },
   "suppliers": { "title": "Active suppliers", "seeSuppliers": "See suppliers" },
   "customerCredits": {
@@ -62,8 +75,7 @@
   "financialSummary": {
     "title": "Monthly financial summary",
     "totalSales": "Total sales",
-    "expenses": "Expenses",
-    "netResult": "Net result"
+    "expenses": "Expenses"
   },
   "topProducts": { "title": "Top products (30d)" },
   "whatsapp": {
@@ -76,7 +88,17 @@
     "lowStock": "⚠️ Low stock: {{count}}",
     "credits": "💰 Outstanding customer credit: {{amount}} ({{count}} customer(s))",
     "expenses": "💸 Monthly expenses: {{amount}}",
-    "netProfit": "📊 Net profit: {{sign}}{{amount}}",
+    "revenue": "Revenue: {{amount}}",
+    "costOfGoodsSold": "Cost of goods sold: {{amount}}",
+    "grossMargin": "Gross margin: {{amount}}",
+    "operatingResult": "Operating result: {{amount}}",
+    "operatingResultUnavailable": "Operating result: not calculated",
+    "cashIn": "Cash in: {{amount}}",
+    "cashOut": "Cash out: {{amount}}",
+    "receivables": "Customer receivables: {{amount}}",
+    "costIncomplete": "Cost of goods sold: not calculated",
+    "cashIncomplete": "Cash out: not calculated",
+    "operatingUnavailable": "This month's activity: unavailable",
     "stockAlertsTitle": "*Stock alerts:*",
     "noStockAlerts": "✅ No stock alerts",
     "footer": "— MakitiPlus"

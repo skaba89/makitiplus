@@ -2267,6 +2267,15 @@ export type Database = {
         }[]
       }
       get_customer_stats: { Args: never; Returns: Json }
+      get_dashboard_operating_inputs: {
+        Args: {
+          p_expense_end: string
+          p_expense_start: string
+          p_month_end: string
+          p_month_start: string
+        }
+        Returns: Json
+      }
       get_dashboard_stats: {
         Args: {
           p_day_end?: string
