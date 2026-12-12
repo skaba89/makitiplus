@@ -188,6 +188,18 @@ export async function testPurchaseOrderAtomicReal(db, connect) {
     assert.match(second.order_number, /^CMD-\d{6}$/);
     assert.equal(Number(first.total), 2000);
     assert.equal(Number(second.total), 3000);
+    // LPAD truncates longer strings. Exercise the first seven-digit numbers
+    // using only the draft created in this disposable replay.
+    const seeded = await db.query(
+      "UPDATE public.purchase_orders SET order_number='CMD-999999' WHERE id=$1 AND organization_id=$2",
+      [happyId, oa]);
+    assert.equal(seeded.rowCount, 1);
+    const beyond = await Promise.all([
+      place(c1, storeA.id, supplierA, line(productA), 'po-million-1'),
+      place(c2, storeA.id, supplierA, line(productA), 'po-million-2'),
+    ]);
+    const orders = await Promise.all(beyond.map(result => orderRow(result.rows[0].id)));
+    assert.deepEqual(orders.map(order => order.order_number).sort(), ['CMD-1000000', 'CMD-1000001']);
     console.log('Concurrent distinct purchase orders received unique numbers and exact totals');
   } finally {
     await Promise.all([c1.end(), c2.end(), cB.end(), anon.end()]);

@@ -1173,7 +1173,7 @@ try {
   // G05 (#361): one SECURITY DEFINER body. The organization comes from the
   // caller, and the header and lines are written in the same statement.
   // No outer COMMIT; exercised and rolled back like the rest.
-  next.push(['20261211230000_atomic_purchase_order.sql','b992fdbd6e2cbf4cfef7dd1e9c2ad0bf596db6b6f298a76ca44cb410195b0742']);
+  next.push(['20261211230000_atomic_purchase_order.sql','32e226e0d635cbb573ffb0ca3d63486adc9ec8b115ef7e75ab4c6cbbc43e3fbb']);
   // Match SQL filename order while retaining every reviewed SHA-256 pin.
   next.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');

@@ -203,7 +203,7 @@ BEGIN
       AND order_number ~ '^CMD-[0-9]+$';
 
     FOR v_attempt IN 1..8 LOOP
-      v_order_number := 'CMD-' || LPAD(v_next::text, 6, '0');
+      v_order_number := 'CMD-' || LPAD(v_next::text, GREATEST(6, length(v_next::text)), '0');
       BEGIN
         INSERT INTO public.purchase_orders (
           organization_id, store_id, supplier_id, order_number, status,
