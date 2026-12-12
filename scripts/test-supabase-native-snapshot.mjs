@@ -996,6 +996,15 @@ try {
   // The next historical prefix temporarily introduces global admin policies
   // and a single-admin constraint. Keep ALL changes uncommitted and roll them
   // back before creating any Auth identities or sending any Data API requests.
+  // Each independently reviewed migration has its own pin. Never derive
+  // expected checksums from the migrations being verified.
+  const pinDirectory = new URL('./reviewed-migrations/', import.meta.url);
+  const reviewed = readdirSync(pinDirectory).sort().map(file => {
+    assert.match(file, /^\d{14}_[a-zA-Z0-9_]+\.sql\.sha256$/);
+    const digest = readFileSync(new URL(file, pinDirectory), 'utf8').trim();
+    assert.match(digest, /^[0-9a-f]{64}$/);
+    return [file.slice(0, -'.sha256'.length), digest];
+  });
   const next=[
     ['20260423040958_42cc2233-086f-4864-a7d3-64cb40a81ed5.sql','e592a50fc8d540aeb2e777c8382202efd4d09a5c143799c4433f582aeb441cea'],
     ['20260423042235_125de771-f1c8-4b67-90db-2b6d811096ca.sql','e347b905bb0996416ac1affd81c3e070419042b670d2318a317e98deaf723623'],
@@ -1169,14 +1178,10 @@ try {
     ['20261129210000_offline_queue_snapshots_supervision.sql','eb3c7ad73bb558dcbda92ccc2cb817f3f028e00066406c7013de0913c2e217a5'],
     // MKP-P0-006 (#261): two CREATE OR REPLACE bodies, same signatures and grants.
     ['20261130210000_stock_ledger_and_credit_payment_integrity.sql','87d1ba39a0816e19f000c853e266c79c5fb35aca5178dddb18f0f51149e85268'],
+    ...reviewed,
     // G07: read-only operating-statement sums. No tax rule and no net-profit column.
     ['20261212140000_dashboard_operating_inputs.sql','c8489fe76097499ed386b7779ccb4825d2f22d37b7cb6ca0b41b461f74966ca4'],
   ];
-  // G15 (#362): per-store roles, bcrypt seller PIN, integer discount ceilings,
-  // and cancel/refund authorization. No outer COMMIT; exercised and rolled back.
-  next.push(['20261212010000_g15_staff_limits.sql','cdb74840b3c13078a0d533101c5184087cd0996aafa1d5c9e961eb7674b3fe9b']);
-  // Match SQL filename order while retaining every reviewed SHA-256 pin.
-  next.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');
   const policyState=async()=> (await db.query(`SELECT p.polname, c.relname, p.polcmd, p.polroles,
     pg_get_expr(p.polqual,p.polrelid) AS predicate, pg_get_expr(p.polwithcheck,p.polrelid) AS check_expr
