@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "fs";
 import path from "path";
 
-const migrationPath = path.join(process.cwd(), "supabase/migrations/20261211230000_g14_payment_reminders_loyalty.sql");
+const migrationPath = path.join(process.cwd(), "supabase/migrations/20261211230100_g14_payment_reminders_loyalty.sql");
 const sql = fs.readFileSync(migrationPath, "utf8");
 
 function functionBody(name: string): string {
