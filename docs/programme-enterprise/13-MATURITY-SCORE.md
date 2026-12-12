@@ -1,3 +1,15 @@
+# Maturité · 12 décembre 2026
+
+Le barème historique ci-dessous totalise 56/100. Il reste une évaluation datée sur dix axes. Le chiffre provisoire de 73/100 fourni pour la mission ne dispose pas ici de la même méthode de calcul. Aucune nouvelle note attribuée. Les résultats CI améliorent les preuves d’industrialisation, mais ne certifient pas les intégrations métier, la restauration hébergée ni les appareils.
+
+80 exige la levée des blocages P0 et une référence commune qualifiée. Les paliers 85, 90, 95 et 99 restent à mesurer après vérification des écarts de chaque axe.
+
+---
+
+## Archive du 11 décembre 2026
+
+Les constats qui suivent décrivent la référence antérieure.
+
 # Score de maturité — 11 décembre 2026
 
 SHA inspecté : `2abeb319050fd9a8ee3be5ac539526ccfe9019c0`.
