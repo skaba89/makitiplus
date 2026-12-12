@@ -162,6 +162,8 @@ export interface CustomerUpdateParams {
   email?: string | null;
   address?: string | null;
   notes?: string | null;
+  credit_ceiling?: number | null;
+  credit_term_days?: number | null;
 }
 
 // ─── Supplier update mutation params ─────────────────────────────────────────

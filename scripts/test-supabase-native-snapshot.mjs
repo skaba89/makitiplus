@@ -1182,6 +1182,10 @@ try {
     // G07: read-only operating-statement sums. No tax rule and no net-profit column.
     ['20261212140000_dashboard_operating_inputs.sql','c8489fe76097499ed386b7779ccb4825d2f22d37b7cb6ca0b41b461f74966ca4'],
   ];
+  // G13 (#364): credit ceiling, due date, and partial-payment allocation. No transaction wrapper.
+  next.push(['20261212130000_g13_credit_schedules.sql','00908f55184174cc26f62ecdc713e42721c25fd46485d791b14650bf72751665']);
+  // Match SQL filename order while retaining every reviewed SHA-256 pin.
+  next.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');
   const policyState=async()=> (await db.query(`SELECT p.polname, c.relname, p.polcmd, p.polroles,
     pg_get_expr(p.polqual,p.polrelid) AS predicate, pg_get_expr(p.polwithcheck,p.polrelid) AS check_expr

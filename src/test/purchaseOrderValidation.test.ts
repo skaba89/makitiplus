@@ -10,7 +10,10 @@ describe("purchase order validation", () => {
     expect(result.total).toBe(11800);
   });
   it("rejects empty orders", () => expect(() => validatePurchaseLines([])).toThrow());
-  it.each([{product_name:" "},{quantity_ordered:0},{quantity_ordered:1.5},{unit_cost:-1},{unit_cost:Infinity},{tax_rate:101},{tax_rate:-1}])("rejects invalid line %j", patch => {
+  it.each([{product_name:" "},{quantity_ordered:0},{quantity_ordered:1.5},{unit_cost:-1},{unit_cost:10.5},{unit_cost:Infinity},{tax_rate:101},{tax_rate:-1},{tax_rate:1.5}])("rejects invalid line %j", patch => {
     expect(() => validatePurchaseLines([item,{...item,...patch}])).toThrow();
+  });
+  it("rejects a tax amount that is not an integer", () => {
+    expect(() => validatePurchaseLines([{product_name:"Riz",quantity_ordered:1,unit_cost:1,tax_rate:1,line_total:0}])).toThrow(/non entier/);
   });
 });

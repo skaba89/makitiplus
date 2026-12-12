@@ -224,6 +224,8 @@ export type Database = {
           description: string | null
           id: string
           organization_id: string | null
+          due_date: string | null
+          open_amount: number | null
           sale_id: string | null
           type: string
           user_id: string
@@ -233,7 +235,9 @@ export type Database = {
           created_at?: string
           customer_id: string
           description?: string | null
+          due_date?: string | null
           id?: string
+          open_amount?: number | null
           organization_id?: string | null
           sale_id?: string | null
           type: string
@@ -244,7 +248,9 @@ export type Database = {
           created_at?: string
           customer_id?: string
           description?: string | null
+          due_date?: string | null
           id?: string
+          open_amount?: number | null
           organization_id?: string | null
           sale_id?: string | null
           type?: string
@@ -281,6 +287,8 @@ export type Database = {
           email: string | null
           id: string
           name: string
+          credit_ceiling: number | null
+          credit_term_days: number | null
           notes: string | null
           organization_id: string | null
           phone: string | null
@@ -293,6 +301,8 @@ export type Database = {
         Insert: {
           address?: string | null
           created_at?: string
+          credit_ceiling?: number | null
+          credit_term_days?: number | null
           email?: string | null
           id?: string
           name: string
@@ -308,6 +318,8 @@ export type Database = {
         Update: {
           address?: string | null
           created_at?: string
+          credit_ceiling?: number | null
+          credit_term_days?: number | null
           email?: string | null
           id?: string
           name?: string
@@ -909,6 +921,7 @@ export type Database = {
           currency: string
           expected_delivery: string | null
           id: string
+          idempotency_key: string | null
           notes: string | null
           order_date: string
           order_number: string
@@ -928,6 +941,7 @@ export type Database = {
           currency?: string
           expected_delivery?: string | null
           id?: string
+          idempotency_key?: string | null
           notes?: string | null
           order_date?: string
           order_number: string
@@ -947,6 +961,7 @@ export type Database = {
           currency?: string
           expected_delivery?: string | null
           id?: string
+          idempotency_key?: string | null
           notes?: string | null
           order_date?: string
           order_number?: string
@@ -1915,6 +1930,17 @@ export type Database = {
         }
         Returns: string
       }
+      create_purchase_order_atomic: {
+        Args: {
+          p_expected_delivery?: string
+          p_idempotency_key: string
+          p_items: Json
+          p_notes?: string
+          p_store_id: string
+          p_supplier_id: string
+        }
+        Returns: string
+      }
       create_product: {
         Args: {
           p_barcode?: string
@@ -2553,6 +2579,10 @@ export type Database = {
           p_whatsapp_phone?: string
         }
         Returns: boolean
+      }
+      set_credit_due_date: {
+        Args: { p_credit_id: string; p_due_date?: string | null }
+        Returns: undefined
       }
       set_current_store: { Args: { p_store_id: string }; Returns: undefined }
       setup_onboarding_store: {
