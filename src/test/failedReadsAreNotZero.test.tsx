@@ -23,7 +23,10 @@ describe("a failed read never looks like a zero", () => {
   it("the dashboard shows the notice and scopes every cached read to the organization", () => {
     const source = page("Dashboard");
     expect(source).toContain("{hasLoadError && <DataErrorNotice");
-    for (const key of ["sales-month", "expenses-month", "products", "suppliers-count", "recent-sales"]) {
+    expect(source).toContain(
+      '["dashboard-operating-statement", user?.id, effectiveOrgId, monthStart, monthEnd, expenseStart, expenseEnd, currency.code, isSuperAdmin]',
+    );
+    for (const key of ["products", "suppliers-count", "recent-sales"]) {
       expect(source).toContain(`["dashboard-${key}", user?.id, effectiveOrgId]`);
     }
   });

@@ -22,7 +22,6 @@ import {
   ArrowRight,
   AlertTriangle,
   Truck,
-  DollarSign,
   BarChart3,
   MessageCircle,
 } from "lucide-react";
@@ -36,6 +35,10 @@ import { formatDateTime } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { INVENTORY_ROLES, POS_ROLES, MANAGEMENT_ROLES, FINANCIAL_ROLES } from "@/types";
 import { logger } from "@/lib/logger";
+import { fetchAllRows } from "@/lib/batchedFetch";
+import { buildOperatingStatementFromTotals } from "@/lib/dashboardOperatingStatement";
+import { loadDashboardOperatingInputs } from "@/lib/loadDashboardOperatingInputs";
+import { OperatingStatementCard } from "@/components/dashboard/OperatingStatementCard";
 
 /** Product with optional category icon + supplier name for stock alerts */
 interface DashboardProduct {
@@ -53,7 +56,7 @@ const EXPIRY_WARNING_DAYS = 7;
 const Dashboard = () => {
   const { t } = useTranslation("dashboard");
   const { user, profile, userRole } = useAuth();
-  const { formatPrice } = useCurrency();
+  const { formatPrice, currency } = useCurrency();
   const {
     formatDisplayPrice,
     displayCurrencyCode,
@@ -71,6 +74,8 @@ const Dashboard = () => {
   const dayEnd = endOfDay(today).toISOString();
   const monthStart = startOfMonth(today).toISOString();
   const monthEnd = endOfMonth(today).toISOString();
+  const expenseStart = format(startOfMonth(today), "yyyy-MM-dd");
+  const expenseEnd = format(endOfMonth(today), "yyyy-MM-dd");
 
   // Formes attendues des RPC — typées `Json` côté Supabase (retour composite),
   // TypeScript ne connaît donc pas leur forme réelle sans annotation explicite.
@@ -138,58 +143,46 @@ const Dashboard = () => {
     retry: 1,
   });
 
-  // Month sales (for profit calculation)
-  const { data: monthSales, isError: monthSalesError, refetch: refetchMonthSales } = useQuery({
-    queryKey: ["dashboard-sales-month", user?.id, effectiveOrgId],
+  const { data: operatingLoad, isError: operatingError, refetch: refetchOperating } = useQuery({
+    queryKey: ["dashboard-operating-statement", user?.id, effectiveOrgId, monthStart, monthEnd, expenseStart, expenseEnd, currency.code, isSuperAdmin],
     queryFn: async () => {
-      let query = supabase
-        .from("sales")
-        .select("total_amount, created_at")
-        .gte("created_at", monthStart)
-        .lte("created_at", monthEnd);
-      if (effectiveOrgId) {
-        query = query.eq("organization_id", effectiveOrgId);
-      }
-      const { data, error } = await query;
-      if (error) throw error;
-      return data;
+      const loaded = await loadDashboardOperatingInputs({
+        monthStart,
+        monthEnd,
+        expenseStart,
+        expenseEnd,
+        organizationId: effectiveOrgId ?? null,
+        useCallerOrganization: !isSuperAdmin,
+      });
+      if (loaded.status === "withheld") return loaded;
+      return {
+        status: "ok" as const,
+        expenseCount: loaded.expenseCount,
+        statement: buildOperatingStatementFromTotals({
+          currency: currency.code,
+          ...loaded.totals,
+        }),
+      };
     },
-    enabled: !!user,
-  });
-
-  // Month expenses
-  const { data: monthExpenses, isError: monthExpensesError, refetch: refetchMonthExpenses } = useQuery({
-    queryKey: ["dashboard-expenses-month", user?.id, effectiveOrgId],
-    queryFn: async () => {
-      let query = supabase
-        .from("expenses")
-        .select("amount")
-        .gte("expense_date", format(startOfMonth(today), "yyyy-MM-dd"))
-        .lte("expense_date", format(endOfMonth(today), "yyyy-MM-dd"));
-      if (effectiveOrgId) {
-        query = query.eq("organization_id", effectiveOrgId);
-      }
-      const { data, error } = await query;
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!user,
+    enabled: !!user && (!isSuperAdmin || !!effectiveOrgId),
   });
 
   // Products count & stock alerts (with supplier info for restock)
   const { data: products, isError: productsError, refetch: refetchProducts } = useQuery({
     queryKey: ["dashboard-products", user?.id, effectiveOrgId],
     queryFn: async () => {
-      let query = supabase
-        .from("products")
-        .select("id, name, stock_quantity, min_stock_alert, expiry_date, categories(icon), suppliers(name)")
-        .eq("is_active", true);
+      const filters: Array<{ column: string; operator: "eq"; value: unknown }> = [
+        { column: "is_active", operator: "eq", value: true },
+      ];
       if (effectiveOrgId) {
-        query = query.eq("organization_id", effectiveOrgId);
+        filters.push({ column: "organization_id", operator: "eq", value: effectiveOrgId });
       }
-      const { data, error } = await query;
-      if (error) throw error;
-      return data as DashboardProduct[];
+      const data = await fetchAllRows<DashboardProduct>(
+        "products",
+        "id, name, stock_quantity, min_stock_alert, expiry_date, categories(icon), suppliers(name)",
+        { filters, orderBy: { column: "id", ascending: true } },
+      );
+      return data;
     },
     enabled: !!user,
   });
@@ -217,16 +210,18 @@ const Dashboard = () => {
     queryKey: ["dashboard-today-payment-breakdown", user?.id, effectiveOrgId, dayStart, dayEnd],
     queryFn: async (): Promise<{ payment_method: string; total: number; count: number }[]> => {
       if (isSuperAdmin) return [];
-      let query = supabase
-        .from("sales")
-        .select("payment_method, total_amount")
-        .gte("created_at", dayStart)
-        .lte("created_at", dayEnd);
+      const filters: Array<{ column: string; operator: "eq" | "gte" | "lte"; value: unknown }> = [
+        { column: "created_at", operator: "gte", value: dayStart },
+        { column: "created_at", operator: "lte", value: dayEnd },
+      ];
       if (effectiveOrgId) {
-        query = query.eq("organization_id", effectiveOrgId);
+        filters.push({ column: "organization_id", operator: "eq", value: effectiveOrgId });
       }
-      const { data, error } = await query;
-      if (error) throw error;
+      const data = await fetchAllRows<{ payment_method: string; total_amount: number }>(
+        "sales",
+        "id, payment_method, total_amount",
+        { filters, orderBy: { column: "id", ascending: true } },
+      );
       const byMethod = new Map<string, { total: number; count: number }>();
       for (const sale of data) {
         const entry = byMethod.get(sale.payment_method) ?? { total: 0, count: 0 };
@@ -262,8 +257,7 @@ const Dashboard = () => {
   });
 
   const loadErrors: [boolean, () => unknown][] = [
-    [monthSalesError, refetchMonthSales],
-    [monthExpensesError, refetchMonthExpenses],
+    [operatingError, refetchOperating],
     [productsError, refetchProducts],
     [suppliersError, refetchSuppliers],
     [paymentsError, refetchPayments],
@@ -273,14 +267,14 @@ const Dashboard = () => {
   const hasLoadError = loadErrors.some(([failed]) => failed);
   const retryFailed = () => loadErrors.forEach(([failed, refetch]) => { if (failed) void refetch(); });
 
-  // Dérivés depuis dashboardStats RPC (agrégation serveur) + fallback client-side
-  const totalSalesToday = dashboardStats?.todaySales ?? monthSales?.filter(
-    (s) => s.created_at >= dayStart && s.created_at <= dayEnd
-  ).reduce((s, sale) => s + sale.total_amount, 0) ?? 0;
+  const statement = operatingLoad?.status === "ok" ? operatingLoad.statement : null;
+  const operatingWithheld = operatingLoad?.status === "withheld";
+  const expenseCount = operatingLoad?.status === "ok" ? operatingLoad.expenseCount : 0;
+  // Today's sales stay on the server aggregate. A missing RPC must not fall back to a capped page.
+  const totalSalesToday = dashboardStats?.todaySales ?? 0;
   const transactionsToday = dashboardStats?.todayTransactions ?? 0;
-  const totalSalesMonth = monthSales?.reduce((s, sale) => s + sale.total_amount, 0) ?? 0;
-  const totalExpensesMonth = monthExpenses?.reduce((s, e) => s + e.amount, 0) ?? 0;
-  const netProfit = totalSalesMonth - totalExpensesMonth;
+  const totalSalesMonth = statement?.revenue ?? null;
+  const totalExpensesMonth = statement?.operatingExpenses ?? null;
   const totalProducts = products?.length || 0;
   const lowStockProducts = products?.filter(
     (p) => p.stock_quantity <= (p.min_stock_alert || 5)
@@ -326,7 +320,7 @@ const Dashboard = () => {
     },
     {
       title: t("stats.salesMonth.title"),
-      value: formatDisplayPrice(totalSalesMonth, { showOriginal: isConverted }),
+      value: totalSalesMonth === null ? "—" : formatPrice(totalSalesMonth),
       change: (dashboardStats?.monthCreditCount ?? 0) > 0
         ? t("stats.salesMonth.changeWithCredit", { count: dashboardStats?.monthCreditCount })
         : t("stats.salesMonth.changeSeeReports"),
@@ -344,8 +338,8 @@ const Dashboard = () => {
     },
     {
       title: t("stats.expensesMonth.title"),
-      value: formatDisplayPrice(totalExpensesMonth, { showOriginal: isConverted }),
-      change: t("stats.expensesMonth.change", { count: monthExpenses?.length || 0 }),
+      value: totalExpensesMonth === null ? "—" : formatPrice(totalExpensesMonth),
+      change: statement ? t("stats.expensesMonth.change", { count: expenseCount }) : "—",
       trend: "down" as const,
       icon: Wallet,
     },
@@ -394,9 +388,25 @@ ${t("whatsapp.transactions", { count: transactionsToday })}
 ${(todayPaymentBreakdown ?? []).map((e) => `   • ${paymentLabels[e.payment_method] || e.payment_method} : ${formatPrice(e.total)}`).join("\n")}
 ${t("whatsapp.stockCount", { count: totalProducts })}
 ${t("whatsapp.lowStock", { count: lowStockProducts.length })}
-${t("whatsapp.credits", { amount: formatPrice(dashboardStats?.totalCredits ?? 0), count: dashboardStats?.creditsCount ?? 0 })}
-${t("whatsapp.expenses", { amount: formatPrice(totalExpensesMonth) })}
-${t("whatsapp.netProfit", { sign: netProfit >= 0 ? "+" : "", amount: formatPrice(netProfit) })}
+${t("whatsapp.credits", { amount: formatPrice(statement?.customerReceivables ?? dashboardStats?.totalCredits ?? 0), count: dashboardStats?.creditsCount ?? 0 })}
+${statement ? [
+  t("whatsapp.revenue", { amount: formatPrice(statement.revenue) }),
+  statement.costOfGoodsSold === null
+    ? t("whatsapp.costIncomplete")
+    : t("whatsapp.costOfGoodsSold", { amount: formatPrice(statement.costOfGoodsSold) }),
+  statement.grossMargin === null
+    ? t("whatsapp.costIncomplete")
+    : t("whatsapp.grossMargin", { amount: formatPrice(statement.grossMargin) }),
+  t("whatsapp.expenses", { amount: formatPrice(statement.operatingExpenses) }),
+  statement.operatingResult === null
+    ? t("whatsapp.operatingResultUnavailable")
+    : t("whatsapp.operatingResult", { amount: formatPrice(statement.operatingResult) }),
+  t("whatsapp.cashIn", { amount: formatPrice(statement.cashIn) }),
+  statement.cashOut === null
+    ? t("whatsapp.cashIncomplete")
+    : t("whatsapp.cashOut", { amount: formatPrice(statement.cashOut) }),
+  t("whatsapp.receivables", { amount: formatPrice(statement.customerReceivables) }),
+].join("\n") : t("whatsapp.operatingUnavailable")}
 
 ${stockAlertsBlock}
 
@@ -436,34 +446,29 @@ ${t("whatsapp.footer")}`;
           ))}
         </div>
 
-        {/* Net Profit + Suppliers Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Card className="card-elevated">
-            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("netProfit.title")}</CardTitle>
-              <div className={`p-2 rounded-lg ${netProfit >= 0 ? "bg-green-500/10" : "bg-destructive/10"}`}>
-                <DollarSign className={`h-4 w-4 ${netProfit >= 0 ? "text-green-600" : "text-destructive"}`} />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className={`text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${netProfit >= 0 ? "text-green-600" : "text-destructive"}`}>
-                {netProfit >= 0 ? "+" : ""}{formatDisplayPrice(netProfit, { showOriginal: isConverted })}
-              </div>
-              <div className="flex items-center gap-1 mt-1">
-                {netProfit >= 0 ? (
-                  <ArrowUpRight className="h-4 w-4 text-green-600" />
-                ) : (
-                  <ArrowDownRight className="h-4 w-4 text-destructive" />
-                )}
-                <span className={`text-sm ${netProfit >= 0 ? "text-green-600" : "text-destructive"}`}>
-                  {t("netProfit.formula", {
-                    sales: formatDisplayPrice(totalSalesMonth, { showOriginal: isConverted }),
-                    expenses: formatDisplayPrice(totalExpensesMonth, { showOriginal: isConverted }),
-                  })}
-                </span>
-              </div>
-            </CardContent>
-          </Card>
+          <OperatingStatementCard
+            statement={statement}
+            withheld={operatingWithheld}
+            formatAmount={formatPrice}
+            labels={{
+              title: t("operatingStatement.title"),
+              currencyNote: t("operatingStatement.currencyNote", { currency: statement?.currency ?? currency.code }),
+              revenue: t("operatingStatement.revenue"),
+              costOfGoodsSold: t("operatingStatement.costOfGoodsSold"),
+              grossMargin: t("operatingStatement.grossMargin"),
+              operatingExpenses: t("operatingStatement.operatingExpenses"),
+              operatingResult: t("operatingStatement.operatingResult"),
+              cashIn: t("operatingStatement.cashIn"),
+              cashOut: t("operatingStatement.cashOut"),
+              customerReceivables: t("operatingStatement.customerReceivables"),
+              unavailable: t("operatingStatement.unavailable"),
+              costIncomplete: t("operatingStatement.costIncomplete", { count: statement?.linesMissingCost ?? 0 }),
+              cashIncomplete: t("operatingStatement.cashIncomplete", { count: statement?.expensesMissingPaymentMethod ?? 0 }),
+              withheld: t("operatingStatement.withheld"),
+              formula: t("operatingStatement.formula"),
+            }}
+          />
           <Card
             className="card-elevated hover:shadow-medium transition-shadow cursor-pointer group"
             role="button"
@@ -506,7 +511,7 @@ ${t("whatsapp.footer")}`;
             </CardHeader>
             <CardContent>
               <div className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">
-                {formatDisplayPrice(dashboardStats?.totalCredits ?? 0, { showOriginal: isConverted })}
+                {formatPrice(statement?.customerReceivables ?? dashboardStats?.totalCredits ?? 0)}
               </div>
               <div className="flex items-center gap-1 mt-1">
                 <span className="text-sm text-muted-foreground group-hover:underline">
@@ -778,35 +783,9 @@ ${t("whatsapp.footer")}`;
               <CardTitle>{t("financialSummary.title")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-primary/5 rounded-lg">
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4 text-primary" />
-                    <span className="text-sm">{t("financialSummary.totalSales")}</span>
-                  </div>
-                  <span className="font-bold text-primary">{formatDisplayPrice(totalSalesMonth, { showOriginal: isConverted })}</span>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-destructive/5 rounded-lg">
-                  <div className="flex items-center gap-2">
-                    <Wallet className="h-4 w-4 text-destructive" />
-                    <span className="text-sm">{t("financialSummary.expenses")}</span>
-                  </div>
-                  <span className="font-bold text-destructive">{formatDisplayPrice(totalExpensesMonth, { showOriginal: isConverted })}</span>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border-2 border-dashed">
-                  <div className="flex items-center gap-2">
-                    <BarChart3 className="h-4 w-4" />
-                    <span className="text-sm font-medium">{t("financialSummary.netResult")}</span>
-                  </div>
-                  <span className={`font-bold ${netProfit >= 0 ? "text-success" : "text-destructive"}`}>
-                    {formatDisplayPrice(netProfit, { showOriginal: isConverted })}
-                  </span>
-                </div>
-              </div>
-
               {/* Top products */}
               {topProducts && topProducts.length > 0 && (
-                <div className="pt-3 border-t">
+                <div>
                   <p className="text-sm font-medium mb-2">{t("topProducts.title")}</p>
                   <div className="space-y-2">
                     {topProducts.map((item, i) => (
