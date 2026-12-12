@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   ShoppingCart,
   Package,
+  CalendarClock,
   Truck,
   Settings,
   Menu,
@@ -29,7 +30,6 @@ import {
   Package as PackageIcon,
   CreditCard,
   Sparkles,
-  Bell,
   BarChart3 as AnalyticsIcon,
 } from "lucide-react";
 
@@ -173,7 +173,7 @@ export const MobileBottomNav = () => {
   const filteredMore = [...moreNavItems, {
     name: t("nav"),
     href: "/dashboard/reminders",
-    icon: Bell,
+    icon: CalendarClock,
     roles: FINANCIAL_ROLES,
   }].filter(
     (item) => userRole && item.roles.includes(userRole)

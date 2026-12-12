@@ -23,13 +23,13 @@ import {
   Shield,
   GitMerge,
   MonitorSmartphone,
+  CalendarClock,
   Truck,
   BarChart3 as AnalyticsIcon,
   CreditCard,
   Sparkles,
   Building2,
   Search,
-  Bell,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -139,7 +139,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     {
       name: t("nav"),
       href: "/dashboard/reminders",
-      icon: Bell,
+      icon: CalendarClock,
       roles: FINANCIAL_ROLES,
     },
     {
