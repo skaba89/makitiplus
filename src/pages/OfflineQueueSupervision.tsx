@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
@@ -40,12 +40,23 @@ export default function OfflineQueueSupervision() {
   const { i18n } = useTranslation();
   const en = i18n.language.toLowerCase().startsWith("en");
   const orgId = effectiveOrgId || profile?.organization_id;
+  if (!user?.id || !orgId || !userRole || !MANAGEMENT_ROLES.includes(userRole)) {
+    return <DashboardLayout><p role="alert">{en ? "Access restricted." : "Accès restreint."}</p></DashboardLayout>;
+  }
+
+  // Remount before painting a different account. Rows and CSV must always
+  // belong to the same selection, even while its first query is pending.
+  return <ScopedSupervision key={JSON.stringify([user.id, orgId, userRole])} orgId={orgId} en={en} />;
+}
+
+function ScopedSupervision({ orgId, en }: { orgId: string; en: boolean }) {
+  const request = useRef(0);
   const [rows, setRows] = useState<SupervisionRow[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
-    if (!user?.id || !orgId) { setRows([]); return; }
+    const current = ++request.current;
     setLoading(true);
     try {
       // The view is not in the generated types yet (fresh migration), so the
@@ -56,31 +67,33 @@ export default function OfflineQueueSupervision() {
         .select("store_id,store_name,devices_known,devices_reporting_24h,pending_mutations_total,oldest_pending_mutation_at,last_report_at")
         .eq("organization_id", orgId)
         .order("pending_mutations_total", { ascending: false });
+      if (current !== request.current) return;
       if (queryError) throw queryError;
       setRows((data as unknown as SupervisionRow[]) ?? []);
       setError(null);
     } catch (err) {
+      if (current !== request.current) return;
+      setRows([]);
       const message = (err as { message?: string })?.message ?? "";
       logger.debug(`[Supervision] consolidated view read failed: ${message}`);
       setError(en
         ? "Unable to read the consolidated supervision view. Devices only publish while signed in."
         : "Lecture de la vue de supervision consolidée impossible. Les appareils ne publient que lorsqu'ils sont connectés.");
     } finally {
-      setLoading(false);
+      if (current === request.current) setLoading(false);
     }
-  }, [user?.id, orgId, en]);
+  }, [orgId, en]);
 
   useEffect(() => {
     void refresh();
     // Same cadence as the device publication heartbeat (30 s): the view
     // reflects what each device sees locally at those moments.
     const interval = window.setInterval(() => { void refresh(); }, 30_000);
-    return () => window.clearInterval(interval);
+    return () => {
+      request.current++;
+      window.clearInterval(interval);
+    };
   }, [refresh]);
-
-  if (!userRole || !MANAGEMENT_ROLES.includes(userRole)) {
-    return <DashboardLayout><p role="alert">{en ? "Access restricted." : "Accès restreint."}</p></DashboardLayout>;
-  }
 
   const isSilent = (row: SupervisionRow) =>
     row.devices_known > 0 && (!row.last_report_at || Date.now() - new Date(row.last_report_at).getTime() > STALE_MS);
@@ -167,7 +180,7 @@ export default function OfflineQueueSupervision() {
                       : (en ? "OK" : "OK")}</td>
                 </tr>)}</tbody>
               </table>
-              {!error && rows.length === 0 && <p className="text-muted-foreground p-4">{en
+              {!loading && !error && rows.length === 0 && <p className="text-muted-foreground p-4">{en
                 ? "No device has reported yet for this organization."
                 : "Aucun appareil n'a encore publié pour cette organisation."}</p>}
             </div>
