@@ -1172,6 +1172,10 @@ try {
     // G07: read-only operating-statement sums. No tax rule and no net-profit column.
     ['20261212140000_dashboard_operating_inputs.sql','c8489fe76097499ed386b7779ccb4825d2f22d37b7cb6ca0b41b461f74966ca4'],
   ];
+  // G14 (#359): consent, reminder history, and idempotent loyalty earn.
+  next.push(['20261211230100_g14_payment_reminders_loyalty.sql','bbbb118859847eafc38fa7efd6b557d9fd59aedf9e4f6c76ce37e80a70a592ee']);
+  // Match SQL filename order while retaining every reviewed SHA-256 pin.
+  next.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');
   const policyState=async()=> (await db.query(`SELECT p.polname, c.relname, p.polcmd, p.polroles,
     pg_get_expr(p.polqual,p.polrelid) AS predicate, pg_get_expr(p.polwithcheck,p.polrelid) AS check_expr
@@ -1522,7 +1526,7 @@ try {
   const {rows:[rolledBack]}=await db.query("SELECT to_regclass('public.idx_single_admin') IS NULL AS clean");
   assert.ok(rolledBack.clean,'Historical constraint escaped transaction');
   assert.equal((await db.query('SELECT count(*)::int AS count FROM auth.users')).rows[0].count,0,'Final transaction fixtures escaped rollback');
-  console.log('Native historical coverage PASS: 170 migrations accounted for, 2 reconciled persistently in local snapshot, 167 exercised and rolled back (7 transaction wrappers adapted, 4 verified no-ops), 1 cron registration not executed');
+  console.log(`Native historical coverage PASS: ${numbered.length} migrations accounted for, ${prefix.length} reconciled persistently in local snapshot, ${next.length - 1} exercised and rolled back, 1 cron registration not executed`);
 
   const fixtures=[];
   for (const suffix of ['a','b']) {

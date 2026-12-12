@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { ALL_ROLES, FINANCIAL_ROLES, POS_ROLES, MANAGEMENT_ROLES, ADMIN_ROLES, STORE_ROLES, PRODUCT_MANAGEMENT_ROLES, CASH_CLOSING_ACCESS_ROLES } from "@/types";
@@ -28,6 +29,7 @@ import {
   Package as PackageIcon,
   CreditCard,
   Sparkles,
+  Bell,
   BarChart3 as AnalyticsIcon,
 } from "lucide-react";
 
@@ -162,12 +164,18 @@ const moreNavItems: BottomNavItem[] = [
 export const MobileBottomNav = () => {
   const location = useLocation();
   const { userRole } = useAuth();
+  const { t } = useTranslation("reminders");
 
   const filteredPrimary = primaryNavItems.filter(
     (item) => userRole && item.roles.includes(userRole)
   );
 
-  const filteredMore = moreNavItems.filter(
+  const filteredMore = [...moreNavItems, {
+    name: t("nav"),
+    href: "/dashboard/reminders",
+    icon: Bell,
+    roles: FINANCIAL_ROLES,
+  }].filter(
     (item) => userRole && item.roles.includes(userRole)
   );
 

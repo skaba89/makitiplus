@@ -42,6 +42,8 @@ import { useThemeSettings } from "@/contexts/ThemeContext";
 import { usePOSKeyboardShortcuts } from "@/hooks/usePOSKeyboardShortcuts";
 import { usePOSProducts } from "@/hooks/usePOSProducts";
 import { useOfflineSale } from "@/hooks/useOfflineSale";
+import { decidePosLoyaltyCredit, requestPosLoyaltyCredit } from "@/lib/posLoyaltyCredit";
+import { reportError } from "@/lib/sentry";
 import { useOnlineStatus } from "@/contexts/OfflineContext";
 import { OfflineBanner } from "@/components/ui/offline-indicator";
 import { lookupBarcode, lookupBarcodeOffline } from "@/hooks/useProductSearch";
@@ -112,10 +114,32 @@ const POS = () => {
   const { data: categories } = useCategories();
 
   const createSaleMutation = useOfflineSale({
-    onSaleComplete: ({ receiptData }) => {
+    onSaleComplete: ({ receiptData, result }) => {
       setLastReceiptData(receiptData);
       setIsReceiptOpen(true);
       setIsPaymentOpen(false);
+      const decision = decidePosLoyaltyCredit({
+        offline: result.offline,
+        saleId: result.sale.id,
+        saleNumber: result.sale.sale_number,
+        customerPhone: result.sale.customer_phone,
+        totalAmount: receiptData.total,
+      });
+      if (decision.action !== "earn") return;
+      void requestPosLoyaltyCredit(decision.saleId, decision.saleNumber)
+        .then((payload) => {
+          if (payload.idempotent_replay || payload.points <= 0) return;
+          toast({
+            title: t("loyalty.earnedTitle"),
+            description: t("loyalty.earnedDescription", {
+              points: payload.points,
+              saleNumber: result.sale.sale_number,
+            }),
+          });
+        })
+        .catch((error) => {
+          reportError(error, { source: "pos-loyalty" });
+        });
     },
   });
 
