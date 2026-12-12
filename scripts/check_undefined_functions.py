@@ -78,7 +78,7 @@ KNOWN_TABLES = {
     "backups", "whatsapp_config", "whatsapp_message_logs", "loyalty_accounts",
     "loyalty_transactions", "loyalty_rewards", "loyalty_point_ledger",
     "store_settings", "subscription_events", "subscriptions",
-    "stock_transfer_items", "audit_logs", "usage_counters",
+    "stock_transfer_items", "stock_transfer_audit", "audit_logs", "usage_counters",
     "cash_register_sessions",
     "device_offline_queue_snapshots",
     "store_staff_roles",
