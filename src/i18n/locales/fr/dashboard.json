@@ -30,9 +30,22 @@
     },
     "expensesMonth": { "title": "Dépenses du mois", "change": "{{count}} dépense(s)" }
   },
-  "netProfit": {
-    "title": "Bénéfice net du mois",
-    "formula": "Ventes {{sales}} − Dépenses {{expenses}}"
+  "operatingStatement": {
+    "title": "Activité du mois",
+    "currencyNote": "Montants entiers en {{currency}}. Pas de conversion, pas de recalcul de taxe.",
+    "revenue": "Chiffre d'affaires",
+    "costOfGoodsSold": "Coût des marchandises vendues",
+    "grossMargin": "Marge brute",
+    "operatingExpenses": "Charges d'exploitation",
+    "operatingResult": "Résultat d'exploitation",
+    "cashIn": "Encaissements",
+    "cashOut": "Décaissements",
+    "customerReceivables": "Créances clients",
+    "unavailable": "—",
+    "costIncomplete": "Coût non enregistré sur {{count}} vente(s) ou ligne(s). La marge et le résultat d'exploitation ne sont pas affichés.",
+    "cashIncomplete": "Mode de paiement manquant sur {{count}} dépense(s). Les décaissements ne sont pas affichés.",
+    "withheld": "Les montants enregistrés ne sont pas des entiers, ou un rendu monnaie dépasse le montant encaissé. Aucun chiffre arrondi n'est affiché.",
+    "formula": "Marge brute = chiffre d'affaires − coût des marchandises vendues. Résultat d'exploitation = marge brute − charges d'exploitation."
   },
   "suppliers": { "title": "Fournisseurs actifs", "seeSuppliers": "Voir les fournisseurs" },
   "customerCredits": {
@@ -62,8 +75,7 @@
   "financialSummary": {
     "title": "Resume financier du mois",
     "totalSales": "Ventes totales",
-    "expenses": "Depenses",
-    "netResult": "Resultat net"
+    "expenses": "Depenses"
   },
   "topProducts": { "title": "Top produits (30j)" },
   "whatsapp": {
@@ -76,7 +88,17 @@
     "lowStock": "⚠️ Stock bas : {{count}}",
     "credits": "💰 Crédits clients en cours : {{amount}} ({{count}} client(s))",
     "expenses": "💸 Dépenses du mois : {{amount}}",
-    "netProfit": "📊 Bénéfice net : {{sign}}{{amount}}",
+    "revenue": "Chiffre d'affaires : {{amount}}",
+    "costOfGoodsSold": "Coût des marchandises : {{amount}}",
+    "grossMargin": "Marge brute : {{amount}}",
+    "operatingResult": "Résultat d'exploitation : {{amount}}",
+    "operatingResultUnavailable": "Résultat d'exploitation : non calculé",
+    "cashIn": "Encaissements : {{amount}}",
+    "cashOut": "Décaissements : {{amount}}",
+    "receivables": "Créances clients : {{amount}}",
+    "costIncomplete": "Coût des marchandises : non calculé",
+    "cashIncomplete": "Décaissements : non calculés",
+    "operatingUnavailable": "Activité du mois : indisponible",
     "stockAlertsTitle": "*Alertes stock :*",
     "noStockAlerts": "✅ Aucune alerte de stock",
     "footer": "— MakitiPlus"
