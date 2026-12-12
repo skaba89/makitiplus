@@ -1,3 +1,17 @@
+# Dépendances · 12 décembre 2026
+
+G01 libère le travail de mutualisation. Le port renvoyé par Docker après le redémarrage doit être celui validé par TCP. La restauration MKP-005 précède les scénarios G10 qui valident leurs transactions.
+
+Les PR SQL partagent le registre de scripts/test-supabase-native-snapshot.mjs. Sérialiser sa modification. Après chaque fusion autorisée, vérifier tous les noms, l’ordre et les SHA-256, puis exécuter le rejeu cumulé. La réussite sur deux branches isolées ne prouve pas leur compatibilité mutuelle.
+
+G05 → G06 → G07. G15 et G23 → G08, G10, G13, G14 et G16. G13 → G14. G05 et G09 → G11. G12 et G17 → G19. G18 et G19 → G20. G21 → G22. G24 conditionne les bascules. G25 → G26. G27 et G28 demandent des contrats distincts. G29 à G31 dépendent des capacités effectivement qualifiées. G32 exige une nouvelle référence commune.
+
+---
+
+## Archive du 11 décembre 2026
+
+Les constats qui suivent décrivent la référence antérieure.
+
 # Matrice de dépendances
 
 Baseline lue `2abeb319050fd9a8ee3be5ac539526ccfe9019c0`. Identifiants de mission uniquement.
