@@ -4,7 +4,7 @@
  * render the screen against the three real outcomes of that read: the view
  * is unavailable, the view is empty, and the view has a live store row.
  */
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -21,7 +21,7 @@ const harness = vi.hoisted(() => {
     message: string;
   } = { mode: "ok", data: [], message: "" };
   const calls: Array<{ view: string; columns: string; orgId: unknown }> = [];
-  return { i18n, query, calls };
+  return { i18n, query, calls, org: "org-1", role: "manager", pending: [] as Promise<unknown>[] };
 });
 
 vi.mock("@/integrations/supabase/client", () => ({
@@ -40,6 +40,7 @@ vi.mock("@/integrations/supabase/client", () => ({
         },
         order() {
           harness.calls.push({ view, columns, orgId });
+          if (harness.pending.length) return harness.pending.shift();
           if (harness.query.mode === "reject") {
             return Promise.reject(new Error(harness.query.message || "network down"));
           }
@@ -61,12 +62,12 @@ vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({
     user: { id: "manager-1" },
     profile: { organization_id: "org-1" },
-    userRole: "manager",
+    userRole: harness.role,
   }),
 }));
 
 vi.mock("@/hooks/useOrgSelector", () => ({
-  useOrgSelector: () => ({ effectiveOrgId: "org-1" }),
+  useOrgSelector: () => ({ effectiveOrgId: harness.org }),
 }));
 
 vi.mock("react-i18next", () => ({
@@ -102,6 +103,9 @@ beforeEach(() => {
   harness.query.data = [];
   harness.query.message = "";
   harness.calls.length = 0;
+  harness.org = "org-1";
+  harness.role = "manager";
+  harness.pending.length = 0;
 });
 
 describe("offline supervision distinguishes an unavailable view from an empty queue", () => {
@@ -218,5 +222,35 @@ describe("offline supervision distinguishes an unavailable view from an empty qu
     expect(await screen.findByText("Magasin Kaloum")).toBeInTheDocument();
     expect(screen.queryByText(UNAVAILABLE_FR)).not.toBeInTheDocument();
     expect(screen.queryByText(EMPTY_FR)).not.toBeInTheDocument();
+  });
+});
+
+describe("supervision scope changes", () => {
+  it("removes old rows and CSV immediately and ignores a late refresh", async () => {
+    harness.query.data = [liveRow()];
+    const view = renderScreen();
+    await screen.findByText("Magasin Kaloum");
+    let finish!: (value: unknown) => void;
+    let next!: (value: unknown) => void;
+    harness.pending.push(new Promise(resolve => { finish = resolve; }),
+      new Promise(resolve => { next = resolve; }));
+    fireEvent.click(screen.getByRole("button", { name: /Actualiser/ }));
+    harness.org = "org-2";
+    view.rerender(<OfflineQueueSupervision />);
+    expect(screen.queryByText("Magasin Kaloum")).toBeNull();
+    expect(screen.queryByText(EMPTY_FR)).toBeNull();
+    expect(screen.getByRole("button", { name: /CSV/ })).toBeDisabled();
+    await act(async () => next({ data: [], error: null }));
+    await screen.findByText(EMPTY_FR);
+    await act(async () => finish({ data: [liveRow()], error: null }));
+    expect(screen.queryByText("Magasin Kaloum")).toBeNull();
+    expect(screen.getByRole("button", { name: /CSV/ })).toBeDisabled();
+  });
+
+  it("does not start a read for a seller", () => {
+    harness.role = "vendeur";
+    renderScreen();
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(harness.calls).toHaveLength(0);
   });
 });
