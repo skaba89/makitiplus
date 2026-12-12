@@ -1,3 +1,38 @@
+# Suivi des PR · 12 décembre 2026
+
+Vue arrêtée au 12 décembre 2026. Relire le SHA et les conclusions GitHub avant chaque revue. Les mises à jour externes de branches peuvent déclencher de nouvelles suites.
+
+| PR | État de référence | CI | Release Readiness | Supabase Native Snapshot |
+|---|---|---|---|---|
+| [#347](https://github.com/skaba89/makitiplus/pull/347) | fusionnée, a4f327d | [succès](https://github.com/skaba89/makitiplus/actions/runs/48883654374) | [succès](https://github.com/skaba89/makitiplus/actions/runs/48883654476) | [succès](https://github.com/skaba89/makitiplus/actions/runs/48883654516) |
+| [#349](https://github.com/skaba89/makitiplus/pull/349) | fusionnée, b4635b0 | [succès](https://github.com/skaba89/makitiplus/actions/runs/48878612371) | [succès](https://github.com/skaba89/makitiplus/actions/runs/48878612033) | [succès](https://github.com/skaba89/makitiplus/actions/runs/48878611899) |
+
+#355 a intégré l’audit dans a1099a5. #365 a intégré le résultat opérationnel dans 713882e. #367 est intégrée dans 5b5dcfa.
+
+| Lot | PR et branche | SHA de tête relevé | État | Contrôles sur ce SHA |
+|---|---|---|---|---|
+| G16 | [#357](https://github.com/skaba89/makitiplus/pull/357) feature/mkp-g16-store-display | 4f86626fd706d93f2b7d8b704648e18383d228d8 | ouverte blocked | [CI queued](https://github.com/skaba89/makitiplus/actions/runs/48948592565) · [Supabase Native Snapshot queued](https://github.com/skaba89/makitiplus/actions/runs/48948592594) · [Release Readiness queued](https://github.com/skaba89/makitiplus/actions/runs/48948592566) |
+| G25 | [#358](https://github.com/skaba89/makitiplus/pull/358) feature/mkp-g25-commercial-alerts | 1f091dba146b7eb4e7fde2c8ea7219b0518252b9 | ouverte behind | [Supabase Native Snapshot success](https://github.com/skaba89/makitiplus/actions/runs/48947113274) · [CI success](https://github.com/skaba89/makitiplus/actions/runs/48947113270) · [Release Readiness success](https://github.com/skaba89/makitiplus/actions/runs/48947113272) |
+| G14 | [#359](https://github.com/skaba89/makitiplus/pull/359) feature/mkp-g14-reminders-loyalty | 7bc97af06a6d003d154dd46dc15f005fd5d403f9 | ouverte behind | [Supabase Native Snapshot success](https://github.com/skaba89/makitiplus/actions/runs/48947987669) · [Release Readiness queued](https://github.com/skaba89/makitiplus/actions/runs/48947987661) · [CI queued](https://github.com/skaba89/makitiplus/actions/runs/48947987704) |
+| G20 | [#360](https://github.com/skaba89/makitiplus/pull/360) feature/mkp-g20-visual-evidence | 5e9a20a2693ac5b313a4f8f73ffeb727ec7e3adc | ouverte blocked | [Supabase Native Snapshot queued](https://github.com/skaba89/makitiplus/actions/runs/48948571638) · [CI queued](https://github.com/skaba89/makitiplus/actions/runs/48948571646) · [Release Readiness queued](https://github.com/skaba89/makitiplus/actions/runs/48948571804) |
+| G05 | [#361](https://github.com/skaba89/makitiplus/pull/361) feature/mkp-g05-atomic-purchase-orders | 70c53a6c1962ff49195a5c5563bea7662f65ef46 | ouverte behind | [Release Readiness queued](https://github.com/skaba89/makitiplus/actions/runs/48947885509) · [Supabase Native Snapshot success](https://github.com/skaba89/makitiplus/actions/runs/48947885348) · [CI success](https://github.com/skaba89/makitiplus/actions/runs/48947885372) |
+| G15 | [#362](https://github.com/skaba89/makitiplus/pull/362) feature/mkp-g15-staff-limits | 4e4813b2ca8b6124616dcea03703e561d203ee11 | ouverte blocked | [Release Readiness queued](https://github.com/skaba89/makitiplus/actions/runs/48947936937) · [Supabase Native Snapshot success](https://github.com/skaba89/makitiplus/actions/runs/48947936871) · [CI in_progress](https://github.com/skaba89/makitiplus/actions/runs/48947936956) |
+| G08 | [#363](https://github.com/skaba89/makitiplus/pull/363) feature/mkp-g08-returns-refunds | ff8097a28bde2849b88066b56947ef99475ef172 | ouverte behind | [Supabase Native Snapshot success](https://github.com/skaba89/makitiplus/actions/runs/48947926290) · [Release Readiness queued](https://github.com/skaba89/makitiplus/actions/runs/48947926269) · [CI queued](https://github.com/skaba89/makitiplus/actions/runs/48947926259) |
+| G13 | [#364](https://github.com/skaba89/makitiplus/pull/364) feature/mkp-g13-credit-schedules | 2aab3dc641de301ebdb92e8e532e675baaf17014 | ouverte behind | [CI in_progress](https://github.com/skaba89/makitiplus/actions/runs/48948056499) · [Supabase Native Snapshot success](https://github.com/skaba89/makitiplus/actions/runs/48948056475) · [Release Readiness queued](https://github.com/skaba89/makitiplus/actions/runs/48948056472) |
+| G10 | [#366](https://github.com/skaba89/makitiplus/pull/366) feature/mkp-g10-stock-transfers | b42a28144a6a76a92a5bfe6f9202a176b318d81b | ouverte blocked | [CI in_progress](https://github.com/skaba89/makitiplus/actions/runs/48948557792) · [Release Readiness queued](https://github.com/skaba89/makitiplus/actions/runs/48948557720) · [Supabase Native Snapshot in_progress](https://github.com/skaba89/makitiplus/actions/runs/48948557821) |
+| G02 | [#367](https://github.com/skaba89/makitiplus/pull/367) feature/mkp-004-supervision-scope | 04cc37cd37dfda5e9d6730c8bd7a0ef56b28b037 | fusionnée | [Supabase Native Snapshot success](https://github.com/skaba89/makitiplus/actions/runs/48947062609) · [CI success](https://github.com/skaba89/makitiplus/actions/runs/48947062555) · [Release Readiness success](https://github.com/skaba89/makitiplus/actions/runs/48947062593) |
+| G18 | [#368](https://github.com/skaba89/makitiplus/pull/368) feature/mkp-g18-brand-scope | 7dde323137270a77fe964c077d42f057aa785a3d | ouverte behind | [Supabase Native Snapshot success](https://github.com/skaba89/makitiplus/actions/runs/48947873560) · [Release Readiness queued](https://github.com/skaba89/makitiplus/actions/runs/48947873487) · [CI success](https://github.com/skaba89/makitiplus/actions/runs/48947873494) |
+
+La mention behind impose de requalifier le lot sur la nouvelle référence commune. Une suite en attente ne donne aucun crédit de qualification. Les contrôles historiques sont conservés ci-dessous.
+
+Les trois workflows avaient réussi pour #362 ba38081, #366 ecfc5f0 et #368 4ad0815 avant les actualisations externes de branche. Le registre SQL partagé impose une revue séquentielle. #369 modifie uniquement le contrôle des déclarations et ses tests.
+
+---
+
+## Archive du 11 décembre 2026
+
+Les constats qui suivent décrivent la référence antérieure.
+
 # Suivi des pull requests
 
 Deux relevés le 11 décembre 2026 (Europe/Paris).

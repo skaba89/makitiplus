@@ -1,3 +1,19 @@
+# Audit de référence · 12 décembre 2026
+
+L’arbre de référence du 11 décembre est conservé ci-dessous. Le 12 décembre 2026, la campagne a vérifié le commit signé `713882e213f89aa43922caa0e8bb78473f5f6ba3` et son arbre `67a9778646e7b3866b345c6a7af39dc628f72eea`. Le sommet suivant `a1099a5a6b32b5b386fea19f4886904982016c8e` ajoute les 15 documents de #355. Le diff entre les deux ne modifie aucun fichier exécutable.
+
+Git direct indisponible par DNS. Reconstruction dans un dépôt isolé à partir de GitHub et de blobs locaux de même empreinte. Les empreintes des arbres et des commits correspondent à GitHub. Historique local partiel. Aucune donnée pilote, migration hébergée ou console de production consultée.
+
+Le premier arbre contient 191 fichiers sous src/test, 23 sous e2e, 70 sous scripts, 20 sous supabase/functions, cinq workflows et 172 migrations SQL numérotées. Aucun AGENTS.md ni règle Cursor dans l’arbre. Les contrôles et limitations figurent dans [les preuves](10-TEST-EVIDENCE.md).
+
+Nouvelle référence après fusion externe de #367, `5b5dcfaa9c6c9668d4b62581208b5fb2190123d2`. Deux fichiers modifiés par rapport à a1099a5. Le nouveau worktree a été vérifié et les 29 tests de supervision ont réussi en 21,15 s. Voir [CI](https://github.com/skaba89/makitiplus/actions/runs/48947888514).
+
+---
+
+## Archive du 11 décembre 2026
+
+Les constats qui suivent décrivent la référence antérieure.
+
 # G0 — Audit de baseline MakitiPlus
 
 Date de référence : 11 décembre 2026 (Europe/Paris). Propriétaire : sekouna KABA, DSIG Consulting. Dépôt : `skaba89/makitiplus`. Branche auditée : `main`.

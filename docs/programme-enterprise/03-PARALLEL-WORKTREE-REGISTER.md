@@ -1,3 +1,29 @@
+# Registre des worktrees · 12 décembre 2026
+
+Le dépôt de campagne est isolé dans `~/mkp-campaign`. Les fichiers package.json et package-lock.json modifiés dans makitiplus-deps avant la campagne restent intacts. Les worktrees makitiplus et makitiplus-strategy sont restés inchangés. Attribution des modifications à un outil précis inconnue. Les changements distants en cours imposent une nouvelle lecture du SHA avant publication.
+
+| Lot | Branche | Worktree | Réservation |
+|---|---|---|---|
+| G0 et G04 | feature/mkp-enterprise-evidence | audit | lecture, tests de référence |
+| Suivi | feature/mkp-enterprise-g0-update | live | docs/programme-enterprise |
+| G02 | feature/mkp-004-supervision-scope | scope | OfflineQueueSupervision.tsx et test des états |
+| G10 | feature/mkp-g10-stock-transfers | g10 | ci.yml, rejeu, transferts après restauration |
+| G15 | feature/mkp-g15-staff-limits | g15 | staffLimitsServer.test.ts |
+| G18 | feature/mkp-g18-brand-scope | brand | ThemeContext, BrandingContext, brandScope.test.tsx |
+| G05 | feature/mkp-g05-atomic-purchase-orders | pr361 | registre SQL, tests de commandes |
+| G08 | feature/mkp-g08-returns-refunds | pr363 | registre SQL, tests des retours |
+| G13 | feature/mkp-g13-credit-schedules | pr364 | registre SQL, tests de crédit |
+| G14 | feature/mkp-g14-reminders-loyalty | pr359 | registre, version de migration et test du contrat |
+| G03 | feature/mkp-sql-ddl-check | ddl | check_undefined_functions.py et test_migration_safety.py |
+
+Le registre des migrations est traité séquentiellement. Les branches et preuves des autres lots sont détaillées dans [le suivi](11-PR-TRACKER.md).
+
+---
+
+## Archive du 11 décembre 2026
+
+Les constats qui suivent décrivent la référence antérieure.
+
 # Registre des worktrees et du travail actif
 
 Relevé après `git fetch origin`, 11 décembre 2026 (Europe/Paris). `origin/main` = `2abeb319050fd9a8ee3be5ac539526ccfe9019c0`.

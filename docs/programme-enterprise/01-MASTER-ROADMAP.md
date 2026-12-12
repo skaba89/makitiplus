@@ -1,3 +1,17 @@
+# Feuille de route · 12 décembre 2026
+
+G01 et G02 sont fusionnés. Le travail de supervision est intégré dans #367. G07 a avancé avec #365. Les décisions plus anciennes ci-dessous sont datées. Voir le [registre des PR](11-PR-TRACKER.md) avant de démarrer un développement.
+
+1. Priorité P0. Requalifier les scripts transactionnels après chaque intégration. Traiter les erreurs de CI avant les revues métier.
+2. Priorité P1. Vérifier les scénarios combinés de réception, remboursement et crédit. Tester les identités visuelles et la supervision dans le navigateur.
+3. Priorité P2. Activer uniquement après validation métier les nouveaux canaux d’échange. Conserver les connecteurs désactivés et les démonstrations privées.
+
+---
+
+## Archive du 11 décembre 2026
+
+Les constats qui suivent décrivent la référence antérieure.
+
 # Feuille de route — portes G01 à G32
 
 Baseline lue : `2abeb319050fd9a8ee3be5ac539526ccfe9019c0` (11 déc. 2026, 22:22 Europe/Paris). `main` a ensuite reçu #349 (`248995d4`, 22:51). Le score 56/100 ne change pas.

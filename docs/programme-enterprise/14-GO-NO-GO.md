@@ -1,3 +1,13 @@
+# Décisions de qualification · 12 décembre 2026
+
+GO pour revue technique des commits verts uniquement. GO conditionnel pour la qualification synthétique en environnement isolé après contrôle de la cible. NO-GO pour la production, les bascules financières, les paiements réels et la certification mobile. Aucun résultat de branche isolée ne vaut qualification d’une fusion cumulée.
+
+---
+
+## Archive du 11 décembre 2026
+
+Les constats qui suivent décrivent la référence antérieure.
+
 # GO / NO-GO par périmètre
 
 Date : 11 décembre 2026. SHA : `2abeb319050fd9a8ee3be5ac539526ccfe9019c0`. Décideur des levées : sekouna KABA, DSIG Consulting.
