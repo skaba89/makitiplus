@@ -43,6 +43,7 @@
     "totalSales": "Total sales",
     "transactions": "Transactions",
     "expenses": "Expenses",
+    "cashRefunds": "Cash refunds",
     "loadingSession": "Loading session…"
   },
   "counting": {
@@ -118,6 +119,7 @@
     "amountColumn": "Amount",
     "totalSalesLabel": "Total sales",
     "expensesLabel": "Expenses",
+    "cashRefundsLabel": "Cash refunds",
     "expectedCashLabel": "Expected cash",
     "actualCashLabel": "Actual cash",
     "gapLabel": "Difference",

@@ -32,6 +32,7 @@
       "sendWhatsAppMessage": "Send a WhatsApp message",
       "exportAuditLog": "Export audit log",
       "recordSale": "Record a sale",
+      "recordReturn": "Record a return",
       "editSubscription": "Edit subscription",
       "extendSubscription": "Extend subscription",
       "manageSubscription": "Manage subscription",

@@ -223,6 +223,10 @@ export const CASH_CLOSING_ACCESS_ROLES: AppRole[] = Array.from(
   new Set([...CASH_CLOSING_CREATE_ROLES, ...CASH_CLOSING_REVIEW_ROLES])
 );
 
+/** Permission dédiée `sales.return`. Le serveur peut l'accorder ou la retirer par organisation. */
+export const SALE_RETURN_PERMISSION = "sales.return";
+export const SALE_RETURN_ROLES: AppRole[] = ["super_admin", "admin", "manager"];
+
 // ─── Transfer roles & types ────────────────────────────────────────────────────
 
 export const TRANSFER_ROLES: AppRole[] = ["super_admin", "admin", "manager"];
