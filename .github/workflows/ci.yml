@@ -71,6 +71,7 @@ jobs:
         run: python3 scripts/check_migration_safety.py
 
       - name: Execute migrations on disposable PostgreSQL 16 (P0 regression gate)
+        id: replay
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: |
@@ -98,6 +99,7 @@ jobs:
             }
           '
           node scripts/test-postgres-replay.mjs
+          echo "port=$MKP_TEST_PG_PORT" >> "$GITHUB_OUTPUT"
 
       - name: Restore reconstructed synthetic database into a second isolated cluster (MKP-005)
         env:
@@ -108,7 +110,7 @@ jobs:
       # baseline pristine until its fingerprints and permissions are checked.
       - name: Exercise G10 transfers on the migrated PostgreSQL service
         env:
-          MKP_TEST_PG_PORT: ${{ job.services.postgres.ports[5432] }}
+          MKP_TEST_PG_PORT: ${{ steps.replay.outputs.port }}
         run: node scripts/test-transfers-after-restore.mjs
 
       - name: Test tenant RPC guard (MKP-007)
