@@ -398,24 +398,23 @@ const POS = () => {
           )}
         </div>
 
-        {/* Mobile floating cart button */}
+        {/* Reserve a row so the cart never covers the last product action. */}
         {itemCount > 0 && (
-          <div className="lg:hidden fixed bottom-[5.5rem] right-4 z-40">
-            <Button
-              size="lg"
-              className="rounded-full shadow-lg h-14 w-14 relative"
-              onClick={() => setIsMobileCartOpen(true)}
-              aria-label={t("mobileCart.viewCartAriaLabel")}
-            >
-              <ShoppingCart className="h-6 w-6" />
-              <span className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                {itemCount}
-              </span>
-            </Button>
-            <div className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-primary text-primary-foreground text-xs font-bold px-2.5 py-1 rounded-md shadow">
-              {formatPrice(cartTotal)}
-            </div>
-          </div>
+          <Button
+            type="button"
+            className="lg:hidden w-full h-auto min-h-14 shrink-0 whitespace-normal gap-2 px-3 py-2"
+            onClick={() => setIsMobileCartOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={isMobileCartOpen}
+            aria-label={t("mobileCart.viewCartAriaLabel")}
+            aria-describedby="mobile-cart-summary"
+          >
+            <ShoppingCart aria-hidden="true" />
+            <span id="mobile-cart-summary" className="flex flex-1 min-w-0 items-center justify-between gap-2 flex-wrap tabular-nums">
+              <span className="rounded-full bg-primary-foreground/15 px-2 [overflow-wrap:anywhere]">{itemCount}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{formatPrice(cartTotal)}</span>
+            </span>
+          </Button>
         )}
 
         {/* Mobile Cart Drawer */}
