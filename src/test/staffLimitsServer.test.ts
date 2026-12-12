@@ -4,7 +4,7 @@
  * permission, and a PIN in an API payload are failures of the database,
  * not of the screen.
  */
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import pg from "pg";
@@ -95,70 +95,10 @@ $$;
 GRANT USAGE ON SCHEMA public TO authenticated;
 `;
 
-type ConnectConfig = pg.ClientConfig;
-
-function discoverDockerPort(): number | null {
-  try {
-    const ids = execSync("docker ps -q", { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").filter(Boolean);
-    for (const id of ids) {
-      const published = execSync(`docker port ${id} 5432/tcp`, { encoding: "utf8" }).trim();
-      const match = published.match(/:(\d+)\s*$/);
-      if (match) return Number(match[1]);
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-
-async function openAdmin(): Promise<{ client: pg.Client; config: ConnectConfig }> {
-  const fromEnv = process.env.G15_TEST_DATABASE_URL;
-  const candidates: ConnectConfig[] = [];
-  if (fromEnv) candidates.push({ connectionString: fromEnv });
-  candidates.push({
-    host: "/var/run/postgresql",
-    user: process.env.USER || "ubuntu",
-    database: "postgres",
-  });
-  candidates.push({
-    host: "127.0.0.1",
-    port: 5432,
-    user: "postgres",
-    password: "postgres",
-    database: "postgres",
-  });
-  const dockerPort = discoverDockerPort();
-  if (dockerPort) {
-    candidates.push({
-      host: "127.0.0.1",
-      port: dockerPort,
-      user: "postgres",
-      password: "postgres",
-      database: "postgres",
-    });
-  }
-
-  let last: unknown;
-  for (const config of candidates) {
-    const client = new pg.Client(config);
-    try {
-      await client.connect();
-      return { client, config };
-    } catch (error) {
-      last = error;
-      await client.end().catch(() => undefined);
-    }
-  }
-  throw last instanceof Error ? last : new Error("PostgreSQL is not reachable for the G15 server tests");
-}
-
-function databaseConfig(config: ConnectConfig, database: string): ConnectConfig {
-  if (config.connectionString) {
-    const url = new URL(config.connectionString);
-    url.pathname = `/${database}`;
-    return { connectionString: url.toString() };
-  }
-  return { ...config, database };
+// Each Vitest invocation owns its cluster. Never discover other Docker
+// services or connect to a workstation database or the replay cluster.
+function docker(...args: string[]) {
+  return execFileSync("docker", args, { encoding: "utf8", timeout: 90_000 }).trim();
 }
 
 function assertApiHidesPin(payload: unknown, pin: string, hash: string): void {
@@ -197,19 +137,32 @@ async function expectReject(run: () => Promise<unknown>, code: string): Promise<
 }
 
 describe("G15 staff limits on PostgreSQL", () => {
-  let admin: pg.Client;
+  let container: string | undefined;
   let db: pg.Client;
-  let config: ConnectConfig;
-  const database = `g15_staff_${process.pid}`;
 
   beforeAll(async () => {
-    const opened = await openAdmin();
-    admin = opened.client;
-    config = opened.config;
-    await admin.query(`DROP DATABASE IF EXISTS ${database}`);
-    await admin.query(`CREATE DATABASE ${database}`);
-    db = new pg.Client(databaseConfig(config, database));
-    await db.connect();
+    container = docker("run", "--rm", "-d", "-p", "127.0.0.1::5432",
+      "-e", "POSTGRES_PASSWORD=postgres", "postgres:16");
+    const address = docker("port", container, "5432/tcp");
+    const match = /^127\.0\.0\.1:(\d+)$/.exec(address);
+    if (!match) throw new Error("Missing isolated G15 PostgreSQL port");
+    const port = Number(match[1]);
+    for (let attempt = 1; ; attempt++) {
+      db = new pg.Client({
+        host: "127.0.0.1", port, database: "postgres", user: "postgres",
+        password: "postgres", connectionTimeoutMillis: 1000, ssl: false,
+      });
+      // Docker can accept TCP before Postgres has completed initialization.
+      try {
+        await db.connect();
+        await db.query("SELECT 1");
+        break;
+      } catch (error) {
+        await db.end().catch(() => undefined);
+        if (attempt >= 45) throw error;
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+    }
     await db.query(HARNESS);
     const migration = readFileSync(
       path.join(process.cwd(), "supabase/migrations/20261212010000_g15_staff_limits.sql"),
@@ -244,19 +197,12 @@ describe("G15 staff limits on PostgreSQL", () => {
       `SELECT public.assign_store_staff_role($1, $2, $3, 'admin')`,
       [ORG, STORE, ADMIN],
     );
-  }, 60_000);
+  }, 180_000);
 
   afterAll(async () => {
     await db?.end().catch(() => undefined);
-    if (admin) {
-      await admin.query(
-        `SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND pid <> pg_backend_pid()`,
-        [database],
-      );
-      await admin.query(`DROP DATABASE IF EXISTS ${database}`);
-      await admin.end();
-    }
-  });
+    if (container) docker("rm", "-f", container);
+  }, 30_000);
 
   async function asUser(userId: string) {
     await db.query(`SELECT set_config('request.jwt.claim.sub', $1, false)`, [userId]);
