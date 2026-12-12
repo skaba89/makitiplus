@@ -1,5 +1,6 @@
 import { useOrgSelector } from "@/hooks/useOrgSelector";
-import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback, ReactNode } from "react";
+import { useStoreId } from "./StoreContext";
 import { useAuth } from "./AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { reportError } from "@/lib/sentry";
@@ -100,21 +101,22 @@ function applyBrandingToDOM(branding: BrandingConfig) {
   // BrandingContext only sets visual properties that ThemeContext does not cover.
 
   // Apply accent color (only if ThemeContext has not set one yet)
-  if (!root.style.getPropertyValue("--accent")) {
+  if (!root.style.getPropertyValue("--primary")) {
     root.style.setProperty("--accent", branding.accentColor);
+
+    // Apply gradient
+    root.style.setProperty(
+      "--gradient-hero",
+      `linear-gradient(135deg, hsl(${branding.brandColor}) 0%, hsl(${branding.accentColor}) 100%)`
+    );
+
+    // Apply glow shadow
+    root.style.setProperty(
+      "--shadow-glow",
+      `0 0 40px -8px hsl(${branding.brandColor} / 0.3)`
+    );
+
   }
-
-  // Apply gradient
-  root.style.setProperty(
-    "--gradient-hero",
-    `linear-gradient(135deg, hsl(${branding.brandColor}) 0%, hsl(${branding.accentColor}) 100%)`
-  );
-
-  // Apply glow shadow
-  root.style.setProperty(
-    "--shadow-glow",
-    `0 0 40px -8px hsl(${branding.brandColor} / 0.3)`
-  );
 
   // Apply font family
   root.style.setProperty("font-family", `'${branding.fontFamily}', system-ui, sans-serif`);
@@ -135,23 +137,35 @@ function applyBrandingToDOM(branding: BrandingConfig) {
 export const BrandingProvider = ({ children }: { children: ReactNode }) => {
   const { user, profile } = useAuth();
   const { effectiveOrgId } = useOrgSelector();
-  const [branding, setBranding] = useState<BrandingConfig>(DEFAULT_BRANDING);
-  const [isLoading, setIsLoading] = useState(true);
+  const storeId = useStoreId();
+  const scope = useMemo(() => ({ userId: user?.id, effectiveOrgId, storeId }),
+    [user?.id, effectiveOrgId, storeId]);
+  const active = useRef<typeof scope | null>(null);
+  const revision = useRef(0);
+  const [snapshot, setSnapshot] = useState<{ scope: typeof scope; value: BrandingConfig }>();
+  const branding = snapshot?.scope === scope ? snapshot.value : DEFAULT_BRANDING;
+  const isLoading = !!user?.id && !!effectiveOrgId && snapshot?.scope !== scope;
 
-  // Load branding from organization
+  useLayoutEffect(() => {
+    active.current = scope;
+    return () => {
+      active.current = null;
+    };
+  }, [scope]);
+
   useEffect(() => {
+    const read = ++revision.current;
     const loadBranding = async () => {
-      if (!effectiveOrgId) {
-        // No org — use defaults + user theme preference
-        setBranding((prev) => ({
-          ...prev,
+      if (!scope.userId || !effectiveOrgId) {
+        setSnapshot({ scope, value: scope.userId ? {
+          ...DEFAULT_BRANDING,
           themeMode: (profile?.theme_mode as BrandingConfig["themeMode"]) || "system",
           language: profile?.language || "fr",
-        }));
-        setIsLoading(false);
+        } : DEFAULT_BRANDING });
         return;
       }
 
+      let value = DEFAULT_BRANDING;
       try {
         const { data, error } = await supabase
           .from("organizations")
@@ -170,7 +184,7 @@ export const BrandingProvider = ({ children }: { children: ReactNode }) => {
         }
 
         if (data) {
-          setBranding({
+          value = {
             appName: data.app_name || DEFAULT_BRANDING.appName,
             brandColor: data.brand_color || DEFAULT_BRANDING.brandColor,
             accentColor: data.accent_color || DEFAULT_BRANDING.accentColor,
@@ -179,38 +193,39 @@ export const BrandingProvider = ({ children }: { children: ReactNode }) => {
             receiptTemplate: (data.receipt_template as BrandingConfig["receiptTemplate"]) || DEFAULT_BRANDING.receiptTemplate,
             fontFamily: data.font_family || DEFAULT_BRANDING.fontFamily,
             language: data.language || DEFAULT_BRANDING.language,
-          });
+          };
         }
       } catch (err) {
         reportError(err instanceof Error ? err : new Error('[Branding] Load failed: ' + String(err)));
       } finally {
-        setIsLoading(false);
+        if (active.current === scope && read === revision.current) setSnapshot({ scope, value });
       }
     };
 
     loadBranding();
-  }, [effectiveOrgId, profile?.theme_mode, profile?.language]);
+  }, [scope, effectiveOrgId, profile?.theme_mode, profile?.language]);
 
   // Apply branding to DOM whenever it changes
-  useEffect(() => {
+  useLayoutEffect(() => {
     applyBrandingToDOM(branding);
-  }, [branding]);
+  }, [branding, scope]);
 
   // Listen for system dark mode changes
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (branding.themeMode !== "system") return;
 
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const handler = () => applyBrandingToDOM(branding);
     mediaQuery.addEventListener("change", handler);
     return () => mediaQuery.removeEventListener("change", handler);
-  }, [branding]);
+  }, [branding, scope]);
 
   const updateBranding = useCallback(async (updates: Partial<BrandingConfig>) => {
-    if (!effectiveOrgId) return;
+    if (!effectiveOrgId || !scope.userId || active.current !== scope) return;
 
     const newBranding = { ...branding, ...updates };
-    setBranding(newBranding);
+    const write = ++revision.current;
+    setSnapshot({ scope, value: newBranding });
 
     // Map to DB column names
     const dbUpdates: Record<string, unknown> = {};
@@ -244,10 +259,10 @@ export const BrandingProvider = ({ children }: { children: ReactNode }) => {
     } catch (err) {
       reportError(err instanceof Error ? err : new Error('[Branding] Failed to save: ' + String(err)));
       // Revert on error
-      setBranding(branding);
+      if (active.current === scope && revision.current === write) setSnapshot({ scope, value: branding });
       throw err;
     }
-  }, [branding, effectiveOrgId, user?.id]);
+  }, [branding, effectiveOrgId, user?.id, scope]);
 
   const uploadLogo = useCallback(async (file: File): Promise<string | null> => {
     if (!user) return null;
