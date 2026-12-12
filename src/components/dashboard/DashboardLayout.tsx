@@ -128,6 +128,12 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       roles: FINANCIAL_ROLES,
     },
     {
+      name: "Comparaison boutiques",
+      href: "/dashboard/store-comparison",
+      icon: BarChart3,
+      roles: FINANCIAL_ROLES,
+    },
+    {
       name: "Clients",
       href: "/dashboard/customers",
       icon: Users,
