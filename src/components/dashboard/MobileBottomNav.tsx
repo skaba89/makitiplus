@@ -99,6 +99,12 @@ const moreNavItems: BottomNavItem[] = [
     roles: FINANCIAL_ROLES,
   },
   {
+    name: "Comparaison boutiques",
+    href: "/dashboard/store-comparison",
+    icon: BarChart3,
+    roles: FINANCIAL_ROLES,
+  },
+  {
     name: "Utilisateurs",
     href: "/dashboard/users",
     icon: Shield,
