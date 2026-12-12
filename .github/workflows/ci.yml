@@ -104,6 +104,13 @@ jobs:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: docker exec -i -u postgres "$POSTGRES_CONTAINER" bash -s < scripts/test-postgres-restore.sh
 
+      # G10 commits fixtures across sessions. Keep the four-user restore
+      # baseline pristine until its fingerprints and permissions are checked.
+      - name: Exercise G10 transfers on the migrated PostgreSQL service
+        env:
+          MKP_TEST_PG_PORT: ${{ job.services.postgres.ports[5432] }}
+        run: node scripts/test-transfers-after-restore.mjs
+
       - name: Test tenant RPC guard (MKP-007)
         run: python3 -m unittest discover -s scripts -p 'test_tenant_rpc_guard.py' -v
 
