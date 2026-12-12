@@ -2,12 +2,52 @@
 import importlib.util
 from pathlib import Path
 import unittest
+from tempfile import TemporaryDirectory
 
 SPEC = importlib.util.spec_from_file_location(
     "migration_safety", Path(__file__).with_name("check_migration_safety.py")
 )
 gate = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(gate)
+
+
+FUNCTION_SPEC = importlib.util.spec_from_file_location(
+    "undefined_functions", Path(__file__).with_name("check_undefined_functions.py")
+)
+functions = importlib.util.module_from_spec(FUNCTION_SPEC)
+FUNCTION_SPEC.loader.exec_module(functions)
+
+
+class DdlRelationReferences(unittest.TestCase):
+    def calls(self, sql):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.sql"
+            path.write_text(sql, encoding="utf-8")
+            return functions.collect_called_functions([path])
+
+    def test_table_declaration_keeps_calls_in_defaults_and_constraints(self):
+        calls = self.calls(
+            "CREATE TABLE IF NOT EXISTS public.events (id int DEFAULT public.seed(), "
+            "CHECK (public.valid_id(id)));"
+        )
+        self.assertEqual(set(calls), {"seed", "valid_id"})
+
+    def test_multiline_index_keeps_nested_calls_and_line_numbers(self):
+        calls = self.calls(
+            "-- note\nCREATE UNIQUE INDEX IF NOT EXISTS idx_events\n"
+            " ON public.events (public.normalize(id)) WHERE public.active(id);"
+        )
+        self.assertEqual(set(calls), {"normalize", "active"})
+        self.assertEqual(calls["normalize"], [("fixture.sql", 3)])
+
+    def test_target_name_is_not_globally_exempt(self):
+        calls = self.calls(
+            "CREATE TABLE IF NOT EXISTS public.events (id int); SELECT public.events(42);"
+        )
+        self.assertEqual(calls, {"events": [("fixture.sql", 1)]})
+
+    def test_join_predicate_is_not_an_index_target(self):
+        self.assertIn("matches_id", self.calls("SELECT * FROM a JOIN b ON public.matches_id(a,b);"))
 
 
 def rules(sql):
