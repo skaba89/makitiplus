@@ -87,15 +87,15 @@ const moreNavItems: BottomNavItem[] = [
     roles: FINANCIAL_ROLES,
   },
   {
-    name: "Rapports",
-    href: "/dashboard/reports",
-    icon: BarChart3,
-    roles: FINANCIAL_ROLES,
-  },
-  {
     name: "Alertes commerciales",
     href: "/dashboard/commercial-alerts",
     icon: Bell,
+    roles: FINANCIAL_ROLES,
+  },
+  {
+    name: "Rapports",
+    href: "/dashboard/reports",
+    icon: BarChart3,
     roles: FINANCIAL_ROLES,
   },
   {
