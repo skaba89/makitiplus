@@ -28,6 +28,10 @@
     "title": "No organization",
     "description": "You must belong to an organization to view reports."
   },
+  "unavailable": {
+    "message": "Financial data for this period is unavailable or incomplete. The figures are hidden.",
+    "retry": "Retry"
+  },
   "stats": {
     "revenue": { "title": "Revenue", "salesCount": "{{count}} sales" },
     "transactions": {
@@ -36,10 +40,10 @@
       "noSales": "No sales"
     },
     "expenses": { "title": "Expenses", "count": "{{count}} expenses" },
-    "netResult": {
-      "title": "Net result",
-      "subtitle": "Sales - Expenses",
-      "disclaimer": "Indicative. Does not account for purchase costs."
+    "salesLessExpenses": {
+      "title": "Sales less expenses",
+      "subtitle": "Includes sales on credit.",
+      "disclaimer": "This calculation excludes the cost of goods sold."
     }
   },
   "profitability": {
@@ -63,9 +67,9 @@
       "percentOfPotential": "{{percent}}% of potential revenue",
       "none": "No discounts"
     },
-    "netProfitReal": {
-      "title": "Actual net profit",
-      "subtitle": "Gross margin - Expenses",
+    "operatingResult": {
+      "title": "Estimated operating result",
+      "subtitle": "Gross margin less recorded expenses. Missing costs can overstate the result.",
       "vsSimple": "vs {{amount}} (Revenue - Exp.)",
       "vsSimpleTooltip": "Difference vs. simple calculation (Revenue - Expenses)"
     }
