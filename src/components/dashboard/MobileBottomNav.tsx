@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
-import { ALL_ROLES, FINANCIAL_ROLES, POS_ROLES, MANAGEMENT_ROLES, ADMIN_ROLES, STORE_ROLES, PRODUCT_MANAGEMENT_ROLES, CASH_CLOSING_ACCESS_ROLES } from "@/types";
+import { ALL_ROLES, FINANCIAL_ROLES, POS_ROLES, MANAGEMENT_ROLES, ADMIN_ROLES, STORE_ROLES, PRODUCT_MANAGEMENT_ROLES, CASH_CLOSING_ACCESS_ROLES, SALE_RETURN_ROLES } from "@/types";
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -28,6 +28,7 @@ import {
   Store,
   GitMerge,
   Package as PackageIcon,
+  RotateCcw,
   CreditCard,
   Sparkles,
   BarChart3 as AnalyticsIcon,
@@ -81,6 +82,12 @@ const moreNavItems: BottomNavItem[] = [
     href: "/dashboard/customers",
     icon: Users,
     roles: POS_ROLES,
+  },
+  {
+    name: "Retours",
+    href: "/dashboard/returns",
+    icon: RotateCcw,
+    roles: SALE_RETURN_ROLES,
   },
   {
     name: "Dépenses",

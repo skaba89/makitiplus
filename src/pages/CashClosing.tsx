@@ -72,6 +72,7 @@ interface CashSummary {
   by_seller: { user_id: string; total: number; count: number }[] | null;
   cash_expenses: number;
   total_expenses: number;
+  cash_refunds?: number;
   expected_cash: number;
   actual_cash: number | null;
   cash_difference: number | null;
@@ -388,6 +389,7 @@ export default function CashClosing() {
       <table><thead><tr><th>${t("print.paymentMethodColumn")}</th><th>${t("print.amountColumn")}</th></tr></thead><tbody>${itemsHtml}</tbody></table>
       <div class="total">${t("print.totalSalesLabel")} : ${formatPrice(mySummary.total_sales)}</div>
       <div class="total">${t("print.expensesLabel")} : ${formatPrice(mySummary.total_expenses)}</div>
+      ${(mySummary.cash_refunds ?? 0) > 0 ? `<div class="total">${t("print.cashRefundsLabel")} : ${formatPrice(mySummary.cash_refunds ?? 0)}</div>` : ""}
       <div class="total">${t("print.expectedCashLabel")} : ${formatPrice(mySummary.expected_cash)}</div>
       ${mySummary.actual_cash !== null ? `<div class="total">${t("print.actualCashLabel")} : ${formatPrice(mySummary.actual_cash)}</div>
       <div class="ecart" style="background:${mySummary.cash_difference === 0 ? "#d4edda" : (mySummary.cash_difference ?? 0) > 0 ? "#fff3cd" : "#f8d7da"};">
@@ -633,6 +635,12 @@ ${mySummary.notes ? t("whatsapp.notesLine", { notes: mySummary.notes }) : ""}
                     <p className="text-xs text-muted-foreground">{t("currentSession.expenses")}</p>
                     <p className="font-bold text-destructive tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(mySummary.total_expenses, { showOriginal: isConverted })}</p>
                   </div>
+                  {(mySummary.cash_refunds ?? 0) > 0 && (
+                    <div>
+                      <p className="text-xs text-muted-foreground">{t("currentSession.cashRefunds")}</p>
+                      <p className="font-bold text-destructive tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(mySummary.cash_refunds ?? 0, { showOriginal: isConverted })}</p>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>

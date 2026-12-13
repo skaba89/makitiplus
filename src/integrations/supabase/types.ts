@@ -1959,6 +1959,13 @@ export type Database = {
         }
         Returns: string
       }
+      create_sale_return: {
+        Args: { p_client_request_id: string; p_lines: Json; p_sale_id: string }
+        Returns: Json
+      }
+      find_sale_for_return: { Args: { p_sale_number: string }; Returns: Json }
+      has_sale_return_permission: { Args: { p_organization_id: string }; Returns: boolean }
+      list_sale_returns: { Args: { p_limit?: number }; Returns: Json }
       create_sale_with_limit: {
         Args: {
           p_amount_paid?: number
