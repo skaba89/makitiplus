@@ -51,7 +51,7 @@ const escapeCSV = (value: string | number | boolean | null | undefined): string 
   if (value === null || value === undefined) return "";
   const str = String(value);
   // Escape quotes and wrap in quotes if contains comma, quote, or newline
-  if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+  if (/[,"\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
@@ -128,11 +128,12 @@ export const exportProductsToCSV = (products: ProductExportRow[], currencySymbol
   ];
 
   const rows = products.map((product) => {
-    const costPrice = Number(product.cost_price || 0);
-    const margin = costPrice > 0 ? product.price - costPrice : 0;
-    const marginPct = costPrice > 0 ? Math.round((margin / product.price) * 100) : 0;
+    const costPrice = product.cost_price;
+    // Follow ProductList: a zero purchase price is exported, but does not establish a margin.
+    const margin = costPrice !== null && costPrice > 0 ? product.price - costPrice : null;
+    const marginPct = margin !== null && product.price > 0 ? Math.round((margin / product.price) * 100) : null;
     const stockValueSale = product.price * product.stock_quantity;
-    const stockValueCost = costPrice * product.stock_quantity;
+    const stockValueCost = costPrice === null ? null : costPrice * product.stock_quantity;
     const expiryDate = product.expiry_date
       ? format(new Date(product.expiry_date), "dd/MM/yyyy", { locale: fr })
       : "-";
@@ -142,16 +143,16 @@ export const exportProductsToCSV = (products: ProductExportRow[], currencySymbol
       escapeCSV(product.category || "-"),
       escapeCSV(product.barcode || "-"),
       escapeCSV(product.price),
-      escapeCSV(product.cost_price || "-"),
-      escapeCSV(costPrice > 0 ? margin : "-"),
-      escapeCSV(costPrice > 0 ? `${marginPct}%` : "-"),
+      escapeCSV(costPrice ?? "-"),
+      escapeCSV(margin ?? "-"),
+      escapeCSV(marginPct === null ? "-" : `${marginPct}%`),
       escapeCSV(product.stock_quantity),
-      escapeCSV(product.min_stock_alert || "-"),
+      escapeCSV(product.min_stock_alert ?? "-"),
       escapeCSV(product.unit || "unité"),
       escapeCSV(product.is_active ? "Oui" : "Non"),
       escapeCSV(expiryDate),
       escapeCSV(stockValueSale),
-      escapeCSV(costPrice > 0 ? stockValueCost : "-"),
+      escapeCSV(stockValueCost ?? "-"),
     ].join(",");
   });
 
