@@ -5,7 +5,7 @@
  * - Offline indicator appears when network drops
  * - Offline banner shows with pending changes count
  * - POS remains usable offline (cached products)
- * - Offline fallback page for uncached routes
+ * - Offline navigation to an unvisited route and the precached fallback
  * - Sales are queued locally when offline
  * - Auto-sync triggers when coming back online
  * - Retry button for failed mutations
@@ -89,36 +89,42 @@ test.describe("Offline Mode — Full Cycle", () => {
     });
   });
 
-  test("offline fallback page loads for uncached routes", async ({ page, context }) => {
-    // First, load the app online so the shell is cached
-    await page.goto("/auth");
-    await page.waitForLoadState("networkidle");
+  test.describe("Offline navigation", () => {
+    test.describe.configure({ retries: 0 });
 
-    // Go offline
-    await context.setOffline(true);
-    await page.evaluate(() => {
-      window.dispatchEvent(new Event("offline"));
+    test.beforeEach(async ({ page }) => {
+      await page.goto("/auth");
+      await expect(page.locator("#login-email")).toBeVisible();
+      await expect.poll(
+        () => page.evaluate(() => navigator.serviceWorker?.controller?.state),
+        { message: "A production preview with an active service worker is required" },
+      ).toBe("activated");
     });
 
-    // Try to navigate to a lazy-loaded route that hasn't been visited yet
-    // The chunk may not be cached, so we should see the offline fallback
-    await page.goto("/dashboard/reports").catch(() => {
-      // Navigation may fail if chunk can't load — expected in offline mode
-    });
+    for (const path of ["/dashboard/reports", "/offline.html"]) {
+      test(`service worker serves ${path} offline`, async ({ page, context }) => {
+        await context.setOffline(true);
+        try {
+          const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+          expect(response?.ok()).toBe(true);
+          expect(response?.fromServiceWorker()).toBe(true);
+          expect(await page.evaluate(() => navigator.onLine)).toBe(false);
 
-    // Either the page loads (was cached) or the fallback appears
-    const hasFallback = await page.getByText(/indisponible hors.ligne/i).isVisible().catch(() => false);
-    const hasReportsPage = await page.getByText(/rapport|reports/i).isVisible().catch(() => false);
-    const hasAuthPage = await page.getByText(/connexion/i).isVisible().catch(() => false);
-
-    // One of these should be visible — the app shouldn't crash
-    expect(hasFallback || hasReportsPage || hasAuthPage).toBe(true);
-
-    // Restore
-    await context.setOffline(false);
-    await page.evaluate(() => {
-      window.dispatchEvent(new Event("online"));
-    });
+          if (path === "/offline.html") {
+            await expect(page.getByRole("heading", { name: "Vous êtes hors-ligne" })).toBeVisible();
+            await expect(page.getByRole("button", { name: "Réessayer" })).toBeVisible();
+          } else {
+            // Anonymous visitors should see the sign-in form or an explicit offline screen.
+            const fallback = page.getByRole("heading", {
+              name: /^(Page indisponible hors-ligne|Vous êtes hors-ligne)$/i,
+            });
+            await expect(page.locator("#login-email").or(fallback)).toBeVisible();
+          }
+        } finally {
+          await context.setOffline(false);
+        }
+      });
+    }
   });
 
   test("POS search input works offline with cached data", async ({ page, context }) => {
