@@ -16,6 +16,8 @@ import frProducts from "./locales/fr/products.json";
 import enProducts from "./locales/en/products.json";
 import frCategories from "./locales/fr/categories.json";
 import enCategories from "./locales/en/categories.json";
+import frReminders from "./locales/fr/reminders.json";
+import enReminders from "./locales/en/reminders.json";
 import frCustomers from "./locales/fr/customers.json";
 import enCustomers from "./locales/en/customers.json";
 import frSuppliers from "./locales/fr/suppliers.json";
@@ -48,5 +50,8 @@ i18n.use(initReactI18next).init({
     escapeValue: false, // React échappe déjà le JSX
   },
 });
+
+i18n.addResourceBundle("fr", "reminders", frReminders);
+i18n.addResourceBundle("en", "reminders", enReminders);
 
 export default i18n;

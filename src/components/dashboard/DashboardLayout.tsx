@@ -24,6 +24,7 @@ import {
   Shield,
   GitMerge,
   MonitorSmartphone,
+  CalendarClock,
   Truck,
   BarChart3 as AnalyticsIcon,
   CreditCard,
@@ -48,6 +49,7 @@ import { OfflineIndicator, OfflineBanner } from "@/components/ui/offline-indicat
 import { PWAInstallPrompt } from "@/components/ui/pwa-install-prompt";
 import { StoreSwitcher } from "@/components/shared/StoreSwitcher";
 import { useDemo } from "@/contexts/DemoContext";
+import { useTranslation } from "react-i18next";
 import { useStore } from "@/contexts/StoreContext";
 import { Badge } from "@/components/ui/badge";
 
@@ -70,6 +72,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [navigationSearch, setNavigationSearch] = useState("");
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const { isDemo } = useDemo();
+  const { t } = useTranslation("reminders");
 
   // Use current store name (from StoreContext) with fallback to settings + branding
   // Priorité : currentStore.name > settings.store_name > branding.appName
@@ -152,6 +155,12 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       href: "/dashboard/customers",
       icon: Users,
       roles: POS_ROLES,
+    },
+    {
+      name: t("nav"),
+      href: "/dashboard/reminders",
+      icon: CalendarClock,
+      roles: FINANCIAL_ROLES,
     },
     {
       name: "Fournisseurs",
