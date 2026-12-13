@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, memo } from "react";
 import { ReorderEstimateDialog } from "./ReorderEstimateDialog";
 import { WholesaleEstimateDialog } from "./WholesaleEstimateDialog";
@@ -63,6 +64,7 @@ const daysUntilExpiry = (expiryDate: string | null): number | null => {
 };
 
 export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, onStockHistory }: ProductListProps) => {
+  const { t } = useTranslation("products");
   useCurrency();
   const { formatDisplayPrice, isConverted } = useDisplayCurrency();
   const [labelProduct, setLabelProduct] = useState<Product | null>(null);
@@ -72,6 +74,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-3 sm:gap-4">
       {products.map((product) => {
+        const actionLabel = (label: string) => `${label} — ${product.name}`;
         const isLowStock =
           product.min_stock_alert && product.stock_quantity <= product.min_stock_alert;
         const isOutOfStock = product.stock_quantity <= 0;
@@ -190,36 +193,53 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
                   variant="default"
                   size="sm"
                   className="flex-1 min-w-0 h-auto min-h-10 whitespace-normal gap-1"
+                  aria-label={actionLabel(t("cardActions.stock"))}
                   onClick={() => onStockAdjust(product)}
                 >
                   <Warehouse className="h-3.5 w-3.5" />
-                  Gérer le stock
+                  {t("cardActions.stock")}
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
                   className="gap-1"
                   onClick={() => onStockHistory(product)}
-                  aria-label={`Historique stock ${product.name}`}
+                  aria-label={actionLabel(t("cardActions.history"))}
                 >
                   <History className="h-3.5 w-3.5" />
                 </Button>
               </div>
 
               {isActive && (
-                <Button variant="outline" size="sm" className="w-full mb-2 h-auto min-h-10 whitespace-normal px-2 text-xs" aria-label="Estimer le réapprovisionnement" onClick={() => setReorderProduct(product)}>
-                  Réapprovisionnement
-                </Button>
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full mb-2 h-auto min-h-10 whitespace-normal px-2 text-xs"
+                    aria-label={actionLabel(t("cardActions.reorder"))}
+                    onClick={() => setReorderProduct(product)}
+                  >
+                    {t("cardActions.reorder")}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full mb-2 h-auto min-h-10 whitespace-normal px-2 text-xs"
+                    aria-label={actionLabel(t("cardActions.wholesale"))}
+                    onClick={() => setWholesaleProduct(product)}
+                  >
+                    {t("cardActions.wholesale")}
+                  </Button>
+                </>
               )}
-              {isActive && <Button variant="outline" size="sm" className="w-full mb-2 h-auto min-h-10 whitespace-normal px-2 text-xs" aria-label="Estimer une vente en gros" onClick={() => setWholesaleProduct(product)}>Vente en gros</Button>}
               {/* Edit / Delete buttons */}
               <div className="grid grid-cols-3 gap-2">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setLabelProduct(product)}
-                  aria-label="Imprimer l'étiquette code-barres"
-                  title="Imprimer l'étiquette code-barres"
+                  aria-label={actionLabel(t("cardActions.print"))}
+                  title={t("cardActions.print")}
                 >
                   <Printer className="h-4 w-4" />
                 </Button>
@@ -227,8 +247,8 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
                   variant="outline"
                   size="sm"
                   className="min-w-0"
-                  aria-label="Modifier le produit"
-                  title="Modifier le produit"
+                  aria-label={actionLabel(t("cardActions.edit"))}
+                  title={t("cardActions.edit")}
                   onClick={() => onEdit(product)}
                 >
                   <Edit className="h-4 w-4" />
@@ -238,7 +258,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
                   size="sm"
                   className="text-destructive"
                   onClick={() => onDelete(product.id)}
-                  aria-label="Supprimer le produit"
+                  aria-label={actionLabel(t("cardActions.delete"))}
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>

@@ -1,6 +1,15 @@
 {
   "title": "Products",
   "subtitle": "Manage your product inventory",
+  "cardActions": {
+    "stock": "Manage stock",
+    "history": "Stock history",
+    "reorder": "Reorder",
+    "wholesale": "Wholesale",
+    "print": "Print barcode label",
+    "edit": "Edit product",
+    "delete": "Delete product"
+  },
   "actions": {
     "importCsv": "Import CSV",
     "export": "Export",
