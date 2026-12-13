@@ -842,7 +842,7 @@ const Reports = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {supplierReport && supplierReport.length > 0 ? (
+                {supplierReportError ? null : supplierReport && supplierReport.length > 0 ? (
                   <div className="overflow-x-auto">
                     <Table>
                       <TableHeader>
