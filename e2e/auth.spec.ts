@@ -18,7 +18,7 @@ test.describe("Authentication", () => {
 
     // Should have email and password inputs
     await expect(page.getByLabel(/email/i)).toBeVisible();
-    await expect(page.getByLabel(/mot de passe|password/i)).toBeVisible();
+    await expect(page.getByLabel(/^(?:mot de passe|password)$/i)).toBeVisible();
 
     // Should have a submit button
     await expect(
@@ -36,7 +36,7 @@ test.describe("Authentication", () => {
     await page.goto("/auth");
 
     await page.getByLabel(/email/i).fill("invalid@test.com");
-    await page.getByLabel(/mot de passe|password/i).fill("wrongpassword123");
+    await page.getByLabel(/^(?:mot de passe|password)$/i).fill("wrongpassword123");
     await page
       .getByRole("button", { name: /connexion|se connecter|login/i })
       .click();

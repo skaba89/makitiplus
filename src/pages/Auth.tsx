@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Store, User, Phone, Mail, Lock, Shield, KeyRound, CheckCircle2 } from "lucide-react";
+import { Loader2, Store, User, Phone, Mail, Lock, Shield, KeyRound, CheckCircle2, Eye, EyeOff, Package, ReceiptText, BarChart3 } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { PasswordStrengthMeter } from "@/components/users/PasswordStrengthMeter";
@@ -72,6 +72,7 @@ const Auth = () => {
   const resetToken = searchParams.get("reset_token");
 
   const [isLoading, setIsLoading] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [activeTab, setActiveTab] = useState("login");
   const [adminExists, setAdminExists] = useState<boolean | null>(null);
 
@@ -318,7 +319,7 @@ const Auth = () => {
                         type="password"
                         value={resetPwd}
                         onChange={(e) => setResetPwd(e.target.value)}
-                        className="pl-10"
+                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
                         placeholder={t("reset.newPasswordPlaceholder")}
                         required
                         autoComplete="new-password"
@@ -335,7 +336,7 @@ const Auth = () => {
                         type="password"
                         value={resetPwd2}
                         onChange={(e) => setResetPwd2(e.target.value)}
-                        className="pl-10"
+                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
                         required
                         autoComplete="new-password"
                       />
@@ -371,58 +372,85 @@ const Auth = () => {
   }
 
   return (
-    <main className="min-h-screen bg-background grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <aside aria-hidden="true" className="hidden lg:flex flex-col justify-between bg-foreground text-background p-12 xl:p-16 relative overflow-hidden">
+    <main className="min-h-[100svh] overflow-x-hidden bg-[#F5F8F6] text-[#102C26] lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(25rem,0.92fr)]">
+      <aside aria-labelledby="auth-brand-headline" className="relative hidden min-h-[100svh] flex-col justify-between overflow-hidden bg-[#102C26] px-10 py-10 text-white lg:flex xl:px-16 xl:py-12">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_12%,rgba(4,120,87,0.42),transparent_44%),radial-gradient(ellipse_at_90%_88%,rgba(199,162,91,0.16),transparent_36%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-48 top-1/4 h-[36rem] w-[36rem] rounded-full border border-white/[0.07]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-28 top-[31%] h-[26rem] w-[26rem] rounded-full border border-white/[0.06]" />
         <div className="relative z-10 flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-primary-foreground font-bold text-2xl">M</div>
-          <span className="text-xl font-semibold tracking-tight">MakitiPlus</span>
-        </div>
-        <div className="relative z-10 max-w-md space-y-8">
-          <Store className="h-16 w-16 opacity-80" strokeWidth={1.25} />
-          <p className="text-4xl xl:text-5xl font-semibold leading-tight tracking-tight">{t("tagline")}</p>
-          <div className="h-1 w-20 rounded-full bg-primary" />
-        </div>
-        <p className="relative z-10 text-sm opacity-80">DSIG Consulting</p>
-        <div className="absolute -bottom-48 -right-32 w-[32rem] h-[32rem] rounded-full border border-current opacity-10" />
-        <div className="absolute -bottom-32 -right-16 w-[24rem] h-[24rem] rounded-full border border-current opacity-10" />
-      </aside>
-      <section className="flex items-center justify-center px-5 py-10 sm:px-10 lg:py-16">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-hero-gradient flex items-center justify-center mx-auto mb-4">
-            <span className="text-3xl font-bold text-primary-foreground">M</span>
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#047857] text-2xl font-bold text-white shadow-lg shadow-black/15">M</div>
+          <div>
+            <span className="block text-lg font-semibold tracking-tight">MakitiPlus</span>
+            <span className="block text-[11px] uppercase tracking-[0.18em] text-white/55">DSIG Consulting</span>
           </div>
-          <h1 className="text-2xl font-bold">
-            Makiti<span className="text-gradient">Plus</span>
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            {t("tagline")}
-          </p>
+        </div>
+        <div className="relative z-10 my-14 max-w-2xl space-y-8">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium tracking-wide text-white/80">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#C7A25B]" />
+            {t("workspaceLabel")}
+          </div>
+          <div className="space-y-4">
+            <h1 id="auth-brand-headline" className="max-w-xl text-4xl font-semibold leading-[1.12] tracking-tight xl:text-[3.4rem]">{t("heroHeadline")}</h1>
+            <p className="max-w-lg text-base leading-7 text-white/70 xl:text-lg">{t("heroDescription")}</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.055] p-4">
+              <ReceiptText aria-hidden="true" className="mb-3 h-5 w-5 text-[#D8BD81]" />
+              <p className="text-sm font-semibold">{t("featureSales")}</p>
+              <p className="mt-1 text-xs leading-5 text-white/60">{t("featureSalesDescription")}</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.055] p-4">
+              <Package aria-hidden="true" className="mb-3 h-5 w-5 text-[#D8BD81]" />
+              <p className="text-sm font-semibold">{t("featureStock")}</p>
+              <p className="mt-1 text-xs leading-5 text-white/60">{t("featureStockDescription")}</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.055] p-4">
+              <BarChart3 aria-hidden="true" className="mb-3 h-5 w-5 text-[#D8BD81]" />
+              <p className="text-sm font-semibold">{t("featureReports")}</p>
+              <p className="mt-1 text-xs leading-5 text-white/60">{t("featureReportsDescription")}</p>
+            </div>
+          </div>
+        </div>
+        <div className="relative z-10 flex items-center justify-between gap-4 border-t border-white/10 pt-5 text-xs text-white/55">
+          <span>DataSphere Innovation Guinée</span>
+          <span className="text-right">Conakry · Guinée</span>
+        </div>
+      </aside>
+      <section className="relative flex min-h-[100svh] min-w-0 items-center justify-center px-4 py-8 sm:px-8 sm:py-12 lg:px-12 xl:px-16">
+      <div className="w-full max-w-[30rem]">
+        <div className="mb-8 flex items-center justify-between gap-4 lg:hidden">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#047857] text-xl font-bold text-white shadow-md shadow-emerald-950/15">M</div>
+            <div>
+              <h1 className="text-lg font-semibold tracking-tight text-[#102C26]">MakitiPlus</h1>
+              <p className="text-[11px] uppercase tracking-[0.14em] text-[#64756F]">DSIG Consulting</p>
+            </div>
+          </div>
+          <span className="rounded-full border border-emerald-950/10 bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#35675A]">{t("workspaceLabel")}</span>
         </div>
 
-        <Card className="card-elevated">
-          <CardHeader className="text-center pb-2">
-            <CardTitle>{t("welcome")}</CardTitle>
-            <CardDescription>
+        <Card className="overflow-hidden rounded-3xl border border-emerald-950/10 bg-white shadow-[0_24px_70px_-38px_rgba(16,44,38,0.38)]">
+          <CardHeader className="px-6 pb-3 pt-7 text-left sm:px-8 sm:pt-8">
+            <CardTitle className="text-2xl font-semibold tracking-tight text-[#102C26]">{t("welcome")}</CardTitle>
+            <CardDescription className="mt-1 text-sm leading-6 text-[#687A73]">
               {adminExists === false
                 ? t("welcomeSuperAdminDesc")
                 : t("welcomeLoginDesc")}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-6 pb-7 sm:px-8 sm:pb-8">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className={`grid w-full mb-6 ${adminExists === false ? "grid-cols-2" : "grid-cols-1"}`}>
-                <TabsTrigger value="login">{t("tabs.login")}</TabsTrigger>
+              <TabsList className={`mb-6 grid h-12 w-full rounded-xl bg-[#F1F5F2] p-1 ${adminExists === false ? "grid-cols-2" : "grid-cols-1"}`}>
+                <TabsTrigger className="rounded-lg text-sm font-medium text-[#687A73] data-[state=active]:bg-white data-[state=active]:text-[#102C26] data-[state=active]:shadow-sm" value="login">{t("tabs.login")}</TabsTrigger>
                 {adminExists === false && (
-                  <TabsTrigger value="signup">{t("tabs.signup")}</TabsTrigger>
+                  <TabsTrigger className="rounded-lg text-sm font-medium text-[#687A73] data-[state=active]:bg-white data-[state=active]:text-[#102C26] data-[state=active]:shadow-sm" value="signup">{t("tabs.signup")}</TabsTrigger>
                 )}
               </TabsList>
 
               <TabsContent value="login">
-                <form onSubmit={handleLogin} className="space-y-4">
+                <form onSubmit={handleLogin} className="space-y-5">
                   <div className="space-y-2">
-                    <Label htmlFor="login-email">{t("fields.email")}</Label>
+                    <Label className="text-sm font-medium text-[#294B40]" htmlFor="login-email">{t("fields.email")}</Label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
@@ -434,32 +462,40 @@ const Auth = () => {
                         placeholder={t("placeholders.email")}
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
-                        className="pl-10"
+                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
                         required
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="login-password">{t("fields.password")}</Label>
+                    <Label className="text-sm font-medium text-[#294B40]" htmlFor="login-password">{t("fields.password")}</Label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="login-password"
                         autoComplete="current-password"
-                        type="password"
+                        type={showLoginPassword ? "text" : "password"}
                         placeholder={t("placeholders.password")}
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
-                        className="pl-10"
+                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 pr-12 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
                         required
                       />
+                      <button
+                        type="button"
+                        onClick={() => setShowLoginPassword((visible) => !visible)}
+                        aria-label={showLoginPassword ? t("hidePassword") : t("showPassword")}
+                        className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#687A73] transition-colors hover:bg-[#F1F5F2] hover:text-[#102C26] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#047857]"
+                      >
+                        {showLoginPassword ? <EyeOff aria-hidden="true" className="h-4 w-4" /> : <Eye aria-hidden="true" className="h-4 w-4" />}
+                      </button>
                     </div>
                   </div>
 
                   <Button
                     type="submit"
-                    className="w-full"
+                    className="h-12 w-full rounded-xl bg-[#047857] text-sm font-semibold text-white shadow-lg shadow-emerald-900/15 transition-all hover:bg-[#036B4D] hover:shadow-xl focus-visible:ring-2 focus-visible:ring-[#047857] focus-visible:ring-offset-2"
                     size="lg"
                     disabled={isLoading}
                   >
@@ -476,7 +512,7 @@ const Auth = () => {
               </TabsContent>
 
               <TabsContent value="signup">
-                <form onSubmit={handleSignup} className="space-y-4">
+                <form onSubmit={handleSignup} className="space-y-5">
                   <div className="space-y-2">
                     <Label htmlFor="signup-email">{t("fields.email")}</Label>
                     <div className="relative">
@@ -488,7 +524,7 @@ const Auth = () => {
                         placeholder={t("placeholders.email")}
                         value={signupEmail}
                         onChange={(e) => setSignupEmail(e.target.value)}
-                        className="pl-10"
+                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
                         required
                       />
                     </div>
@@ -505,7 +541,7 @@ const Auth = () => {
                         placeholder={t("placeholders.password")}
                         value={signupPassword}
                         onChange={(e) => setSignupPassword(e.target.value)}
-                        className="pl-10"
+                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
                         required
                       />
                     </div>
@@ -521,7 +557,7 @@ const Auth = () => {
                         placeholder={t("placeholders.businessName")}
                         value={businessName}
                         onChange={(e) => setBusinessName(e.target.value)}
-                        className="pl-10"
+                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
                         required
                       />
                     </div>
@@ -537,7 +573,7 @@ const Auth = () => {
                         placeholder={t("placeholders.ownerName")}
                         value={ownerName}
                         onChange={(e) => setOwnerName(e.target.value)}
-                        className="pl-10"
+                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
                         required
                       />
                     </div>
@@ -554,7 +590,7 @@ const Auth = () => {
                         placeholder={t("placeholders.phone")}
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        className="pl-10"
+                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
                       />
                     </div>
                   </div>
@@ -568,7 +604,7 @@ const Auth = () => {
 
                   <Button
                     type="submit"
-                    className="w-full"
+                    className="h-12 w-full rounded-xl bg-[#047857] text-sm font-semibold text-white shadow-lg shadow-emerald-900/15 transition-all hover:bg-[#036B4D] focus-visible:ring-2 focus-visible:ring-[#047857] focus-visible:ring-offset-2"
                     size="lg"
                     disabled={isLoading}
                   >
@@ -587,7 +623,7 @@ const Auth = () => {
           </CardContent>
         </Card>
 
-        <p className="text-center text-sm text-muted-foreground mt-6">
+        <p className="mx-auto mt-6 max-w-sm text-center text-xs leading-5 text-[#718078]">
           {t("termsNotice")}
         </p>
       </div>
