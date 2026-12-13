@@ -83,3 +83,52 @@ test("POS cards and a large GNF cart total stay usable across viewport widths", 
     });
   }
 });
+
+test("a temporary catalogue API failure is visible and can be retried", async ({ page }) => {
+  await openAdminPage(page, "/dashboard/products", false, products, { failFirstProductRequests: 4 });
+
+  const notice = page.getByRole("alert");
+  await expect(notice).toBeVisible({ timeout: 20_000 });
+  await expect(notice).toContainText(/données n'ont pas pu être chargées/i);
+  await page.screenshot({ path: "test-results/g20-storefront-data-error.png", fullPage: true });
+  await page.getByRole("button", { name: "Réessayer" }).click();
+  await expect(page.getByTestId(`catalog-product-card-${products[0].id}`)).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("core business pages render at phone, tablet, and desktop sizes", async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
+  await openAdminPage(page, "/dashboard", false, products);
+
+  const pages = [
+    ["dashboard", "/dashboard"],
+    ["pos", "/dashboard/pos"],
+    ["products", "/dashboard/products"],
+    ["categories", "/dashboard/categories"],
+    ["customers", "/dashboard/customers"],
+    ["suppliers", "/dashboard/suppliers"],
+    ["expenses", "/dashboard/expenses"],
+    ["reports", "/dashboard/reports"],
+    ["settings", "/dashboard/settings"],
+  ] as const;
+  const viewports = [390, 768, 1440];
+
+  for (const [pageName, path] of pages) {
+    await page.evaluate((target) => {
+      history.pushState({}, "", target);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }, path);
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.locator("#main-content")).toBeVisible();
+    await expect(page.locator("#main-content h1").first()).toBeVisible({ timeout: 20_000 });
+
+    for (const width of viewports) {
+      await page.setViewportSize({ width, height: 900 });
+      await expectNoHorizontalOverflow(page);
+      await page.screenshot({
+        path: testInfo.outputPath(`g20-page-${pageName}-${width}-${testInfo.project.name}.png`),
+        fullPage: true,
+      });
+    }
+  }
+});
