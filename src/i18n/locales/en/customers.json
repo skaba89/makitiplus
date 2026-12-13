@@ -79,7 +79,11 @@
   },
   "history": {
     "title": "Credit history",
-    "limit": "50 most recent entries at most.",
+    "loaded_one": "{{count}} entry displayed.",
+    "loaded_other": "{{count}} entries displayed, newest first.",
+    "older": "Show older entries",
+    "olderError": "Could not load older entries.",
+    "retry": "Retry",
     "loading": "Loading credit…",
     "empty": "No credit movement recorded.",
     "credit": "Credit",
