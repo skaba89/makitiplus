@@ -45,3 +45,11 @@ Le rafraîchissement est automatique toutes les 30 secondes ; le bouton **Actual
 **Puis-je voir les appareils individuellement ?** La vue consolidée est volontairement par magasin (somme des appareils vivants). Pour le détail d'une opération précise, utilisez **Ventes offline** sur l'appareil concerné.
 
 **Un vendeur peut-il voir cet écran ?** Non : la navigation et la route sont réservées aux rôles de gestion (manager et admin), comme l'écran Ventes offline. Les données restent de toute façon limitées à votre organisation — un manager ne voit jamais les magasins d'une autre organisation.
+
+## Vérifier la file locale sur cet appareil
+
+Sur **Ventes offline**, attendez la fin de la lecture. Le compteur concerne le compte et l’organisation actifs sur cet appareil. Si la lecture échoue, les anciennes lignes sont masquées et les actions d’export et de synchronisation sont indisponibles sur cet écran. **Ne videz pas les données du navigateur.** Utilisez **Actualiser**. Seule une lecture réussie permet de confirmer que la file locale est vide.
+
+## Check the local queue on this device
+
+On **Offline sales on this device**, wait for the queue to load. The count applies to the current account and organization on this device. If the read fails, previous rows are hidden and export and synchronization are unavailable on this screen. **Do not clear browser data.** Select **Refresh**. Only a successful read can confirm that the local queue is empty.

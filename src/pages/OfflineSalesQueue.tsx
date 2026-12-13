@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
@@ -14,30 +14,53 @@ import { useTranslation } from "react-i18next";
 export default function OfflineSalesQueue() {
   const { user, profile, userRole } = useAuth();
   const { effectiveOrgId } = useOrgSelector();
-  const { isOnline, isSyncing, triggerSync } = useOnlineStatus();
   const { i18n } = useTranslation();
   const en = i18n.language.toLowerCase().startsWith("en");
   const orgId = effectiveOrgId || profile?.organization_id;
-  const [rows, setRows] = useState<QueuedMutation[]>([]);
+  if (!userRole || !MANAGEMENT_ROLES.includes(userRole)) {
+    return <DashboardLayout><p role="alert">{en ? "Access restricted." : "Accès restreint."}</p></DashboardLayout>;
+  }
+
+  return (
+    <DashboardLayout>
+      {user?.id && orgId ? (
+        <LocalQueue key={JSON.stringify([user.id, orgId])} userId={user.id} orgId={orgId} en={en} />
+      ) : (
+        <p role="status">{en ? "Account or organization unavailable." : "Compte ou organisation indisponible."}</p>
+      )}
+    </DashboardLayout>
+  );
+}
+
+// Remount on account or organization change so even an in-flight read from
+// the previous scope cannot populate the new screen or its CSV export.
+function LocalQueue({ userId, orgId, en }: { userId: string; orgId: string; en: boolean }) {
+  const { isOnline, isSyncing, triggerSync } = useOnlineStatus();
+  const latestRead = useRef(0);
+  const [snapshot, setSnapshot] = useState<QueuedMutation[] | null>(null);
+  const rows = snapshot ?? [];
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(async () => {
-    if (!user?.id || !orgId) { setRows([]); return; }
+    const request = ++latestRead.current;
     try {
       const all = await getPendingMutations();
+      if (request !== latestRead.current) return;
       // IndexedDB belongs to the physical browser. Never display another
       // account's local entries after sign-out or organization switching.
-      setRows(all.filter((m) =>
+      setSnapshot(all.filter((m) =>
         m.operation === "RPC" &&
         (m.rpcName === "create_sale_with_limit" || m.rpcName === "create_credit_sale_atomic" || m.rpcName === "increment_customer_credit_by_phone") &&
-        m.userId === user.id && m.organizationId === orgId
+        m.userId === userId && m.organizationId === orgId
       ));
       setError(null);
     } catch {
+      if (request !== latestRead.current) return;
+      setSnapshot(null);
       setError(en ? "Unable to read local storage. Do not clear browser data." : "Lecture du stockage local impossible. Ne videz pas les données du navigateur.");
     }
-  }, [user?.id, orgId, en]);
+  }, [userId, orgId, en]);
 
   useEffect(() => {
     void refresh();
@@ -45,12 +68,8 @@ export default function OfflineSalesQueue() {
     return () => window.clearInterval(interval);
   }, [refresh]);
 
-  if (!userRole || !MANAGEMENT_ROLES.includes(userRole)) {
-    return <DashboardLayout><p role="alert">{en ? "Access restricted." : "Accès restreint."}</p></DashboardLayout>;
-  }
-
   const retryOne = async (row: QueuedMutation) => {
-    if (!user?.id || !orgId || !isOnline || busy || isSyncing) return;
+    if (!isOnline || busy || isSyncing) return;
     const stockReview = isStockConflict(row);
     if (stockReview && !window.confirm(en
       ? "Stock conflict: confirm you have checked the physical inventory and corrected the stock. Retrying never permits negative stock. Continue?"
@@ -60,7 +79,7 @@ export default function OfflineSalesQueue() {
     try {
       // Identity and organization checked again in IndexedDB. Only a manager
       // who explicitly confirms review may retry a stock-conflicted sale.
-      const rearmed = await rearmOneFailedMutation(row.id, user.id, orgId, stockReview);
+      const rearmed = await rearmOneFailedMutation(row.id, userId, orgId, stockReview);
       if (!rearmed) throw new Error("Unable to rearm local entry");
       await triggerSync();
       await refresh();
@@ -84,7 +103,6 @@ export default function OfflineSalesQueue() {
     Date.now() - new Date(m.createdAt).getTime() > 86_400_000
   );
   return (
-    <DashboardLayout>
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold">{en ? "Offline sales on this device" : "Ventes hors ligne de cet appareil"}</h1>
@@ -110,7 +128,7 @@ export default function OfflineSalesQueue() {
         {error && <div role="alert" className="text-destructive">{error}</div>}
         <Card>
           <CardHeader>
-            <CardTitle>{en ? "Local queue" : "File locale"} ({rows.length})</CardTitle>
+            <CardTitle>{en ? "Local queue" : "File locale"}{snapshot !== null && ` (${rows.length})`}</CardTitle>
             <CardDescription>{en
               ? "Never clear site data while a sale is pending. Retrying may also synchronize other pending items."
               : "Ne supprimez jamais les données du navigateur pendant une vente en attente. Réessayer peut aussi synchroniser d'autres opérations en attente."}</CardDescription>
@@ -151,11 +169,11 @@ export default function OfflineSalesQueue() {
                   </td>
                 </tr>)}</tbody>
               </table>
-              {rows.length === 0 && <p className="text-muted-foreground p-4">{en ? "No pending sales on this device." : "Aucune vente en attente sur cet appareil."}</p>}
+              {snapshot === null && !error && <p role="status">{en ? "Reading local queue…" : "Lecture de la file locale…"}</p>}
+              {snapshot?.length === 0 && <p className="text-muted-foreground p-4">{en ? "No pending sales on this device." : "Aucune vente en attente sur cet appareil."}</p>}
             </div>
           </CardContent>
         </Card>
       </div>
-    </DashboardLayout>
   );
 }
