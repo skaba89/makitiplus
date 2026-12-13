@@ -132,7 +132,11 @@ test("core business pages render at phone, tablet, and desktop sizes", async ({ 
     }, path);
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.locator("#main-content")).toBeVisible();
-    await expect(page.locator("#main-content h1").first()).toBeVisible({ timeout: 20_000 });
+    if (pageName === "pos") {
+      await expect(page.getByRole("button", { name: "Vue grille" })).toBeVisible({ timeout: 20_000 });
+    } else {
+      await expect(page.locator("#main-content h1").first()).toBeVisible({ timeout: 20_000 });
+    }
 
     for (const width of viewports) {
       await page.setViewportSize({ width, height: 900 });
