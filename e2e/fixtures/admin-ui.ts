@@ -5,11 +5,18 @@ const orgId = "20000000-0000-4000-8000-000000000001";
 const user = { id: userId, aud: "authenticated", role: "authenticated", email: "ui-fixture@example.invalid", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
 
 /** Browser-only UI fixture. All Supabase requests are intercepted; never writes real data. */
-export async function openAdminPage(page: Page, path: string, demo = false, products: Record<string, unknown>[] = []) {
+export async function openAdminPage(
+  page: Page,
+  path: string,
+  demo = false,
+  products: Record<string, unknown>[] = [],
+  options: { failFirstProductRequests?: number } = {},
+) {
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: userId, exp: expires, role: "authenticated" })}.fixture`;
   const writes: string[] = [];
+  let failedProductRequests = 0;
   await page.route("**/auth/v1/**", async route => {
     const url = new URL(route.request().url());
     const json = url.pathname.endsWith("/token")
@@ -29,6 +36,11 @@ export async function openAdminPage(page: Page, path: string, demo = false, prod
     else if (name === "check_plan_limit") json = { allowed: true, current: 0, limit: null, plan_id: "enterprise" };
     else if (name === "check_account_status") json = { is_active: true };
     else if (name === "products" && request.method() === "GET" && products.length) {
+      if (failedProductRequests < (options.failFirstProductRequests ?? 0)) {
+        failedProductRequests += 1;
+        await route.fulfill({ status: 503, json: { message: "Synthetic temporary data outage" } });
+        return;
+      }
       const rows = products.map(product => ({ ...product, organization_id: orgId }));
       await route.fulfill({ json: rows, headers: { "content-range": `0-${rows.length - 1}/${rows.length}` } });
       return;

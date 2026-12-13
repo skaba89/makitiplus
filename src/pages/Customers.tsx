@@ -113,7 +113,7 @@ const Customers = () => {
   });
 
   // Pagination côté serveur avec recherche + filtre crédit
-  const { data: customers, totalCount, totalPages, isLoading } = usePaginatedQuery<Customer>({
+  const { data: customers, totalCount, totalPages, isLoading, error: customersError, refetch: refetchCustomers } = usePaginatedQuery<Customer>({
     table: "customers",
     select: "*",
     search: searchInput
@@ -302,6 +302,7 @@ const Customers = () => {
 
   return (
     <DashboardLayout>
+      {Boolean(customersError) && <DataErrorNotice onRetry={() => { void refetchCustomers(); }} />}
       {isLoading && !customers ? (
         <CustomersPageSkeleton />
       ) : (
@@ -572,7 +573,7 @@ const Customers = () => {
           </div>
         )}
 
-        {!(customers && customers.length > 0) && !isLoading && (
+        {!(customers && customers.length > 0) && !isLoading && !customersError && (
           <div className="text-center py-12 bg-card rounded-xl border">
             <Users className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-50" />
             <h3 className="text-lg font-medium mb-2">{t("empty.title")}</h3>

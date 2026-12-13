@@ -24,7 +24,9 @@ export function useCategories() {
   const { effectiveOrgId } = useOrgSelector();
 
   return useQuery<Category[]>({
-    queryKey: ["categories", user?.id],
+    // The active organization can become available after authentication. It must
+    // be part of the key so an early empty lookup cannot mask the real result.
+    queryKey: ["categories", user?.id, effectiveOrgId ?? null],
     queryFn: async () => {
       if (!effectiveOrgId) return [];
 
@@ -58,7 +60,7 @@ export function useCategories() {
       if (error) throw error;
       return (data as Category[]) || [];
     },
-    enabled: !!user,
+    enabled: !!user && !!effectiveOrgId,
     staleTime: 60_000, // 1 minute — categories rarely change
   });
 }

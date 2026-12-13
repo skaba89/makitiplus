@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/hooks/useCurrency";
+import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import { useDisplayCurrency } from "@/hooks/useDisplayCurrency";
 import {
   Dialog,
@@ -93,7 +94,7 @@ const Suppliers = () => {
   });
 
   // ─── Récupération des fournisseurs ────────────────────────────────────────
-  const { data: suppliers, isLoading } = useQuery({
+  const { data: suppliers, isLoading, error: suppliersError, refetch: refetchSuppliers } = useQuery({
     queryKey: ["suppliers", user?.id, effectiveOrgId],
     queryFn: async () => {
       let query = supabase
@@ -104,14 +105,14 @@ const Suppliers = () => {
         query = query.eq("organization_id", effectiveOrgId);
       }
       const { data, error } = await query;
-      if (error) return [];
+      if (error) throw error;
       return data as Supplier[];
     },
     enabled: !!user,
   });
 
   // ─── Récupération des produits (pour compter par fournisseur) ─────────────
-  const { data: products } = useQuery({
+  const { data: products, error: supplierProductsError, refetch: refetchSupplierProducts } = useQuery({
     queryKey: ["products", "by-supplier", user?.id, effectiveOrgId],
     queryFn: async () => {
       let query = supabase
@@ -122,7 +123,7 @@ const Suppliers = () => {
         query = query.eq("organization_id", effectiveOrgId);
       }
       const { data, error } = await query;
-      if (error) return [];
+      if (error) throw error;
       return data;
     },
     enabled: !!user,
@@ -300,6 +301,7 @@ const Suppliers = () => {
     (a, b) => a + b,
     0
   );
+  const supplierDataError = suppliersError || supplierProductsError;
 
   return (
     <DashboardLayout>
@@ -321,6 +323,12 @@ const Suppliers = () => {
         }
       >
       <div className="space-y-6">
+        {Boolean(supplierDataError) && (
+          <DataErrorNotice onRetry={() => {
+            if (suppliersError) void refetchSuppliers();
+            if (supplierProductsError) void refetchSupplierProducts();
+          }} />
+        )}
         {/* En-tête */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -358,7 +366,7 @@ const Suppliers = () => {
                   <p className="text-sm text-muted-foreground">
                     {t("stats.activeSuppliers")}
                   </p>
-                  <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{activeSuppliers.length}</p>
+                  <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{suppliersError ? "—" : activeSuppliers.length}</p>
                 </div>
               </div>
             </CardContent>
@@ -373,7 +381,7 @@ const Suppliers = () => {
                   <p className="text-sm text-muted-foreground">
                     {t("stats.productsSupplied")}
                   </p>
-                  <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{totalProductCount}</p>
+                  <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{supplierProductsError ? "—" : totalProductCount}</p>
                 </div>
               </div>
             </CardContent>
@@ -389,7 +397,7 @@ const Suppliers = () => {
                     {t("stats.stockValue")}
                   </p>
                   <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">
-                    {formatDisplayPrice(totalStockValue, { showOriginal: isConverted })}
+                    {supplierProductsError ? "—" : formatDisplayPrice(totalStockValue, { showOriginal: isConverted })}
                   </p>
                 </div>
               </div>
@@ -413,7 +421,7 @@ const Suppliers = () => {
           <div className="flex items-center justify-center py-12">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
           </div>
-        ) : filtered && filtered.length > 0 ? (
+        ) : suppliersError ? null : filtered && filtered.length > 0 ? (
           <Card className="card-elevated min-w-0">
             <CardContent className="p-0">
               <div className="overflow-x-auto">

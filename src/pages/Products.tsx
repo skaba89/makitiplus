@@ -131,6 +131,8 @@ const Products = () => {
     totalCount,
     totalPages,
     isLoading,
+    error: productsError,
+    refetch: refetchProducts,
   } = usePaginatedQuery<ProductWithCategory>({
     table: "products",
     select: "*, categories(name, color, icon)",
@@ -148,7 +150,7 @@ const Products = () => {
   // ── Product stats via RPC hook ──
   const { data: productStats, isError: statsError, refetch: retryStats } = useProductStats();
 
-  const { data: categories } = useCategories();
+  const { data: categories, error: categoriesError, refetch: refetchCategories } = useCategories();
 
   const canModify = userRole !== null && MANAGEMENT_ROLES.includes(userRole);
 
@@ -497,6 +499,7 @@ const Products = () => {
         </div>
 
         {statsError && <DataErrorNotice onRetry={() => { void retryStats(); }} />}
+        {Boolean(categoriesError) && <DataErrorNotice onRetry={() => { void refetchCategories(); }} />}
         {/* Stock alerts banner */}
         {!statsError && (lowStockCount > 0 || outOfStockCount > 0) && (
           <div className="flex items-start gap-3 p-3 bg-warning/10 border border-warning/20 rounded-lg">
@@ -599,9 +602,10 @@ const Products = () => {
         )}
 
         {/* Products List */}
+        {Boolean(productsError) && <DataErrorNotice onRetry={() => { void refetchProducts(); }} />}
         {isLoading ? (
           <ProductsPageSkeleton />
-        ) : paginatedProducts && paginatedProducts.length > 0 ? (
+        ) : productsError ? null : paginatedProducts && paginatedProducts.length > 0 ? (
           <ProductList
             products={paginatedProducts}
             onEdit={handleEdit}
