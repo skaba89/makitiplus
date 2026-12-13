@@ -522,7 +522,7 @@ const Reports = () => {
               <CardTitle>{t("charts.salesEvolution")}</CardTitle>
             </CardHeader>
             <CardContent>
-              <ChartContainer config={chartConfig} className="h-[220px] sm:h-[300px]">
+              <ChartContainer config={chartConfig} className="h-[220px] w-full min-w-0 max-w-full sm:h-[300px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={dailySalesData}>
                     <XAxis dataKey="date" />
@@ -546,7 +546,7 @@ const Reports = () => {
             </CardHeader>
             <CardContent>
               {paymentDistribution.length > 0 ? (
-                <div className="h-[220px] sm:h-[300px] flex items-center justify-center">
+                <div className="h-[220px] w-full min-w-0 max-w-full overflow-hidden sm:h-[300px] flex items-center justify-center">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
@@ -764,7 +764,7 @@ const Reports = () => {
               </CardHeader>
               <CardContent>
                 {supplierChartData.length > 0 ? (
-                  <ChartContainer config={supplierChartConfig} className="h-[280px]">
+                  <ChartContainer config={supplierChartConfig} className="h-[280px] w-full min-w-0 max-w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={supplierChartData} layout="vertical">
                         <XAxis type="number" tickFormatter={(value) => `${value / 1000}k`} />

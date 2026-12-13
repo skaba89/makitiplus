@@ -99,12 +99,12 @@ test("POS cards and a large GNF cart total stay usable across viewport widths", 
 test("a temporary catalogue API failure is visible and can be retried", async ({ page }) => {
   await openAdminPage(page, "/dashboard/products", false, products, { failProductRequestsUntilRetry: true });
 
-  const notice = page.getByRole("alert");
+  const notice = page.getByTestId("products-load-error").getByRole("alert");
   await expect(notice).toBeVisible({ timeout: 20_000 });
   await expect(notice).toContainText(/données n'ont pas pu être chargées/i);
   await page.screenshot({ path: "test-results/g20-storefront-data-error.png", fullPage: true });
   await page.evaluate(() => (window as Window & { __recoverFixtureProductRequests?: () => void }).__recoverFixtureProductRequests?.());
-  await page.getByRole("button", { name: "Réessayer" }).click();
+  await page.getByTestId("products-load-error").getByRole("button", { name: "Réessayer" }).click();
   await expect(page.getByTestId(`catalog-product-card-${products[0].id}`)).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
