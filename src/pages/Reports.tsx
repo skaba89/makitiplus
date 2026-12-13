@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
-import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -69,6 +68,7 @@ import { ReportsPageSkeleton } from "@/components/skeletons/PageSkeletons";
 import { CHART_COLORS } from "@/constants/colors";
 import { FeatureGate } from "@/components/saas/PlanLimitGuard";
 import { ProductKpisCard } from "@/components/products/ProductKpisCard";
+import { parseReportStats } from "@/components/reports/reportStats";
 import { EnhancedDashboardStats } from "@/components/reports/EnhancedDashboardStats";
 import { SellerKpisCard } from "@/components/reports/SellerKpisCard";
 import { CategoryKpisCard } from "@/components/reports/CategoryKpisCard";
@@ -121,46 +121,21 @@ const Reports = () => {
 
   const { start, end } = getDateRange();
 
-  // Forme attendue de get_reports_stats — la RPC est typée `Json` côté
-  // Supabase (retour composite), donc TypeScript ne connaît pas sa forme
-  // réelle sans cette annotation explicite.
-  interface ReportsStats {
-    totalSales: number;
-    totalTransactions: number;
-    totalExpenses: number;
-    totalDiscount: number;
-    totalCost: number;
-    grossMargin: number;
-    grossMarginPct: number;
-    paymentBreakdown: { method: string; value: number }[];
-    dailySales: { date: string; sales: number; transactions: number }[];
-    expenseCount: number;
-    topProducts: { name: string; quantity: number; revenue: number }[];
-  }
-
-  // ⚡ Stats via RPC — une seule requête au lieu de 3 fetchAllRows + 3 client-side reduce()
-  // L'agrégation (SUM, COUNT, GROUP BY) se fait côté serveur, réduisant drastiquement le transfert.
-  // Fallback gracieux : si la RPC échoue, on retourne null pour ne pas déclencher l'ErrorBoundary.
-  const { data: reportsStats, isLoading: isReportsLoading, isError: reportsStatsError, refetch: refetchReportsStats } = useQuery({
-    queryKey: ["reports-stats", user?.id, effectiveOrgId, period],
-    queryFn: async (): Promise<ReportsStats> => {
+  const report = useQuery({
+    queryKey: ["reports-stats", user?.id, effectiveOrgId, period, start.toISOString(), end.toISOString()],
+    queryFn: async () => {
+      if (!effectiveOrgId) throw new Error("Missing organization");
       const { data, error } = await supabase.rpc("get_reports_stats", {
-        p_organization_id: effectiveOrgId!,
+        p_organization_id: effectiveOrgId,
         p_start: start.toISOString(),
         p_end: end.toISOString(),
       });
       if (error) throw error;
-      // La RPC peut retourner un tableau [{...}] ou un objet {...}
-      // selon la version Supabase. On normalise vers un objet.
-      const stats = Array.isArray(data)
-        ? (data[0] as unknown as ReportsStats | undefined)
-        : (data as unknown as ReportsStats | null);
-      if (!stats) throw new Error("La réponse des rapports est vide");
-      return stats;
+      return parseReportStats(data);
     },
     enabled: !!user && !!effectiveOrgId,
     retry: 1,
-    staleTime: 30_000, // 30 secondes — évite les re-fetchs trop fréquents
+    staleTime: 30_000,
   });
 
   // Fetch supplier analytics (products with supplier info)
@@ -273,24 +248,10 @@ const Reports = () => {
     retry: 1,
   });
 
-  // Early return for loading state — MUST be after all hooks (Rules of Hooks)
-  // ⚠️ Ne pas bloquer sur le skeleton si la query est désactivée (pas d'org_id)
-  // Tant que les données ne sont pas chargées, ne pas afficher de faux zéros.
-  if (isReportsLoading && effectiveOrgId && reportsStats === undefined) {
+  if (report.isLoading && effectiveOrgId) {
     return (
       <DashboardLayout>
         <ReportsPageSkeleton />
-      </DashboardLayout>
-    );
-  }
-
-  if (reportsStatsError) {
-    return (
-      <DashboardLayout>
-        <div className="space-y-4">
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">{t("title")}</h1>
-          <DataErrorNotice onRetry={() => { void refetchReportsStats(); }} />
-        </div>
       </DashboardLayout>
     );
   }
@@ -309,45 +270,6 @@ const Reports = () => {
       </DashboardLayout>
     );
   }
-
-  // Calculate stats from RPC data
-  const totalSales = reportsStats?.totalSales ?? 0;
-  const totalTransactions = reportsStats?.totalTransactions ?? 0;
-  const totalExpenses = reportsStats?.totalExpenses ?? 0;
-  const netProfit = totalSales - totalExpenses;
-
-  // Marge brute et remises (v2 RPC — fallback à 0 si RPC pas encore mise à jour)
-  const totalDiscount = reportsStats?.totalDiscount ?? 0;
-  const totalCost = reportsStats?.totalCost ?? 0;
-  const grossMargin = reportsStats?.grossMargin ?? Math.max(0, totalSales - totalCost);
-  const grossMarginPct = reportsStats?.grossMarginPct ?? (totalSales > 0 ? Math.round((grossMargin / totalSales) * 10000) / 100 : 0);
-  // Bénéfice net réel = marge brute - dépenses (≠ simple CA - dépenses)
-  const netProfitWithMargin = grossMargin - totalExpenses;
-
-  // Payment distribution from RPC
-  const paymentDistribution: { method: string; value: number }[] = reportsStats?.paymentBreakdown ?? [];
-
-  const PAYMENT_METHOD_KEYS = ["cash", "wave", "orange_money", "mtn_money", "moov_money", "mpesa", "card", "credit"];
-  const paymentLabels: Record<string, string> = Object.fromEntries(
-    PAYMENT_METHOD_KEYS.map((method) => [method, t(`paymentLabels.${method}`)])
-  );
-
-  // Daily sales for chart — from RPC (server-side generate_series)
-  const dailySalesData: { date: string; ventes: number; transactions: number }[] = (() => {
-    if (!reportsStats?.dailySales) return [];
-    return reportsStats.dailySales.map((d: { date: string; sales: number; transactions: number }) => {
-      // Format date labels
-      const dateObj = new Date(d.date);
-      const label = period === "month"
-        ? format(dateObj, "dd", { locale: fr })
-        : format(dateObj, "EEE", { locale: fr });
-      return {
-        date: label,
-        ventes: Number(d.sales),
-        transactions: Number(d.transactions),
-      };
-    });
-  })();
 
   // Supplier chart data — clés techniques stables (indépendantes de la langue
   // affichée) : le label visible vient de supplierChartConfig, pas du dataKey.
@@ -368,22 +290,348 @@ const Reports = () => {
     },
   };
 
-  const chartConfig = {
-    ventes: {
-      label: t("charts.salesSeriesLabel"),
-      color: "hsl(var(--primary))",
-    },
-    transactions: {
-      label: t("stats.transactions.title"),
-      color: "hsl(var(--success))",
-    },
-  };
+  function renderFinancialReport(reportsStats: ReturnType<typeof parseReportStats>) {
+    const {
+      totalSales, totalTransactions, totalExpenses, totalDiscount, totalCost,
+      grossMargin, grossMarginPct, operatingResult, salesLessExpenses,
+      paymentBreakdown: paymentDistribution,
+    } = reportsStats;
+    const PAYMENT_METHOD_KEYS = ["cash", "wave", "orange_money", "mtn_money", "moov_money", "mpesa", "card", "credit"];
+    const paymentLabels: Record<string, string> = Object.fromEntries(
+      PAYMENT_METHOD_KEYS.map((method) => [method, t(`paymentLabels.${method}`)])
+    );
+    const dailySalesData = reportsStats.dailySales.map((day) => ({
+      date: format(new Date(day.date), period === "month" ? "dd" : "EEE", { locale: fr }),
+      ventes: day.sales,
+      transactions: day.transactions,
+    }));
+    const chartConfig = {
+      ventes: { label: t("charts.salesSeriesLabel"), color: "hsl(var(--primary))" },
+      transactions: { label: t("stats.transactions.title"), color: "hsl(var(--success))" },
+    };
+
+    return (
+      <>
+        {/* Stats Cards */}
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
+          <Card className="card-elevated min-w-0">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {t("stats.revenue.title")}
+              </CardTitle>
+              <div className="shrink-0 p-2 rounded-lg bg-primary/10">
+                <ShoppingCart className="h-4 w-4 text-primary" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div data-testid="reports-total-sales" className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(totalSales, { showOriginal: isConverted })}</div>
+              <div className="flex items-center gap-1 mt-1">
+                <ArrowUpRight className="h-4 w-4 text-success" />
+                <span className="text-success text-sm">{t("stats.revenue.salesCount", { count: totalTransactions })}</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="card-elevated min-w-0">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {t("stats.transactions.title")}
+              </CardTitle>
+              <div className="shrink-0 p-2 rounded-lg bg-success/10">
+                <TrendingUp className="h-4 w-4 text-success" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{totalTransactions}</div>
+              <div className="text-muted-foreground text-sm mt-1">
+                {totalTransactions > 0
+                  ? t("stats.transactions.averageBasket", { amount: formatDisplayPrice(Math.round(totalSales / totalTransactions), { showOriginal: isConverted }) })
+                  : t("stats.transactions.noSales")}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="card-elevated min-w-0">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {t("stats.expenses.title")}
+              </CardTitle>
+              <div className="shrink-0 p-2 rounded-lg bg-destructive/10">
+                <Wallet className="h-4 w-4 text-destructive" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(totalExpenses, { showOriginal: isConverted })}</div>
+              <div className="flex items-center gap-1 mt-1">
+                <ArrowDownRight className="h-4 w-4 text-destructive" />
+                <span className="text-destructive text-sm">
+                  {t("stats.expenses.count", { count: reportsStats.expenseCount })}
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="card-elevated min-w-0">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {t("stats.salesLessExpenses.title")}
+              </CardTitle>
+              <div className={`p-2 rounded-lg ${salesLessExpenses >= 0 ? "bg-success/10" : "bg-destructive/10"}`}>
+                <Package className={`h-4 w-4 ${salesLessExpenses >= 0 ? "text-success" : "text-destructive"}`} />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className={`text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${salesLessExpenses >= 0 ? "text-success" : "text-destructive"}`}>
+                {formatDisplayPrice(salesLessExpenses, { showOriginal: isConverted })}
+              </div>
+              <div className="text-muted-foreground text-sm mt-1">
+                {t("stats.salesLessExpenses.subtitle")}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {t("stats.salesLessExpenses.disclaimer")}
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* ═══════ Rentabilité (marge brute + remises + résultat opérationnel estimé) ═══════ */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <DollarSign className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-semibold">{t("profitability.title")}</h2>
+            <Badge variant="outline" className="text-xs">
+              {totalTransactions > 0
+                ? t("profitability.salesBadge", { count: totalTransactions })
+                : t("profitability.noSales")}
+            </Badge>
+          </div>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
+            {/* Marge brute */}
+            <Card className="card-elevated border-primary/30">
+              <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  {t("profitability.grossMargin.title")}
+                </CardTitle>
+                <div className="shrink-0 p-2 rounded-lg bg-primary/10">
+                  <TrendingUp className="h-4 w-4 text-primary" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] text-primary">
+                  {formatDisplayPrice(grossMargin, { showOriginal: isConverted })}
+                </div>
+                <div className="text-xs text-muted-foreground mt-1">
+                  {t("profitability.grossMargin.subtitle")}
+                </div>
+                {totalCost > 0 && (
+                  <div className="text-xs text-muted-foreground mt-0.5">
+                    {t("profitability.grossMargin.cost", { amount: formatDisplayPrice(totalCost, { showOriginal: isConverted }) })}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* % marge brute */}
+            <Card className="card-elevated border-primary/30">
+              <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  {t("profitability.marginRate.title")}
+                </CardTitle>
+                <div className="shrink-0 p-2 rounded-lg bg-primary/10">
+                  <TrendingUp className="h-4 w-4 text-primary" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className={`text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${
+                  grossMarginPct >= 30 ? "text-success" : grossMarginPct >= 10 ? "text-primary" : "text-destructive"
+                }`}>
+                  {grossMarginPct}%
+                </div>
+                <div className="text-xs text-muted-foreground mt-1">
+                  {grossMarginPct >= 30
+                    ? t("profitability.marginRate.excellent")
+                    : grossMarginPct >= 10
+                    ? t("profitability.marginRate.correct")
+                    : grossMarginPct > 0
+                    ? t("profitability.marginRate.low")
+                    : t("profitability.marginRate.negative")}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Total remises */}
+            <Card className={`card-elevated ${totalDiscount > 0 ? "border-orange-500/30" : ""}`}>
+              <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  {t("profitability.discounts.title")}
+                </CardTitle>
+                <div className="shrink-0 p-2 rounded-lg bg-orange-500/10">
+                  <Tag className="h-4 w-4 text-orange-600" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className={`text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${totalDiscount > 0 ? "text-orange-600" : ""}`}>
+                  {formatDisplayPrice(totalDiscount, { showOriginal: isConverted })}
+                </div>
+                <div className="text-xs text-muted-foreground mt-1">
+                  {totalSales > 0
+                    ? t("profitability.discounts.percentOfPotential", { percent: ((totalDiscount / (totalSales + totalDiscount)) * 100).toFixed(1) })
+                    : t("profitability.discounts.none")}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Résultat opérationnel estimé (marge brute - dépenses) */}
+            <Card className={`card-elevated border-2 ${
+              operatingResult >= 0 ? "border-success/40" : "border-destructive/40"
+            }`}>
+              <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  {t("profitability.operatingResult.title")}
+                </CardTitle>
+                <div className={`p-2 rounded-lg ${operatingResult >= 0 ? "bg-success/10" : "bg-destructive/10"}`}>
+                  <DollarSign className={`h-4 w-4 ${operatingResult >= 0 ? "text-success" : "text-destructive"}`} />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className={`text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${
+                  operatingResult >= 0 ? "text-success" : "text-destructive"
+                }`}>
+                  {operatingResult >= 0 ? "+" : ""}{formatDisplayPrice(operatingResult, { showOriginal: isConverted })}
+                </div>
+                <div className="text-xs text-muted-foreground mt-1">
+                  {t("profitability.operatingResult.subtitle")}
+                </div>
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  {operatingResult !== salesLessExpenses && (
+                    <span title={t("profitability.operatingResult.vsSimpleTooltip")}>
+                      {t("profitability.operatingResult.vsSimple", { amount: formatDisplayPrice(salesLessExpenses, { showOriginal: isConverted }) })}
+                    </span>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Charts Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          {/* Sales Chart */}
+          <Card className="card-elevated min-w-0">
+            <CardHeader>
+              <CardTitle>{t("charts.salesEvolution")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ChartContainer config={chartConfig} className="h-[220px] sm:h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={dailySalesData}>
+                    <XAxis dataKey="date" />
+                    <YAxis tickFormatter={(value) => `${value / 1000}k`} />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Bar
+                      dataKey="ventes"
+                      fill="var(--color-ventes)"
+                      radius={[4, 4, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+            </CardContent>
+          </Card>
+
+          {/* Payment Distribution */}
+          <Card className="card-elevated min-w-0">
+            <CardHeader>
+              <CardTitle>{t("charts.paymentDistribution.title")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {paymentDistribution.length > 0 ? (
+                <div className="h-[220px] sm:h-[300px] flex items-center justify-center">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={paymentDistribution}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={60}
+                        outerRadius={100}
+                        paddingAngle={2}
+                        dataKey="value"
+                        nameKey="method"
+                        label={({ method, percent }) =>
+                          `${paymentLabels[method] || method} ${(percent * 100).toFixed(0)}%`
+                        }
+                      >
+                        {paymentDistribution.map((_, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <div className="h-[220px] sm:h-[300px] flex items-center justify-center text-muted-foreground">
+                  {t("charts.paymentDistribution.noData")}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Top Products */}
+        <Card className="card-elevated min-w-0">
+          <CardHeader>
+            <CardTitle>{t("topProducts.title")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {reportsStats.topProducts.length > 0 ? (
+              <div className="space-y-4">
+                {reportsStats.topProducts.map((product: { name: string; quantity: number; revenue: number }, index: number) => (
+                  <div key={product.name} className="flex items-center gap-4">
+                    <div
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold text-primary-foreground"
+                      style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                    >
+                      {index + 1}
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-medium">{product.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {t("topProducts.sold", { count: product.quantity })}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-primary">
+                        {formatDisplayPrice(product.revenue, { showOriginal: isConverted })}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                <Package className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>{t("topProducts.empty")}</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </>
+    );
+  }
 
   return (
     <DashboardLayout>
       <div className="space-y-4 sm:space-y-6">
-        {Boolean(supplierReportError) && <DataErrorNotice onRetry={() => { void refetchSupplierReport(); }} />}
-        {Boolean(orphanProductsError) && <DataErrorNotice onRetry={() => { void refetchOrphanProducts(); }} />}
+        {(supplierReportError || orphanProductsError) && (
+          <section role="alert" className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-md border border-destructive bg-card p-4">
+            <p className="flex-1">{t("unavailable.message")}</p>
+            <Button size="sm" variant="outline" onClick={() => {
+              if (supplierReportError) void refetchSupplierReport();
+              if (orphanProductsError) void refetchOrphanProducts();
+            }}>{t("unavailable.retry")}</Button>
+          </section>
+        )}
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -480,310 +728,14 @@ const Reports = () => {
           </div>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
-          <Card className="card-elevated min-w-0">
-            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {t("stats.revenue.title")}
-              </CardTitle>
-              <div className="shrink-0 p-2 rounded-lg bg-primary/10">
-                <ShoppingCart className="h-4 w-4 text-primary" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div data-testid="reports-total-sales" className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(totalSales, { showOriginal: isConverted })}</div>
-              <div className="flex items-center gap-1 mt-1">
-                <ArrowUpRight className="h-4 w-4 text-success" />
-                <span className="text-success text-sm">{t("stats.revenue.salesCount", { count: totalTransactions })}</span>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="card-elevated min-w-0">
-            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {t("stats.transactions.title")}
-              </CardTitle>
-              <div className="shrink-0 p-2 rounded-lg bg-success/10">
-                <TrendingUp className="h-4 w-4 text-success" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{totalTransactions}</div>
-              <div className="text-muted-foreground text-sm mt-1">
-                {totalTransactions > 0
-                  ? t("stats.transactions.averageBasket", { amount: formatDisplayPrice(Math.round(totalSales / totalTransactions), { showOriginal: isConverted }) })
-                  : t("stats.transactions.noSales")}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="card-elevated min-w-0">
-            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {t("stats.expenses.title")}
-              </CardTitle>
-              <div className="shrink-0 p-2 rounded-lg bg-destructive/10">
-                <Wallet className="h-4 w-4 text-destructive" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(totalExpenses, { showOriginal: isConverted })}</div>
-              <div className="flex items-center gap-1 mt-1">
-                <ArrowDownRight className="h-4 w-4 text-destructive" />
-                <span className="text-destructive text-sm">
-                  {t("stats.expenses.count", { count: reportsStats?.expenseCount || 0 })}
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="card-elevated min-w-0">
-            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {t("stats.netResult.title")}
-              </CardTitle>
-              <div className={`p-2 rounded-lg ${netProfit >= 0 ? "bg-success/10" : "bg-destructive/10"}`}>
-                <Package className={`h-4 w-4 ${netProfit >= 0 ? "text-success" : "text-destructive"}`} />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className={`text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${netProfit >= 0 ? "text-success" : "text-destructive"}`}>
-                {formatDisplayPrice(netProfit, { showOriginal: isConverted })}
-              </div>
-              <div className="text-muted-foreground text-sm mt-1">
-                {t("stats.netResult.subtitle")}
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                {t("stats.netResult.disclaimer")}
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* ═══════ Rentabilité (marge brute + remises + bénéfice net réel) ═══════ */}
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-semibold">{t("profitability.title")}</h2>
-            <Badge variant="outline" className="text-xs">
-              {totalTransactions > 0
-                ? t("profitability.salesBadge", { count: totalTransactions })
-                : t("profitability.noSales")}
-            </Badge>
-          </div>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
-            {/* Marge brute */}
-            <Card className="card-elevated border-primary/30">
-              <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  {t("profitability.grossMargin.title")}
-                </CardTitle>
-                <div className="shrink-0 p-2 rounded-lg bg-primary/10">
-                  <TrendingUp className="h-4 w-4 text-primary" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] text-primary">
-                  {formatDisplayPrice(grossMargin, { showOriginal: isConverted })}
-                </div>
-                <div className="text-xs text-muted-foreground mt-1">
-                  {t("profitability.grossMargin.subtitle")}
-                </div>
-                {totalCost > 0 && (
-                  <div className="text-xs text-muted-foreground mt-0.5">
-                    {t("profitability.grossMargin.cost", { amount: formatDisplayPrice(totalCost, { showOriginal: isConverted }) })}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* % marge brute */}
-            <Card className="card-elevated border-primary/30">
-              <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  {t("profitability.marginRate.title")}
-                </CardTitle>
-                <div className="shrink-0 p-2 rounded-lg bg-primary/10">
-                  <TrendingUp className="h-4 w-4 text-primary" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className={`text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${
-                  grossMarginPct >= 30 ? "text-success" : grossMarginPct >= 10 ? "text-primary" : "text-destructive"
-                }`}>
-                  {grossMarginPct}%
-                </div>
-                <div className="text-xs text-muted-foreground mt-1">
-                  {grossMarginPct >= 30
-                    ? t("profitability.marginRate.excellent")
-                    : grossMarginPct >= 10
-                    ? t("profitability.marginRate.correct")
-                    : grossMarginPct > 0
-                    ? t("profitability.marginRate.low")
-                    : t("profitability.marginRate.negative")}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Total remises */}
-            <Card className={`card-elevated ${totalDiscount > 0 ? "border-orange-500/30" : ""}`}>
-              <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  {t("profitability.discounts.title")}
-                </CardTitle>
-                <div className="shrink-0 p-2 rounded-lg bg-orange-500/10">
-                  <Tag className="h-4 w-4 text-orange-600" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className={`text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${totalDiscount > 0 ? "text-orange-600" : ""}`}>
-                  {formatDisplayPrice(totalDiscount, { showOriginal: isConverted })}
-                </div>
-                <div className="text-xs text-muted-foreground mt-1">
-                  {totalSales > 0
-                    ? t("profitability.discounts.percentOfPotential", { percent: ((totalDiscount / (totalSales + totalDiscount)) * 100).toFixed(1) })
-                    : t("profitability.discounts.none")}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Bénéfice net réel (marge brute - dépenses) */}
-            <Card className={`card-elevated border-2 ${
-              netProfitWithMargin >= 0 ? "border-success/40" : "border-destructive/40"
-            }`}>
-              <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  {t("profitability.netProfitReal.title")}
-                </CardTitle>
-                <div className={`p-2 rounded-lg ${netProfitWithMargin >= 0 ? "bg-success/10" : "bg-destructive/10"}`}>
-                  <DollarSign className={`h-4 w-4 ${netProfitWithMargin >= 0 ? "text-success" : "text-destructive"}`} />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className={`text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${
-                  netProfitWithMargin >= 0 ? "text-success" : "text-destructive"
-                }`}>
-                  {netProfitWithMargin >= 0 ? "+" : ""}{formatDisplayPrice(netProfitWithMargin, { showOriginal: isConverted })}
-                </div>
-                <div className="text-xs text-muted-foreground mt-1">
-                  {t("profitability.netProfitReal.subtitle")}
-                </div>
-                <div className="text-xs text-muted-foreground mt-0.5">
-                  {netProfitWithMargin !== netProfit && (
-                    <span title={t("profitability.netProfitReal.vsSimpleTooltip")}>
-                      {t("profitability.netProfitReal.vsSimple", { amount: formatDisplayPrice(netProfit, { showOriginal: isConverted }) })}
-                    </span>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-
-        {/* Charts Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-          {/* Sales Chart */}
-          <Card className="card-elevated min-w-0">
-            <CardHeader>
-              <CardTitle>{t("charts.salesEvolution")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ChartContainer config={chartConfig} className="h-[220px] sm:h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={dailySalesData}>
-                    <XAxis dataKey="date" />
-                    <YAxis tickFormatter={(value) => `${value / 1000}k`} />
-                    <ChartTooltip content={<ChartTooltipContent />} />
-                    <Bar
-                      dataKey="ventes"
-                      fill="var(--color-ventes)"
-                      radius={[4, 4, 0, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </ChartContainer>
-            </CardContent>
-          </Card>
-
-          {/* Payment Distribution */}
-          <Card className="card-elevated min-w-0">
-            <CardHeader>
-              <CardTitle>{t("charts.paymentDistribution.title")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {paymentDistribution.length > 0 ? (
-                <div className="h-[220px] sm:h-[300px] flex items-center justify-center">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={paymentDistribution}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={60}
-                        outerRadius={100}
-                        paddingAngle={2}
-                        dataKey="value"
-                        nameKey="method"
-                        label={({ method, percent }) =>
-                          `${paymentLabels[method] || method} ${(percent * 100).toFixed(0)}%`
-                        }
-                      >
-                        {paymentDistribution.map((_, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                        ))}
-                      </Pie>
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-              ) : (
-                <div className="h-[220px] sm:h-[300px] flex items-center justify-center text-muted-foreground">
-                  {t("charts.paymentDistribution.noData")}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Top Products */}
-        <Card className="card-elevated min-w-0">
-          <CardHeader>
-            <CardTitle>{t("topProducts.title")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {reportsStats?.topProducts && reportsStats.topProducts.length > 0 ? (
-              <div className="space-y-4">
-                {reportsStats.topProducts.map((product: { name: string; quantity: number; revenue: number }, index: number) => (
-                  <div key={product.name} className="flex items-center gap-4">
-                    <div
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold text-primary-foreground"
-                      style={{ backgroundColor: COLORS[index % COLORS.length] }}
-                    >
-                      {index + 1}
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-medium">{product.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {t("topProducts.sold", { count: product.quantity })}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold text-primary">
-                        {formatDisplayPrice(product.revenue, { showOriginal: isConverted })}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-8 text-muted-foreground">
-                <Package className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>{t("topProducts.empty")}</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        {report.isError || !report.data ? (
+          <section role="alert" className="space-y-3 rounded-lg border border-destructive p-4">
+            <p>{t("unavailable.message")}</p>
+            <Button variant="outline" disabled={report.isFetching} onClick={() => void report.refetch()}>
+              {t("unavailable.retry")}
+            </Button>
+          </section>
+        ) : renderFinancialReport(report.data)}
 
         {/* ═══════ Supplier Analytics ═══════ */}
         <FeatureGate feature="supplier_management">
