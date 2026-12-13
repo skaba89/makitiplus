@@ -602,7 +602,7 @@ const Products = () => {
         )}
 
         {/* Products List */}
-        {Boolean(productsError) && <DataErrorNotice onRetry={() => { void refetchProducts(); }} />}
+        {Boolean(productsError) && <div data-testid="products-load-error"><DataErrorNotice onRetry={() => { void refetchProducts(); }} /></div>}
         {isLoading ? (
           <ProductsPageSkeleton />
         ) : productsError ? null : paginatedProducts && paginatedProducts.length > 0 ? (

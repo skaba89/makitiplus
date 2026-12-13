@@ -10,14 +10,20 @@ export async function openAdminPage(
   path: string,
   demo = false,
   products: Record<string, unknown>[] = [],
-  options: { failFirstProductRequests?: number; failFirstReportsStatsRequests?: number } = {},
+  options: { failFirstProductRequests?: number; failProductRequestsUntilRetry?: boolean; failFirstReportsStatsRequests?: number } = {},
 ) {
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: userId, exp: expires, role: "authenticated" })}.fixture`;
   const writes: string[] = [];
   let failedProductRequests = 0;
+  let productRequestsBlocked = options.failProductRequestsUntilRetry ?? false;
   let failedReportsStatsRequests = 0;
+  if (options.failProductRequestsUntilRetry) {
+    await page.exposeFunction("__recoverFixtureProductRequests", () => {
+      productRequestsBlocked = false;
+    });
+  }
   await page.route("**/auth/v1/**", async route => {
     const url = new URL(route.request().url());
     const json = url.pathname.endsWith("/token")
@@ -47,6 +53,10 @@ export async function openAdminPage(
     else if (name === "check_plan_limit") json = { allowed: true, current: 0, limit: null, plan_id: "enterprise" };
     else if (name === "check_account_status") json = { is_active: true };
     else if (name === "products" && request.method() === "GET" && products.length) {
+      if (productRequestsBlocked) {
+        await route.fulfill({ status: 503, json: { message: "Synthetic temporary data outage" } });
+        return;
+      }
       if (failedProductRequests < (options.failFirstProductRequests ?? 0)) {
         failedProductRequests += 1;
         await route.fulfill({ status: 503, json: { message: "Synthetic temporary data outage" } });
