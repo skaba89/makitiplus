@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -22,6 +22,9 @@ import { formatCalendarDate } from "@/lib/creditSchedule";
 import { ShoppingCart, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { Customer, MANAGEMENT_ROLES } from "@/types";
 import { Database } from "@/integrations/supabase/types";
+
+const CREDIT_PAGE_SIZE = 50;
+type CreditCursor = { created_at: string; id: string };
 
 function DueDateEditor({ creditId, dueDate }: { creditId: string; dueDate: string | null }) {
   const { t } = useTranslation("customers");
@@ -108,22 +111,34 @@ export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
     enabled: !!customer && !!user && isOpen,
   });
 
-  const { data: credits, isError: creditsError, isPending: creditsPending, refetch: retryCredits } = useQuery({
-    queryKey: ["customer-credits", customer?.id, user?.id, effectiveOrgId ?? null],
-    queryFn: async () => {
-      if (!customer) return [];
-      const { data, error } = await supabase
+  const history = useInfiniteQuery({
+    queryKey: ["customer-credits", "history", customer?.id, user?.id, effectiveOrgId ?? null],
+    initialPageParam: null as CreditCursor | null,
+    queryFn: async ({ pageParam }) => {
+      if (!customer) return { rows: [], next: undefined };
+      const query = supabase
         .from("customer_credits")
         .select("*")
         .eq("customer_id", customer.id)
         .order("created_at", { ascending: false })
-        .order("id", { ascending: false })
-        .limit(50);
+        .order("id", { ascending: false });
+      // Keep the database timestamp precision and break ties with the UUID.
+      if (pageParam) {
+        const { created_at, id } = pageParam;
+        query.or(`created_at.lt."${created_at}",and(created_at.eq."${created_at}",id.lt.${id})`);
+      }
+      const { data, error } = await query.limit(CREDIT_PAGE_SIZE + 1);
       if (error) throw error;
-      return data;
+      const rows = data.slice(0, CREDIT_PAGE_SIZE);
+      const last = rows[rows.length - 1];
+      const next = data.length > CREDIT_PAGE_SIZE ? { created_at: last.created_at, id: last.id } : undefined;
+      return { rows, next };
     },
+    getNextPageParam: (page) => page.next,
     enabled: !!customer && !!user && isOpen,
   });
+  const credits = history.data?.pages.flatMap((page) => page.rows);
+  const creditsError = history.isError && !history.isFetchNextPageError;
 
   if (!customer) return null;
 
@@ -157,13 +172,13 @@ export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
             {customer.credit_term_days == null ? t("detail.noTerm") : t("detail.termDays", { count: customer.credit_term_days })}
           </p>
 
-          {creditsError && <DataErrorNotice onRetry={() => { void retryCredits(); }} />}
-          {creditsPending && <p role="status" className="text-sm text-muted-foreground">{t("history.loading")}</p>}
-          {!creditsError && !creditsPending && credits?.length === 0 && <p className="text-sm text-muted-foreground">{t("history.empty")}</p>}
+          {creditsError && <DataErrorNotice onRetry={() => { void history.refetch(); }} />}
+          {history.isPending && <p role="status" className="text-sm text-muted-foreground">{t("history.loading")}</p>}
+          {!creditsError && !history.isPending && credits?.length === 0 && <p className="text-sm text-muted-foreground">{t("history.empty")}</p>}
           {!creditsError && credits && credits.length > 0 && (
             <div>
               <h3 className="font-semibold mb-2">{t("history.title")}</h3>
-              <p className="text-xs text-muted-foreground mb-2">{t("history.limit")}</p>
+              <p role="status" className="text-xs text-muted-foreground mb-2">{t("history.loaded", { count: credits.length })}</p>
               <div className="space-y-2 max-h-60 overflow-y-auto">
                 {credits.map((c: Database["public"]["Tables"]["customer_credits"]["Row"]) => (
                   <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-3 bg-muted/50 rounded-lg text-sm">
@@ -197,6 +212,16 @@ export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
                   </div>
                 ))}
               </div>
+              {history.isFetchNextPageError ? (
+                <div role="alert">
+                  <p className="text-sm text-destructive">{t("history.olderError")}</p>
+                  <Button variant="outline" onClick={() => void history.fetchNextPage()}>{t("history.retry")}</Button>
+                </div>
+              ) : history.hasNextPage && (
+                <Button variant="outline" className="mt-2" disabled={history.isFetching} onClick={() => void history.fetchNextPage()}>
+                  {history.isFetchingNextPage ? t("history.loading") : t("history.older")}
+                </Button>
+              )}
             </div>
           )}
 

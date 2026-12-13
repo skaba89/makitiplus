@@ -79,7 +79,11 @@
   },
   "history": {
     "title": "Historique des crédits",
-    "limit": "50 dernières opérations au maximum.",
+    "loaded_one": "{{count}} opération affichée.",
+    "loaded_other": "{{count}} opérations affichées, de la plus récente à la plus ancienne.",
+    "older": "Afficher les opérations antérieures",
+    "olderError": "Impossible de charger les opérations antérieures.",
+    "retry": "Réessayer",
     "loading": "Chargement des crédits…",
     "empty": "Aucun mouvement de crédit enregistré.",
     "credit": "Crédit",
