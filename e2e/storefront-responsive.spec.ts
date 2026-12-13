@@ -96,6 +96,18 @@ test("a temporary catalogue API failure is visible and can be retried", async ({
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
+test("failed report data is never displayed as zero and recovers after retry", async ({ page }) => {
+  await openAdminPage(page, "/dashboard/reports", false, products, { failFirstReportsStatsRequests: 4 });
+
+  const notice = page.getByRole("alert");
+  await expect(notice).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("reports-total-sales")).toHaveCount(0);
+  await page.screenshot({ path: "test-results/g20-page-reports-error.png", fullPage: true });
+  await page.getByRole("button", { name: "Réessayer" }).click();
+  await expect(page.getByTestId("reports-total-sales")).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
 test("core business pages render at phone, tablet, and desktop sizes", async ({ page }, testInfo) => {
   test.setTimeout(180_000);
   await openAdminPage(page, "/dashboard", false, products);

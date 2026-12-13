@@ -10,13 +10,14 @@ export async function openAdminPage(
   path: string,
   demo = false,
   products: Record<string, unknown>[] = [],
-  options: { failFirstProductRequests?: number } = {},
+  options: { failFirstProductRequests?: number; failFirstReportsStatsRequests?: number } = {},
 ) {
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: userId, exp: expires, role: "authenticated" })}.fixture`;
   const writes: string[] = [];
   let failedProductRequests = 0;
+  let failedReportsStatsRequests = 0;
   await page.route("**/auth/v1/**", async route => {
     const url = new URL(route.request().url());
     const json = url.pathname.endsWith("/token")
@@ -29,7 +30,17 @@ export async function openAdminPage(
     const name = new URL(request.url()).pathname.split("/").at(-1);
     const single = request.headers().accept?.includes("vnd.pgrst.object");
     let json: unknown = single ? null : [];
-    if (name === "admin_exists") json = true;
+    if (name === "get_reports_stats" && failedReportsStatsRequests < (options.failFirstReportsStatsRequests ?? 0)) {
+      failedReportsStatsRequests += 1;
+      await route.fulfill({ status: 503, json: { message: "Synthetic temporary reports outage" } });
+      return;
+    }
+    if (name === "get_reports_stats") json = {
+      totalSales: 0, totalTransactions: 0, totalExpenses: 0, totalDiscount: 0,
+      totalCost: 0, grossMargin: 0, grossMarginPct: 0, paymentBreakdown: [],
+      dailySales: [], expenseCount: 0, topProducts: [],
+    };
+    else if (name === "admin_exists") json = true;
     else if (name === "user_roles") json = { role: "admin" };
     else if (name === "profiles") json = { user_id: userId, organization_id: orgId, business_name: "E2E Boutique", owner_name: "E2E Admin", is_active: true, currency: "GNF", subscription_plan: "enterprise" };
     else if (name === "check_feature_access") json = { allowed: true, plan_id: "enterprise" };

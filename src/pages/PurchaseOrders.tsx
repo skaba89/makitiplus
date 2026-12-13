@@ -19,6 +19,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useDemo } from "@/contexts/DemoContext";
 import { useStoreId } from "@/contexts/StoreContext";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import { FeatureGate } from "@/components/saas/PlanLimitGuard";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -175,7 +176,7 @@ const PurchaseOrders = () => {
     userRole === "admin" || userRole === "manager" || userRole === "super_admin";
 
   // ‚îÄ‚îÄ‚îÄ Fetch purchase orders ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
-  const { data: orders, isLoading } = useQuery({
+  const { data: orders, isLoading, error: ordersError, refetch: refetchOrders } = useQuery({
     queryKey: ["purchase-orders", user?.id, effectiveOrgId, statusFilter],
     queryFn: async () => {
       let query = supabase
@@ -191,7 +192,7 @@ const PurchaseOrders = () => {
       }
 
       const { data, error } = await query;
-      if (error) return [];
+      if (error) throw error;
       return (data as (PurchaseOrder & { suppliers: { name: string } | null })[])?.map((o) => ({
         ...o,
         supplier_name: o.suppliers?.name || "Fournisseur inconnu",
@@ -201,7 +202,7 @@ const PurchaseOrders = () => {
   });
 
   // ‚îÄ‚îÄ‚îÄ Fetch suppliers for form ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
-  const { data: suppliers } = useQuery({
+  const { data: suppliers, error: suppliersError, refetch: refetchSuppliers } = useQuery({
     queryKey: ["suppliers", "active-lookup", user?.id, effectiveOrgId],
     queryFn: async () => {
       let query = supabase
@@ -213,32 +214,28 @@ const PurchaseOrders = () => {
         query = query.eq("organization_id", effectiveOrgId);
       }
       const { data, error } = await query;
-      if (error) return [];
+      if (error) throw error;
       return data as Pick<Supplier, "id" | "name">[];
     },
     enabled: !!user,
   });
 
   // ‚îÄ‚îÄ‚îÄ Fetch products for form ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ
-  const { data: products } = useQuery({
+  const { data: products, error: productsError, refetch: refetchProducts } = useQuery({
     queryKey: ["products-lookup", user?.id, effectiveOrgId],
     queryFn: async () => {
-      try {
-        let query = supabase
-          .from("products")
-          .select("id, name, cost_price")
-          .eq("is_active", true);
-        if (effectiveOrgId) {
-          query = query.eq("organization_id", effectiveOrgId);
-        }
-        const { data, error } = await query
-          .order("name")
-          .limit(200);
-        if (error) return [];
-        return data as Pick<Product, "id" | "name" | "cost_price">[];
-      } catch {
-        return [];
+      let query = supabase
+        .from("products")
+        .select("id, name, cost_price")
+        .eq("is_active", true);
+      if (effectiveOrgId) {
+        query = query.eq("organization_id", effectiveOrgId);
       }
+      const { data, error } = await query
+        .order("name")
+        .limit(200);
+      if (error) throw error;
+      return data as Pick<Product, "id" | "name" | "cost_price">[];
     },
     enabled: !!user && isFormOpen,
     retry: 1,
@@ -611,586 +608,11 @@ ${profile?.business_name || "MakitiPlus"}`;
   const totalOrders = orders?.length || 0;
   const pendingOrders = orders?.filter((o) => ["draft", "sent", "confirmed"].includes(o.status)).length || 0;
   const totalValue = orders?.reduce((s, o) => s + Number(o.total_amount || 0), 0) || 0;
+  const lookupDataError = suppliersError || productsError;
 
   return (
     <DashboardLayout>
       <FeatureGate
         feature="supplier_management"
         fallback={
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="p-4 rounded-full bg-primary/10 mb-4">
-              <Lock className="h-8 w-8 text-primary" />
-            </div>
-            <h2 className="text-xl font-bold mb-2">Commandes fournisseurs</h2>
-            <p className="text-muted-foreground max-w-md mb-6">
-              La gestion des commandes fournisseurs est disponible √† partir du plan Croissance.
-              Upgradez votre abonnement pour acc√©der √† cette fonctionnalit√©.
-            </p>
-            <Button onClick={() => navigate("/dashboard/billing")}>
-              Voir les abonnements
-            </Button>
-          </div>
-        }
-      >
-        <div className="space-y-6">
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">
-                Commandes Fournisseurs
-              </h1>
-              <p className="text-muted-foreground mt-1">
-                G√©rez vos commandes d'approvisionnement
-              </p>
-            </div>
-            <CurrencyDisplaySelector
-              orgCurrencyCode={orgCurrencyCode}
-              displayCurrencyCode={displayCurrencyCode}
-              onDisplayCurrencyChange={setDisplayCurrency}
-              ratesLoading={ratesLoading}
-              onRefreshRates={refreshRates}
-            />
-            {canModify && (
-              <Button
-                onClick={() => {
-                  resetForm();
-                  setIsFormOpen(true);
-                }}
-                className="gap-2"
-              >
-                <Plus className="h-4 w-4" />
-                Nouvelle commande
-              </Button>
-            )}
-          </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
-            <Card className="card-elevated min-w-0">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <FileText className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Total commandes</p>
-                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{totalOrders}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="card-elevated min-w-0">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-amber-500/10">
-                    <Clock className="h-5 w-5 text-amber-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">En attente</p>
-                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{pendingOrders}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="card-elevated min-w-0">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-green-500/10">
-                    <Truck className="h-5 w-5 text-green-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Valeur totale</p>
-                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(totalValue, { showOriginal: isConverted })}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Filters */}
-          <div className="flex flex-col sm:flex-row gap-3 rounded-xl border bg-card p-3">
-            <div className="relative flex-1 min-w-0">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Rechercher par n¬∞ commande ou fournisseur..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full sm:w-40">
-                <SelectValue placeholder="Statut" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tous les statuts</SelectItem>
-                <SelectItem value="draft">Brouillon</SelectItem>
-                <SelectItem value="sent">Envoy√©e</SelectItem>
-                <SelectItem value="confirmed">Confirm√©e</SelectItem>
-                <SelectItem value="partial">Partielle</SelectItem>
-                <SelectItem value="received">Re√ßue</SelectItem>
-                <SelectItem value="cancelled">Annul√©e</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Table */}
-          {isLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-          ) : filtered && filtered.length > 0 ? (
-            <Card className="card-elevated min-w-0">
-              <CardContent className="p-0">
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>N¬∞ Commande</TableHead>
-                        <TableHead>Fournisseur</TableHead>
-                        <TableHead className="hidden sm:table-cell">Date</TableHead>
-                        <TableHead className="hidden md:table-cell">Livraison pr√©vue</TableHead>
-                        <TableHead>Statut</TableHead>
-                        <TableHead className="text-right">Montant</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filtered.map((order) => {
-                        const statusConfig = STATUS_CONFIG[order.status] || STATUS_CONFIG.draft;
-                        const StatusIcon = statusConfig.icon;
-                        return (
-                          <TableRow key={order.id}>
-                            <TableCell className="font-medium">
-                              {order.order_number}
-                            </TableCell>
-                            <TableCell>{order.supplier_name}</TableCell>
-                            <TableCell className="hidden sm:table-cell">
-                              {format(new Date(order.order_date), "dd MMM yyyy", { locale: fr })}
-                            </TableCell>
-                            <TableCell className="hidden md:table-cell">
-                              {order.expected_delivery
-                                ? format(new Date(order.expected_delivery), "dd MMM yyyy", { locale: fr })
-                                : "-"}
-                            </TableCell>
-                            <TableCell>
-                              <Badge className={statusConfig.color}>
-                                <StatusIcon className="h-3 w-3 mr-1" />
-                                {statusConfig.label}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-right font-medium tabular-nums">
-                              {formatDisplayPrice(Number(order.total_amount), { showOriginal: isConverted })}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <div className="flex flex-wrap justify-end gap-1">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() => {
-                                    setSelectedOrder(order);
-                                    setIsDetailOpen(true);
-                                  }}
-                                  aria-label="Voir les d√©tails"
-                                >
-                                  <Eye className="h-4 w-4" />
-                                </Button>
-                                {canModify && order.status === "draft" && (
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => {
-                                      if (blockMutation(t("demo.actions.editOrderStatus"))) return;
-                                      updateStatusMutation.mutate({ id: order.id, status: "sent" });
-                                    }}
-                                    aria-label="Envoyer la commande"
-                                  >
-                                    <Send className="h-4 w-4 text-blue-500" />
-                                  </Button>
-                                )}
-                                {canModify && ["sent", "confirmed"].includes(order.status) && (
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => {
-                                      setSelectedOrder(order);
-                                      setIsReceiveOpen(true);
-                                    }}
-                                    aria-label="R√©ceptionner"
-                                  >
-                                    <CheckCircle className="h-4 w-4 text-green-500" />
-                                  </Button>
-                                )}
-                                {canModify && ["draft"].includes(order.status) && (
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => {
-                                      setSelectedOrder(order);
-                                      setIsDeleteOpen(true);
-                                    }}
-                                    aria-label="Supprimer"
-                                  >
-                                    <Trash2 className="h-4 w-4 text-destructive" />
-                                  </Button>
-                                )}
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="text-center py-12 bg-card rounded-xl border">
-              <Truck className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-50" />
-              <h3 className="text-lg font-medium mb-2">Aucune commande</h3>
-              <p className="text-muted-foreground mb-4">
-                Cr√©ez votre premi√®re commande fournisseur
-              </p>
-              {canModify && (
-                <Button onClick={() => { resetForm(); setIsFormOpen(true); }} variant="outline">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Nouvelle commande
-                </Button>
-              )}
-            </div>
-          )}
-
-          {/* Create Order Dialog */}
-          <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-            <DialogContent className="sm:max-w-3xl max-h-[85dvh] overflow-y-auto" aria-describedby={undefined}>
-              <DialogHeader>
-                <DialogTitle>Nouvelle commande fournisseur</DialogTitle>
-                <DialogDescription className="sr-only">
-                  Formulaire de cr√©ation d'une commande fournisseur
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4">
-                {/* Supplier & Date */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Fournisseur *</Label>
-                    <Select value={formSupplier} onValueChange={setFormSupplier}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="S√©lectionner un fournisseur" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {suppliers?.map((s) => (
-                          <SelectItem key={s.id} value={s.id}>
-                            {s.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Livraison pr√©vue</Label>
-                    <Input
-                      type="date"
-                      value={formExpectedDelivery}
-                      onChange={(e) => setFormExpectedDelivery(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                {/* Line Items */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label>Articles</Label>
-                    <Button variant="outline" size="sm" onClick={addItem} className="gap-1">
-                      <Plus className="h-3 w-3" />
-                      Ajouter
-                    </Button>
-                  </div>
-                  {formItems.map((item, index) => (
-                    <div key={index} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-                      <div className="sm:col-span-4">
-                        {index === 0 && <Label className="text-xs">Produit</Label>}
-                        {item.product_id ? (
-                          <div className="flex items-center gap-2">
-                            <Select
-                              value={item.product_id || ""}
-                              onValueChange={(v) => handleProductSelect(index, v)}
-                            >
-                              <SelectTrigger className="h-9 text-sm">
-                                <SelectValue placeholder="S√©lectionner" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {products?.map((p) => (
-                                  <SelectItem key={p.id} value={p.id}>
-                                    {p.name}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        ) : (
-                          <div className="space-y-1">
-                            <Select
-                              value={item.product_id || ""}
-                              onValueChange={(v) => handleProductSelect(index, v)}
-                            >
-                              <SelectTrigger className="h-9 text-sm">
-                                <SelectValue placeholder="S√©lectionner" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {products?.map((p) => (
-                                  <SelectItem key={p.id} value={p.id}>
-                                    {p.name}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            {/* Cr√©ation rapide de produit ‚Äî toujours visible */}
-                            <div className="flex gap-1">
-                              <Input
-                                type="text"
-                                placeholder="Ou cr√©er un nouveau produit..."
-                                value={quickProductName}
-                                onChange={(e) => setQuickProductName(e.target.value)}
-                                className="h-9 text-sm flex-1"
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter" && quickProductName.trim()) {
-                                    e.preventDefault();
-                                    handleQuickCreateProduct(index);
-                                  }
-                                }}
-                              />
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="gap-1 shrink-0"
-                                disabled={!quickProductName.trim() || isQuickCreatingProduct}
-                                onClick={() => handleQuickCreateProduct(index)}
-                              >
-                                <Sparkles className="h-3 w-3" />
-                                {isQuickCreatingProduct ? "..." : "Cr√©er"}
-                              </Button>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                      <div className="sm:col-span-2">
-                        {index === 0 && <Label className="text-xs">Qt√©</Label>}
-                        <Input
-                          type="number"
-                          min={1}
-                          value={item.quantity_ordered}
-                          onChange={(e) => updateItem(index, "quantity_ordered", Number(e.target.value))}
-                          className="h-9 text-sm"
-                        />
-                      </div>
-                      <div className="sm:col-span-3">
-                        {index === 0 && <Label className="text-xs">Prix unitaire</Label>}
-                        <Input
-                          type="number"
-                          min={0}
-                          value={item.unit_cost}
-                          onChange={(e) => updateItem(index, "unit_cost", Number(e.target.value))}
-                          className="h-9 text-sm"
-                        />
-                      </div>
-                      <div className="sm:col-span-2">
-                        {index === 0 && <Label className="text-xs">Total</Label>}
-                        <div className="h-9 px-3 flex items-center text-sm font-medium bg-muted rounded-md">
-                          {formatDisplayPrice(item.line_total, { showOriginal: isConverted })}
-                        </div>
-                      </div>
-                      <div className="sm:col-span-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-9 w-9"
-                          onClick={() => removeItem(index)}
-                          disabled={formItems.length <= 1}
-                          aria-label="Supprimer l'article"
-                        >
-                          <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Totals */}
-                <div className="flex justify-end border-t pt-4">
-                  <div className="text-right space-y-1">
-                    <p className="text-sm">
-                      Sous-total : <span className="font-medium">{formatDisplayPrice(formItems.reduce((s, i) => s + i.line_total, 0), { showOriginal: isConverted })}</span>
-                    </p>
-                    <p className="text-sm">Taxes : {formatDisplayPrice(formItems.reduce((s, i) => s + i.line_total * i.tax_rate / 100, 0), { showOriginal: isConverted })}</p>
-                    <p className="text-lg font-bold">
-                      Total : {formatDisplayPrice(formItems.reduce((s, i) => s + i.line_total * (1 + i.tax_rate / 100), 0), { showOriginal: isConverted })}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Notes */}
-                <div className="space-y-2">
-                  <Label>Notes</Label>
-                  <Textarea
-                    value={formNotes}
-                    onChange={(e) => setFormNotes(e.target.value)}
-                    placeholder="Instructions sp√©ciales, conditions..."
-                    rows={2}
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button
-                  onClick={() => {
-                    if (blockMutation(t("demo.actions.createOrder"))) return;
-                    createMutation.mutate();
-                  }}
-                  disabled={createMutation.isPending || !formSupplier || !storeId}
-                  className="gap-2"
-                >
-                  {createMutation.isPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Plus className="h-4 w-4" />
-                  )}
-                  Cr√©er la commande
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-
-          {/* Detail Dialog */}
-          <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
-            <DialogContent className="sm:max-w-2xl" aria-describedby={undefined}>
-              <DialogHeader>
-                <DialogTitle>D√©tails commande {selectedOrder?.order_number}</DialogTitle>
-              </DialogHeader>
-              {selectedOrder && (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <p className="text-muted-foreground">Fournisseur</p>
-                      <p className="font-medium">{selectedOrder.supplier_name}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Statut</p>
-                      <Badge className={STATUS_CONFIG[selectedOrder.status]?.color}>
-                        {STATUS_CONFIG[selectedOrder.status]?.label}
-                      </Badge>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Date commande</p>
-                      <p className="font-medium">
-                        {format(new Date(selectedOrder.order_date), "dd MMMM yyyy", { locale: fr })}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Montant total</p>
-                      <p className="font-bold text-lg">
-                        {formatDisplayPrice(Number(selectedOrder.total_amount), { showOriginal: isConverted })}
-                      </p>
-                    </div>
-                  </div>
-                  {selectedOrder.notes && (
-                    <div className="p-3 bg-muted rounded-lg">
-                      <p className="text-sm text-muted-foreground">{selectedOrder.notes}</p>
-                    </div>
-                  )}
-
-                  {/* Actions : T√©l√©charger BL + Email + WhatsApp */}
-                  <div className="flex flex-wrap gap-2 pt-2 border-t">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-2"
-                      onClick={() => handleDownloadBL(selectedOrder)}
-                    >
-                      <Download className="h-4 w-4" />
-                      T√©l√©charger le BL
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-2"
-                      onClick={() => handleSendEmail(selectedOrder)}
-                    >
-                      <Mail className="h-4 w-4" />
-                      Email
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-2"
-                      onClick={() => handleSendWhatsApp(selectedOrder)}
-                    >
-                      <MessageCircle className="h-4 w-4" />
-                      WhatsApp
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </DialogContent>
-          </Dialog>
-
-          {/* Delete Confirmation */}
-          <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Supprimer cette commande ?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  La commande <strong>{selectedOrder?.order_number}</strong> sera d√©finitivement supprim√©e.
-                  Cette action est irr√©versible.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Annuler</AlertDialogCancel>
-                <AlertDialogAction
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  onClick={() => {
-                    if (selectedOrder) {
-                      if (blockMutation(t("demo.actions.deleteOrder"))) return;
-                      deleteMutation.mutate(selectedOrder.id);
-                    }
-                  }}
-                >
-                  Supprimer
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-
-          {/* Receive Order Dialog */}
-          <Dialog open={isReceiveOpen} onOpenChange={setIsReceiveOpen}>
-            <DialogContent className="sm:max-w-lg">
-              <DialogHeader>
-                <DialogTitle>R√©ceptionner la commande</DialogTitle>
-                <DialogDescription>
-                  Indiquez les quantit√©s re√ßues pour chaque article. Le stock sera mis √† jour automatiquement.
-                </DialogDescription>
-              </DialogHeader>
-              {selectedOrder && (
-                <ReceiveOrderForm
-                  orderId={selectedOrder.id}
-                  orderNumber={selectedOrder.order_number}
-                  onSuccess={() => {
-                    setIsReceiveOpen(false);
-                    setSelectedOrder(null);
-                    queryClient.invalidateQueries({ queryKey: ["purchase-orders"] });
-                    toast({ title: "Commande r√©ceptionn√©e", description: "Le stock a √©t√© mis √† jour." });
-                  }}
-                  onError={(msg: string) => {
-                    toast({ variant: "destructive", title: "Erreur", description: msg });
-                  }}
-                />
-              )}
-            </DialogContent>
-          </Dialog>
-        </div>
-      </FeatureGate>
-    </DashboardLayout>
-  );
-};
-
-export default PurchaseOrders;
+          <div className="fl◊Õt∂âûÀk∫wµÁVS“''Fñ¬#Â'FñV∆∆S¬ı6V∆V7DóFV”‡¢≈6V∆V7DóFV“f«VS“'&V6VófVB#Â&\:wVS¬ı6V∆V7DóFV”‡¢≈6V∆V7DóFV“f«VS“&6Ê6V∆∆VB#‰ÊÁVÃ:ñS¬ı6V∆V7DóFV”‡¢¬ı6V∆V7D6ˆÁFVÁC‡¢¬ı6V∆V7C‡¢¬ˆFóc‡†¢≤Ú¢F&∆R¢˜–¢∂ó4∆ˆFñÊrÚÄ¢∆Fób6∆74Ê÷S“&f∆WÇóFV◊2÷6VÁFW"ßW7Fñgí÷6VÁFW"í”"#‡¢ƒ∆ˆFW#"6∆74Ê÷S“&Ç”Çr”ÇÊñ÷FR◊7ñ‚FWáB◊&ñ÷'í"Û‡¢¬ˆFóc‡¢í¢˜&FW'4W'&˜"ÚÁV∆¬¢fñ«FW&VBbbfñ«FW&VBÊ∆VÊwFÇ‚ÚÄ¢ƒ6&B6∆74Ê÷S“&6&B÷V∆WfFVB÷ñ‚◊r”#‡¢ƒ6&D6ˆÁFVÁB6∆74Ê÷S“'”#‡¢∆Fób6∆74Ê÷S“&˜fW&f∆˜r◊Ç÷WFÚ#‡¢≈F&∆S‡¢≈F&∆TÜVFW#‡¢≈F&∆U&˜s‡¢≈F&∆TÜVC‰Ï+6ˆ÷÷ÊFS¬ıF&∆TÜVC‡¢≈F&∆TÜVC‰f˜W&Êó76WW#¬ıF&∆TÜVC‡¢≈F&∆TÜVB6∆74Ê÷S“&ÜñFFV‚6”ßF&∆R÷6V∆¬#‰FFS¬ıF&∆TÜVC‡¢≈F&∆TÜVB6∆74Ê÷S“&ÜñFFV‚÷CßF&∆R÷6V∆¬#‰∆óg&ó6ˆ‚,:ógVS¬ıF&∆TÜVC‡¢≈F&∆TÜVCÂ7FGWC¬ıF&∆TÜVC‡¢≈F&∆TÜVB6∆74Ê÷S“'FWáB◊&ñváB#‰÷ˆÁFÁC¬ıF&∆TÜVC‡¢≈F&∆TÜVB6∆74Ê÷S“'FWáB◊&ñváB#‰7FñˆÁ3¬ıF&∆TÜVC‡¢¬ıF&∆U&˜s‡¢¬ıF&∆TÜVFW#‡¢≈F&∆T&ˆGì‡¢∂fñ«FW&VBÊ÷ÇÜ˜&FW"í”‚∞¢6ˆÁ7B7FGW46ˆÊfñr“5DEU5Ù4Ù‰dîu∂˜&FW"Á7FGW5“«¬5DEU5Ù4Ù‰dîrÊG&gC∞¢6ˆÁ7B7FGW4ñ6ˆ‚“7FGW46ˆÊfñrÊñ6ˆ„∞¢&WGW&‚Ä¢≈F&∆U&˜r∂Wì◊∂˜&FW"ÊñG”‡¢≈F&∆T6V∆¬6∆74Ê÷S“&fˆÁB÷÷VFóV“#‡¢∂˜&FW"Ê˜&FW%ˆÁV÷&W'–¢¬ıF&∆T6V∆√‡¢≈F&∆T6V∆√Á∂˜&FW"Á7W∆ñW%ˆÊ÷W”¬ıF&∆T6V∆√‡¢≈F&∆T6V∆¬6∆74Ê÷S“&ÜñFFV‚6”ßF&∆R÷6V∆¬#‡¢∂f˜&÷BÜÊWrFFRÜ˜&FW"Ê˜&FW%ˆFFRí¬&FB‘‘“óóóí"¬≤∆ˆ6∆S¢g"“ó–¢¬ıF&∆T6V∆√‡¢≈F&∆T6V∆¬6∆74Ê÷S“&ÜñFFV‚÷CßF&∆R÷6V∆¬#‡¢∂˜&FW"ÊWáV7FVEˆFV∆ófW'ê¢Úf˜&÷BÜÊWrFFRÜ˜&FW"ÊWáV7FVEˆFV∆ófW'íí¬&FB‘‘“óóóí"¬≤∆ˆ6∆S¢g"“ê¢¢"“'–¢¬ıF&∆T6V∆√‡¢≈F&∆T6V∆√‡¢ƒ&FvR6∆74Ê÷S◊∑7FGW46ˆÊfñrÊ6ˆ∆˜'”‡¢≈7FGW4ñ6ˆ‚6∆74Ê÷S“&Ç”2r”2◊"”"Û‡¢∑7FGW46ˆÊfñrÊ∆&V«–¢¬Ù&FvS‡¢¬ıF&∆T6V∆√‡¢≈F&∆T6V∆¬6∆74Ê÷S“'FWáB◊&ñváBfˆÁB÷÷VFóV“F'V∆"÷ÁV◊2#‡¢∂f˜&÷DFó7∆ï&ñ6RÑÁV÷&W"Ü˜&FW"ÁF˜F≈ˆ÷˜VÁBí¬≤6Ü˜t˜&ñvñÊ√¢ó46ˆÁfW'FVB“ó–¢¬ıF&∆T6V∆√‡¢≈F&∆T6V∆¬6∆74Ê÷S“'FWáB◊&ñváB#‡¢∆Fób6∆74Ê÷S“&f∆WÇf∆WÇ◊w&ßW7Fñgí÷VÊBv”#‡¢ƒ'WGFˆ‡¢f&ñÁC“&vÜ˜7B ¢6ó¶S“&ñ6ˆ‚ ¢ˆ‰6∆ñ6≥◊≤Çí”‚∞¢6WE6V∆V7FVD˜&FW"Ü˜&FW"ì∞¢6WDó4FWFñƒ˜V‚áG'VRì∞¢◊–¢&ñ÷∆&V√“%fˆó"∆W2L:óFñ«2 ¢‡¢ƒWñR6∆74Ê÷S“&Ç”Br”B"Û‡¢¬Ù'WGFˆ„‡¢∂6‰÷ˆFñgíbb˜&FW"Á7FGW2””“&G&gB"bbÄ¢ƒ'WGFˆ‡¢f&ñÁC“&vÜ˜7B ¢6ó¶S“&ñ6ˆ‚ ¢ˆ‰6∆ñ6≥◊≤Çí”‚∞¢ñbÜ&∆ˆ6¥◊WFFñˆ‚áBÇ&FV÷ÚÊ7FñˆÁ2ÊVFóD˜&FW%7FGW2"ííí&WGW&„∞¢WFFU7FGW4◊WFFñˆ‚Ê◊WFFRá≤ñC¢˜&FW"ÊñB¬7FGW3¢'6VÁB"“ì∞¢◊–¢&ñ÷∆&V√“$VÁf˜ñW"∆6ˆ÷÷ÊFR ¢‡¢≈6VÊB6∆74Ê÷S“&Ç”Br”BFWáB÷&«VR”S"Û‡¢¬Ù'WGFˆ„‡¢ó–¢∂6‰÷ˆFñgíbb≤'6VÁB"¬&6ˆÊfó&÷VB%“ÊñÊ6«VFW2Ü˜&FW"Á7FGW2íbbÄ¢ƒ'WGFˆ‡¢f&ñÁC“&vÜ˜7B ¢6ó¶S“&ñ6ˆ‚ ¢ˆ‰6∆ñ6≥◊≤Çí”‚∞¢6WE6V∆V7FVD˜&FW"Ü˜&FW"ì∞¢6WDó5&V6VófT˜V‚áG'VRì∞¢◊–¢&ñ÷∆&V√“%,:ñ6WFñˆÊÊW" ¢‡¢ƒ6ÜV6¥6ó&6∆R6∆74Ê÷S“&Ç”Br”BFWáB÷w&VV‚”S"Û‡¢¬Ù'WGFˆ„‡¢ó–¢∂6‰÷ˆFñgíbb≤&G&gB%“ÊñÊ6«VFW2Ü˜&FW"Á7FGW2íbbÄ¢ƒ'WGFˆ‡¢f&ñÁC“&vÜ˜7B ¢6ó¶S“&ñ6ˆ‚ ¢ˆ‰6∆ñ6≥◊≤Çí”‚∞¢6WE6V∆V7FVD˜&FW"Ü˜&FW"ì∞¢6WDó4FV∆WFT˜V‚áG'VRì∞¢◊–¢&ñ÷∆&V√“%7W&ñ÷W" ¢‡¢≈G&6É"6∆74Ê÷S“&Ç”Br”BFWáB÷FW7G'V7FófR"Û‡¢¬Ù'WGFˆ„‡¢ó–¢¬ˆFóc‡¢¬ıF&∆T6V∆√‡¢¬ıF&∆U&˜s‡¢ì∞¢“ó–¢¬ıF&∆T&ˆGì‡¢¬ıF&∆S‡¢¬ˆFóc‡¢¬Ù6&D6ˆÁFVÁC‡¢¬Ù6&C‡¢í¢Ä¢∆Fób6∆74Ê÷S“'FWáB÷6VÁFW"í”"&r÷6&B&˜VÊFVB◊Ü¬&˜&FW"#‡¢≈G'V6≤6∆74Ê÷S“&Ç”"r”"◊Ç÷WFÚ÷"”BFWáB÷◊WFVB÷f˜&Vw&˜VÊB˜6óGí”S"Û‡¢∆É26∆74Ê÷S“'FWáB÷∆rfˆÁB÷÷VFóV“÷"”"#‰V7VÊR6ˆ÷÷ÊFS¬ˆÉ3‡¢«6∆74Ê÷S“'FWáB÷◊WFVB÷f˜&Vw&˜VÊB÷"”B#‡¢7,:ñW¢f˜G&R&V÷ú:á&R6ˆ÷÷ÊFRf˜W&Êó76WW ¢¬˜‡¢∂6‰÷ˆFñgíbbÄ¢ƒ'WGFˆ‚ˆ‰6∆ñ6≥◊≤Çí”‚≤&W6WDf˜&“Çì≤6WDó4f˜&‘˜V‚áG'VRì≤◊“f&ñÁC“&˜WF∆ñÊR#‡¢≈«W26∆74Ê÷S“&Ç”Br”B◊"”""Û‡¢Ê˜WfV∆∆R6ˆ÷÷ÊFP¢¬Ù'WGFˆ„‡¢ó–¢¬ˆFóc‡¢ó–†¢≤Ú¢7&VFR˜&FW"Fñ∆ˆr¢˜–¢ƒFñ∆ˆr˜V„◊∂ó4f˜&‘˜VÁ“ˆ‰˜V‰6ÜÊvS◊∑6WDó4f˜&‘˜VÁ”‡¢ƒFñ∆ˆt6ˆÁFVÁB6∆74Ê÷S“'6”¶÷Ç◊r”7Ü¬÷Ç÷Ç’≥ÉVGfÖ“˜fW&f∆˜r◊í÷WFÚ"&ñ÷FW67&ñ&VF'ì◊∑VÊFVfñÊVG”‡¢ƒFñ∆ˆtÜVFW#‡¢ƒFñ∆ˆuFóF∆S‰Ê˜WfV∆∆R6ˆ÷÷ÊFRf˜W&Êó76WW#¬ÙFñ∆ˆuFóF∆S‡¢ƒFñ∆ˆtFW67&óFñˆ‚6∆74Ê÷S“'7"÷ˆÊ«í#‡¢f˜&◊V∆ó&RFR7,:ñFñˆ‚BwVÊR6ˆ÷÷ÊFRf˜W&Êó76WW ¢¬ÙFñ∆ˆtFW67&óFñˆ„‡¢¬ÙFñ∆ˆtÜVFW#‡¢∆Fób6∆74Ê÷S“'76R◊í”B#‡¢≤Ú¢7W∆ñW"bFFR¢˜–¢∆Fób6∆74Ê÷S“&w&ñBw&ñB÷6ˆ«2”6”¶w&ñB÷6ˆ«2”"v”B#‡¢∆Fób6∆74Ê÷S“'76R◊í”"#‡¢ƒ∆&V√‰f˜W&Êó76WW"£¬Ù∆&V√‡¢≈6V∆V7Bf«VS◊∂f˜&’7W∆ñW'“ˆÂf«VT6ÜÊvS◊∑6WDf˜&’7W∆ñW'”‡¢≈6V∆V7EG&ñvvW#‡¢≈6V∆V7Ef«VR∆6VÜˆ∆FW#“%<:ñ∆V7FñˆÊÊW"V‚f˜W&Êó76WW""Û‡¢¬ı6V∆V7EG&ñvvW#‡¢≈6V∆V7D6ˆÁFVÁC‡¢∑7W∆ñW'3ÚÊ÷Çá2í”‚Ä¢≈6V∆V7DóFV“∂Wì◊∑2ÊñG“f«VS◊∑2ÊñG”‡¢∑2ÊÊ÷W–¢¬ı6V∆V7DóFV”‡¢íó–¢¬ı6V∆V7D6ˆÁFVÁC‡¢¬ı6V∆V7C‡¢¬ˆFóc‡¢∆Fób6∆74Ê÷S“'76R◊í”"#‡¢ƒ∆&V√‰∆óg&ó6ˆ‚,:ógVS¬Ù∆&V√‡¢ƒñÁW@¢GóS“&FFR ¢f«VS◊∂f˜&‘WáV7FVDFV∆ófW'ó–¢ˆ‰6ÜÊvS◊≤ÜRí”‚6WDf˜&‘WáV7FVDFV∆ófW'íÜRÁF&vWBÁf«VRó–¢Û‡¢¬ˆFóc‡¢¬ˆFóc‡†¢≤Ú¢∆ñÊRóFV◊2¢˜–¢∆Fób6∆74Ê÷S“'76R◊í”2#‡¢∆Fób6∆74Ê÷S“&f∆WÇóFV◊2÷6VÁFW"ßW7Fñgí÷&WGvVV‚#‡¢ƒ∆&V√‰'Fñ6∆W3¬Ù∆&V√‡¢ƒ'WGFˆ‚f&ñÁC“&˜WF∆ñÊR"6ó¶S“'6“"ˆ‰6∆ñ6≥◊∂FDóFV◊“6∆74Ê÷S“&v”#‡¢≈«W26∆74Ê÷S“&Ç”2r”2"Û‡¢¶˜WFW ¢¬Ù'WGFˆ„‡¢¬ˆFóc‡¢∂f˜&‘óFV◊2Ê÷ÇÜóFV“¬ñÊFWÇí”‚Ä¢∆Fób∂Wì◊∂ñÊFWá“6∆74Ê÷S“&w&ñBw&ñB÷6ˆ«2”6”¶w&ñB÷6ˆ«2”"v”"óFV◊2÷VÊB#‡¢∆Fób6∆74Ê÷S“'6”¶6ˆ¬◊7‚”B#‡¢∂ñÊFWÇ””“bbƒ∆&V¬6∆74Ê÷S“'FWáB◊á2#Â&ˆGVóC¬Ù∆&V√Á–¢∂óFV“Á&ˆGV7EˆñBÚÄ¢∆Fób6∆74Ê÷S“&f∆WÇóFV◊2÷6VÁFW"v”"#‡¢≈6V∆V7@¢f«VS◊∂óFV“Á&ˆGV7EˆñB«¬"'–¢ˆÂf«VT6ÜÊvS◊≤ábí”‚ÜÊF∆U&ˆGV7E6V∆V7BÜñÊFWÇ¬bó–¢‡¢≈6V∆V7EG&ñvvW"6∆74Ê÷S“&Ç”íFWáB◊6“#‡¢≈6V∆V7Ef«VR∆6VÜˆ∆FW#“%<:ñ∆V7FñˆÊÊW""Û‡¢¬ı6V∆V7EG&ñvvW#‡¢≈6V∆V7D6ˆÁFVÁC‡¢∑&ˆGV7G3ÚÊ÷Çáí”‚Ä¢≈6V∆V7DóFV“∂Wì◊∑ÊñG“f«VS◊∑ÊñG”‡¢∑ÊÊ÷W–¢¬ı6V∆V7DóFV”‡¢íó–¢¬ı6V∆V7D6ˆÁFVÁC‡¢¬ı6V∆V7C‡¢¬ˆFóc‡¢í¢Ä¢∆Fób6∆74Ê÷S“'76R◊í”#‡¢≈6V∆V7@¢f«VS◊∂óFV“Á&ˆGV7EˆñB«¬"'–¢ˆÂf«VT6ÜÊvS◊≤ábí”‚ÜÊF∆U&ˆGV7E6V∆V7BÜñÊFWÇ¬bó–¢‡¢≈6V∆V7EG&ñvvW"6∆74Ê÷S“&Ç”íFWáB◊6“#‡¢≈6V∆V7Ef«VR∆6VÜˆ∆FW#“%<:ñ∆V7FñˆÊÊW""Û‡¢¬ı6V∆V7EG&ñvvW#‡¢≈6V∆V7D6ˆÁFVÁC‡¢∑&ˆGV7G3ÚÊ÷Çáí”‚Ä¢≈6V∆V7DóFV“∂Wì◊∑ÊñG“f«VS◊∑ÊñG”‡¢∑ÊÊ÷W–¢¬ı6V∆V7DóFV”‡¢íó–¢¬ı6V∆V7D6ˆÁFVÁC‡¢¬ı6V∆V7C‡¢≤Ú¢7,:ñFñˆ‚&ñFRFR&ˆGVóB(	BF˜V¶˜W'2fó6ñ&∆R¢˜–¢∆Fób6∆74Ê÷S“&f∆WÇv”#‡¢ƒñÁW@¢GóS“'FWáB ¢∆6VÜˆ∆FW#“$˜R7,:ñW"V‚Ê˜WfVR&ˆGVóB‚‚‚ ¢f«VS◊∑Vñ6µ&ˆGV7DÊ÷W–¢ˆ‰6ÜÊvS◊≤ÜRí”‚6WEVñ6µ&ˆGV7DÊ÷RÜRÁF&vWBÁf«VRó–¢6∆74Ê÷S“&Ç”íFWáB◊6“f∆WÇ” ¢ˆ‰∂WîF˜v„◊≤ÜRí”‚∞¢ñbÜRÊ∂Wí””“$VÁFW""bbVñ6µ&ˆGV7DÊ÷RÁG&ñ“Çíí∞¢RÁ&WfVÁDFVfV«BÇì∞¢ÜÊF∆UVñ6¥7&VFU&ˆGV7BÜñÊFWÇì∞¢–¢◊–¢Û‡¢ƒ'WGFˆ‡¢GóS“&'WGFˆ‚ ¢f&ñÁC“&˜WF∆ñÊR ¢6ó¶S“'6“ ¢6∆74Ê÷S“&v”6á&ñÊ≤” ¢Fó6&∆VC◊≤Vñ6µ&ˆGV7DÊ÷RÁG&ñ“Çí«¬ó5Vñ6¥7&VFñÊu&ˆGV7G–¢ˆ‰6∆ñ6≥◊≤Çí”‚ÜÊF∆UVñ6¥7&VFU&ˆGV7BÜñÊFWÇó–¢‡¢≈7&∂∆W26∆74Ê÷S“&Ç”2r”2"Û‡¢∂ó5Vñ6¥7&VFñÊu&ˆGV7BÚ"‚‚‚"¢$7,:ñW"'–¢¬Ù'WGFˆ„‡¢¬ˆFóc‡¢¬ˆFóc‡¢ó–¢¬ˆFóc‡¢∆Fób6∆74Ê÷S“'6”¶6ˆ¬◊7‚”"#‡¢∂ñÊFWÇ””“bbƒ∆&V¬6∆74Ê÷S“'FWáB◊á2#ÂL:ì¬Ù∆&V√Á–¢ƒñÁW@¢GóS“&ÁV÷&W" ¢÷ñ„◊≥–¢f«VS◊∂óFV“ÁVÁFóGïˆ˜&FW&VG–¢ˆ‰6ÜÊvS◊≤ÜRí”‚WFFTóFV“ÜñÊFWÇ¬'VÁFóGïˆ˜&FW&VB"¬ÁV÷&W"ÜRÁF&vWBÁf«VRíó–¢6∆74Ê÷S“&Ç”íFWáB◊6“ ¢Û‡¢¬ˆFóc‡¢∆Fób6∆74Ê÷S“'6”¶6ˆ¬◊7‚”2#‡¢∂ñÊFWÇ””“bbƒ∆&V¬6∆74Ê÷S“'FWáB◊á2#Â&óÇVÊóFó&S¬Ù∆&V√Á–¢ƒñÁW@¢GóS“&ÁV÷&W" ¢÷ñ„◊≥–¢f«VS◊∂óFV“ÁVÊóEˆ6˜7G–¢ˆ‰6ÜÊvS◊≤ÜRí”‚WFFTóFV“ÜñÊFWÇ¬'VÊóEˆ6˜7B"¬ÁV÷&W"ÜRÁF&vWBÁf«VRíó–¢6∆74Ê÷S“&Ç”íFWáB◊6“ ¢Û‡¢¬ˆFóc‡¢∆Fób6∆74Ê÷S“'6”¶6ˆ¬◊7‚”"#‡¢∂ñÊFWÇ””“bbƒ∆&V¬6∆74Ê÷S“'FWáB◊á2#ÂF˜F√¬Ù∆&V√Á–¢∆Fób6∆74Ê÷S“&Ç”íÇ”2f∆WÇóFV◊2÷6VÁFW"FWáB◊6“fˆÁB÷÷VFóV“&r÷◊WFVB&˜VÊFVB÷÷B#‡¢∂f˜&÷DFó7∆ï&ñ6RÜóFV“Ê∆ñÊU˜F˜F¬¬≤6Ü˜t˜&ñvñÊ√¢ó46ˆÁfW'FVB“ó–¢¬ˆFóc‡¢¬ˆFóc‡¢∆Fób6∆74Ê÷S“'6”¶6ˆ¬◊7‚”#‡¢ƒ'WGFˆ‡¢f&ñÁC“&vÜ˜7B ¢6ó¶S“&ñ6ˆ‚ ¢6∆74Ê÷S“&Ç”ír”í ¢ˆ‰6∆ñ6≥◊≤Çí”‚&V÷˜fTóFV“ÜñÊFWÇó–¢Fó6&∆VC◊∂f˜&‘óFV◊2Ê∆VÊwFÇ√“–¢&ñ÷∆&V√“%7W&ñ÷W"¬v'Fñ6∆R ¢‡¢≈G&6É"6∆74Ê÷S“&Ç”2„Rr”2„RFWáB÷FW7G'V7FófR"Û‡¢¬Ù'WGFˆ„‡¢¬ˆFóc‡¢¬ˆFóc‡¢íó–¢¬ˆFóc‡†¢≤Ú¢F˜F«2¢˜–¢∆Fób6∆74Ê÷S“&f∆WÇßW7Fñgí÷VÊB&˜&FW"◊BB”B#‡¢∆Fób6∆74Ê÷S“'FWáB◊&ñváB76R◊í”#‡¢«6∆74Ê÷S“'FWáB◊6“#‡¢6˜W2◊F˜F¬¢«7‚6∆74Ê÷S“&fˆÁB÷÷VFóV“#Á∂f˜&÷DFó7∆ï&ñ6RÜf˜&‘óFV◊2Á&VGV6RÇá2¬íí”‚2≤íÊ∆ñÊU˜F˜F¬¬í¬≤6Ü˜t˜&ñvñÊ√¢ó46ˆÁfW'FVB“ó”¬˜7„‡¢¬˜‡¢«6∆74Ê÷S“'FWáB◊6“#ÂFÜW2¢∂f˜&÷DFó7∆ï&ñ6RÜf˜&‘óFV◊2Á&VGV6RÇá2¬íí”‚2≤íÊ∆ñÊU˜F˜F¬¢íÁFÖ˜&FRÚ¬í¬≤6Ü˜t˜&ñvñÊ√¢ó46ˆÁfW'FVB“ó”¬˜‡¢«6∆74Ê÷S“'FWáB÷∆rfˆÁB÷&ˆ∆B#‡¢F˜F¬¢∂f˜&÷DFó7∆ï&ñ6RÜf˜&‘óFV◊2Á&VGV6RÇá2¬íí”‚2≤íÊ∆ñÊU˜F˜F¬¢É≤íÁFÖ˜&FRÚí¬í¬≤6Ü˜t˜&ñvñÊ√¢ó46ˆÁfW'FVB“ó–¢¬˜‡¢¬ˆFóc‡¢¬ˆFóc‡†¢≤Ú¢Ê˜FW2¢˜–¢∆Fób6∆74Ê÷S“'76R◊í”"#‡¢ƒ∆&V√‰Ê˜FW3¬Ù∆&V√‡¢≈FWáF&V¢f«VS◊∂f˜&‘Ê˜FW7–¢ˆ‰6ÜÊvS◊≤ÜRí”‚6WDf˜&‘Ê˜FW2ÜRÁF&vWBÁf«VRó–¢∆6VÜˆ∆FW#“$ñÁ7G'V7FñˆÁ27:ñ6ñ∆W2¬6ˆÊFóFñˆÁ2‚‚‚ ¢&˜w3◊≥'–¢Û‡¢¬ˆFóc‡¢¬ˆFóc‡¢ƒFñ∆ˆtfˆ˜FW#‡¢ƒ'WGFˆ‡¢ˆ‰6∆ñ6≥◊≤Çí”‚∞¢ñbÜ&∆ˆ6¥◊WFFñˆ‚áBÇ&FV÷ÚÊ7FñˆÁ2Ê7&VFT˜&FW""ííí&WGW&„∞¢7&VFT◊WFFñˆ‚Ê◊WFFRÇì∞¢◊–¢Fó6&∆VC◊∂7&VFT◊WFFñˆ‚Êó5VÊFñÊr«¬f˜&’7W∆ñW"«¬7F˜&TñG–¢6∆74Ê÷S“&v”" ¢‡¢∂7&VFT◊WFFñˆ‚Êó5VÊFñÊrÚÄ¢ƒ∆ˆFW#"6∆74Ê÷S“&Ç”Br”BÊñ÷FR◊7ñ‚"Û‡¢í¢Ä¢≈«W26∆74Ê÷S“&Ç”Br”B"Û‡¢ó–¢7,:ñW"∆6ˆ÷÷ÊFP¢¬Ù'WGFˆ„‡¢¬ÙFñ∆ˆtfˆ˜FW#‡¢¬ÙFñ∆ˆt6ˆÁFVÁC‡¢¬ÙFñ∆ˆs‡†¢≤Ú¢FWFñ¬Fñ∆ˆr¢˜–¢ƒFñ∆ˆr˜V„◊∂ó4FWFñƒ˜VÁ“ˆ‰˜V‰6ÜÊvS◊∑6WDó4FWFñƒ˜VÁ”‡¢ƒFñ∆ˆt6ˆÁFVÁB6∆74Ê÷S“'6”¶÷Ç◊r”'Ü¬"&ñ÷FW67&ñ&VF'ì◊∑VÊFVfñÊVG”‡¢ƒFñ∆ˆtÜVFW#‡¢ƒFñ∆ˆuFóF∆S‰L:óFñ«26ˆ÷÷ÊFR∑6V∆V7FVD˜&FW#ÚÊ˜&FW%ˆÁV÷&W'”¬ÙFñ∆ˆuFóF∆S‡¢¬ÙFñ∆ˆtÜVFW#‡¢∑6V∆V7FVD˜&FW"bbÄ¢∆Fób6∆74Ê÷S“'76R◊í”B#‡¢∆Fób6∆74Ê÷S“&w&ñBw&ñB÷6ˆ«2”6”¶w&ñB÷6ˆ«2”"v”BFWáB◊6“#‡¢∆Fóc‡¢«6∆74Ê÷S“'FWáB÷◊WFVB÷f˜&Vw&˜VÊB#‰f˜W&Êó76WW#¬˜‡¢«6∆74Ê÷S“&fˆÁB÷÷VFóV“#Á∑6V∆V7FVD˜&FW"Á7W∆ñW%ˆÊ÷W”¬˜‡¢¬ˆFóc‡¢∆Fóc‡¢«6∆74Ê÷S“'FWáB÷◊WFVB÷f˜&Vw&˜VÊB#Â7FGWC¬˜‡¢ƒ&FvR6∆74Ê÷S◊µ5DEU5Ù4Ù‰dîu∑6V∆V7FVD˜&FW"Á7FGW5”ÚÊ6ˆ∆˜'”‡¢µ5DEU5Ù4Ù‰dîu∑6V∆V7FVD˜&FW"Á7FGW5”ÚÊ∆&V«–¢¬Ù&FvS‡¢¬ˆFóc‡¢∆Fóc‡¢«6∆74Ê÷S“'FWáB÷◊WFVB÷f˜&Vw&˜VÊB#‰FFR6ˆ÷÷ÊFS¬˜‡¢«6∆74Ê÷S“&fˆÁB÷÷VFóV“#‡¢∂f˜&÷BÜÊWrFFRá6V∆V7FVD˜&FW"Ê˜&FW%ˆFFRí¬&FB‘‘‘“óóóí"¬≤∆ˆ6∆S¢g"“ó–¢¬˜‡¢¬ˆFóc‡¢∆Fóc‡¢«6∆74Ê÷S“'FWáB÷◊WFVB÷f˜&Vw&˜VÊB#‰÷ˆÁFÁBF˜F√¬˜‡¢«6∆74Ê÷S“&fˆÁB÷&ˆ∆BFWáB÷∆r#‡¢∂f˜&÷DFó7∆ï&ñ6RÑÁV÷&W"á6V∆V7FVD˜&FW"ÁF˜F≈ˆ÷˜VÁBí¬≤6Ü˜t˜&ñvñÊ√¢ó46ˆÁfW'FVB“ó–¢¬˜‡¢¬ˆFóc‡¢¬ˆFóc‡¢∑6V∆V7FVD˜&FW"ÊÊ˜FW2bbÄ¢∆Fób6∆74Ê÷S“'”2&r÷◊WFVB&˜VÊFVB÷∆r#‡¢«6∆74Ê÷S“'FWáB◊6“FWáB÷◊WFVB÷f˜&Vw&˜VÊB#Á∑6V∆V7FVD˜&FW"ÊÊ˜FW7”¬˜‡¢¬ˆFóc‡¢ó–†¢≤Ú¢7FñˆÁ2¢L:ñÃ:ñ6Ü&vW"$¬≤V÷ñ¬≤vÜG4¢˜–¢∆Fób6∆74Ê÷S“&f∆WÇf∆WÇ◊w&v”"B”"&˜&FW"◊B#‡¢ƒ'WGFˆ‡¢f&ñÁC“&˜WF∆ñÊR ¢6ó¶S“'6“ ¢6∆74Ê÷S“&v”" ¢ˆ‰6∆ñ6≥◊≤Çí”‚ÜÊF∆TF˜vÊ∆ˆD$¬á6V∆V7FVD˜&FW"ó–¢‡¢ƒF˜vÊ∆ˆB6∆74Ê÷S“&Ç”Br”B"Û‡¢L:ñÃ:ñ6Ü&vW"∆R$¿¢¬Ù'WGFˆ„‡¢ƒ'WGFˆ‡¢f&ñÁC“&˜WF∆ñÊR ¢6ó¶S“'6“ ¢6∆74Ê÷S“&v”" ¢ˆ‰6∆ñ6≥◊≤Çí”‚ÜÊF∆U6VÊDV÷ñ¬á6V∆V7FVD˜&FW"ó–¢‡¢ƒ÷ñ¬6∆74Ê÷S“&Ç”Br”B"Û‡¢V÷ñ¿¢¬Ù'WGFˆ„‡¢ƒ'WGFˆ‡¢f&ñÁC“&˜WF∆ñÊR ¢6ó¶S“'6“ ¢6∆74Ê÷S“&v”" ¢ˆ‰6∆ñ6≥◊≤Çí”‚ÜÊF∆U6VÊEvÜG4á6V∆V7FVD˜&FW"ó–¢‡¢ƒ÷W76vT6ó&6∆R6∆74Ê÷S“&Ç”Br”B"Û‡¢vÜG4 ¢¬Ù'WGFˆ„‡¢¬ˆFóc‡¢¬ˆFóc‡¢ó–¢¬ÙFñ∆ˆt6ˆÁFVÁC‡¢¬ÙFñ∆ˆs‡†¢≤Ú¢FV∆WFR6ˆÊfó&÷Fñˆ‚¢˜–¢ƒ∆W'DFñ∆ˆr˜V„◊∂ó4FV∆WFT˜VÁ“ˆ‰˜V‰6ÜÊvS◊∑6WDó4FV∆WFT˜VÁ”‡¢ƒ∆W'DFñ∆ˆt6ˆÁFVÁC‡¢ƒ∆W'DFñ∆ˆtÜVFW#‡¢ƒ∆W'DFñ∆ˆuFóF∆SÂ7W&ñ÷W"6WGFR6ˆ÷÷ÊFRÛ¬Ù∆W'DFñ∆ˆuFóF∆S‡¢ƒ∆W'DFñ∆ˆtFW67&óFñˆ„‡¢∆6ˆ÷÷ÊFR«7G&ˆÊsÁ∑6V∆V7FVD˜&FW#ÚÊ˜&FW%ˆÁV÷&W'”¬˜7G&ˆÊs‚6W&L:ñfñÊóFófV÷VÁB7W&ñ‹:ñR‡¢6WGFR7Fñˆ‚W7Bó',:ófW'6ñ&∆R‡¢¬Ù∆W'DFñ∆ˆtFW67&óFñˆ„‡¢¬Ù∆W'DFñ∆ˆtÜVFW#‡¢ƒ∆W'DFñ∆ˆtfˆ˜FW#‡¢ƒ∆W'DFñ∆ˆt6Ê6V√‰ÊÁV∆W#¬Ù∆W'DFñ∆ˆt6Ê6V√‡¢ƒ∆W'DFñ∆ˆt7Fñˆ‡¢6∆74Ê÷S“&&r÷FW7G'V7FófRFWáB÷FW7G'V7FófR÷f˜&Vw&˜VÊBÜ˜fW#¶&r÷FW7G'V7FófRÛì ¢ˆ‰6∆ñ6≥◊≤Çí”‚∞¢ñbá6V∆V7FVD˜&FW"í∞¢ñbÜ&∆ˆ6¥◊WFFñˆ‚áBÇ&FV÷ÚÊ7FñˆÁ2ÊFV∆WFT˜&FW""ííí&WGW&„∞¢FV∆WFT◊WFFñˆ‚Ê◊WFFRá6V∆V7FVD˜&FW"ÊñBì∞¢–¢◊–¢‡¢7W&ñ÷W ¢¬Ù∆W'DFñ∆ˆt7Fñˆ„‡¢¬Ù∆W'DFñ∆ˆtfˆ˜FW#‡¢¬Ù∆W'DFñ∆ˆt6ˆÁFVÁC‡¢¬Ù∆W'DFñ∆ˆs‡†¢≤Ú¢&V6VófR˜&FW"Fñ∆ˆr¢˜–¢ƒFñ∆ˆr˜V„◊∂ó5&V6VófT˜VÁ“ˆ‰˜V‰6ÜÊvS◊∑6WDó5&V6VófT˜VÁ”‡¢ƒFñ∆ˆt6ˆÁFVÁB6∆74Ê÷S“'6”¶÷Ç◊r÷∆r#‡¢ƒFñ∆ˆtÜVFW#‡¢ƒFñ∆ˆuFóF∆SÂ,:ñ6WFñˆÊÊW"∆6ˆ÷÷ÊFS¬ÙFñ∆ˆuFóF∆S‡¢ƒFñ∆ˆtFW67&óFñˆ„‡¢ñÊFóVW¢∆W2VÁFóL:ó2&\:wVW2˜W"6ÜVR'Fñ6∆R‚∆R7Fˆ6≤6W&÷ó2:¶˜W"WFˆ÷FóVV÷VÁB‡¢¬ÙFñ∆ˆtFW67&óFñˆ„‡¢¬ÙFñ∆ˆtÜVFW#‡¢∑6V∆V7FVD˜&FW"bbÄ¢≈&V6VófT˜&FW$f˜&–¢˜&FW$ñC◊∑6V∆V7FVD˜&FW"ÊñG–¢˜&FW$ÁV÷&W#◊∑6V∆V7FVD˜&FW"Ê˜&FW%ˆÁV÷&W'–¢ˆÂ7V66W73◊≤Çí”‚∞¢6WDó5&V6VófT˜V‚Üf«6Rì∞¢6WE6V∆V7FVD˜&FW"ÜÁV∆¬ì∞¢VW'î6∆ñVÁBÊñÁf∆ñFFUVW&ñW2á≤VW'î∂Wì¢≤'W&6Ü6R÷˜&FW'2%““ì∞¢Fˆ7Bá≤FóF∆S¢$6ˆ÷÷ÊFR,:ñ6WFñˆÊÏ:ñR"¬FW67&óFñˆ„¢$∆R7Fˆ6≤:óL:í÷ó2:¶˜W"‚"“ì∞¢◊–¢ˆ‰W'&˜#◊≤Ü◊6s¢7G&ñÊrí”‚∞¢Fˆ7Bá≤f&ñÁC¢&FW7G'V7FófR"¬FóF∆S¢$W'&WW""¬FW67&óFñˆ„¢◊6r“ì∞¢◊–¢Û‡¢ó–¢¬ÙFñ∆ˆt6ˆÁFVÁC‡¢¬ÙFñ∆ˆs‡¢¬ˆFóc‡¢¬ÙfVGW&TvFS‡¢¬ÙF6Ü&ˆ&D∆ñ˜WC‡¢ì∞ß”∞†¶Wá˜'BFVfV«BW&6Ü6T˜&FW'3∞†
