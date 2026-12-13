@@ -24,7 +24,7 @@ function renderNavigation(pathname = "/dashboard", search = "") {
           search={value}
           onSearchChange={(next) => { onSearchChange(next); setValue(next); }}
           onNavigate={onNavigate}
-          searchLabel="Rechercher dans le menu"
+          searchLabel="Filtrer la navigation"
           searchPlaceholder="Rechercher un module"
           clearSearchLabel="Effacer la recherche"
           navLabel="Navigation principale"
@@ -54,7 +54,7 @@ describe("dashboard navigation", () => {
 
   it("searches category headings without accents and expands matching modules", () => {
     renderNavigation("/dashboard");
-    const search = screen.getByRole("searchbox", { name: "Rechercher dans le menu" });
+    const search = screen.getByRole("searchbox", { name: "Filtrer la navigation" });
     fireEvent.change(search, { target: { value: "equipe" } });
 
     expect(screen.getByRole("link", { name: "Utilisateurs" })).toBeVisible();

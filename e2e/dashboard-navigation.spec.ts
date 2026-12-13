@@ -29,7 +29,7 @@ test("navigation categories remain legible across supported viewport widths", as
   await page.getByRole("button", { name: "Afficher les modules de Finance" }).click();
   await expect(page.getByRole("link", { name: "Rapports" })).toBeVisible();
 
-  const search = page.getByRole("searchbox", { name: "Rechercher dans le menu" });
+  const search = page.getByRole("searchbox", { name: "Filtrer la navigation" });
   await search.fill("equipe");
   await expect(page.getByRole("link", { name: "Utilisateurs" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Rapports" })).toHaveCount(0);

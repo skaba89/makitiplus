@@ -281,7 +281,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const menuGroups = [
     { id: "overview", label: isEnglish ? "Overview" : "Vue d’ensemble" },
     { id: "sales", label: isEnglish ? "Sales" : "Ventes" },
-    { id: "catalogue", label: isEnglish ? "Catalogue & stock" : "Catalogue et stock" },
+    { id: "catalogue", label: "Catalogue" },
     { id: "finance", label: "Finance" },
     { id: "team", label: isEnglish ? "Team & stores" : "Équipe et boutiques" },
     { id: "tools", label: isEnglish ? "Tools" : "Outils" },
@@ -416,7 +416,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           search={navigationSearch}
           onSearchChange={setNavigationSearch}
           onNavigate={() => { setIsSidebarOpen(false); setNavigationSearch(""); }}
-          searchLabel={isEnglish ? "Search menu" : "Rechercher dans le menu"}
+          searchLabel={isEnglish ? "Filter navigation" : "Filtrer la navigation"}
           searchPlaceholder={isEnglish ? "Find a module" : "Rechercher un module"}
           clearSearchLabel={isEnglish ? "Clear search" : "Effacer la recherche"}
           navLabel={isEnglish ? "Main navigation" : "Navigation principale"}
