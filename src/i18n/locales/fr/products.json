@@ -1,6 +1,15 @@
 {
   "title": "Produits",
   "subtitle": "Gérez votre inventaire de produits",
+  "cardActions": {
+    "stock": "Gérer le stock",
+    "history": "Historique du stock",
+    "reorder": "Réapprovisionnement",
+    "wholesale": "Vente en gros",
+    "print": "Imprimer l'étiquette code-barres",
+    "edit": "Modifier le produit",
+    "delete": "Supprimer le produit"
+  },
   "actions": {
     "importCsv": "Importer CSV",
     "export": "Exporter",
