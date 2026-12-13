@@ -28,6 +28,10 @@
     "title": "Aucune organisation",
     "description": "Vous devez appartenir à une organisation pour voir les rapports."
   },
+  "unavailable": {
+    "message": "Données financières indisponibles ou incomplètes pour cette période. Les indicateurs sont masqués.",
+    "retry": "Réessayer"
+  },
   "stats": {
     "revenue": { "title": "Chiffre d'affaires", "salesCount": "{{count}} ventes" },
     "transactions": {
@@ -36,10 +40,10 @@
       "noSales": "Aucune vente"
     },
     "expenses": { "title": "Dépenses", "count": "{{count}} dépenses" },
-    "netResult": {
-      "title": "Résultat net",
-      "subtitle": "Ventes - Dépenses",
-      "disclaimer": "Indicatif. Ne tient pas compte des coûts d'achat."
+    "salesLessExpenses": {
+      "title": "Ventes moins dépenses",
+      "subtitle": "Les ventes à crédit sont incluses.",
+      "disclaimer": "Les coûts des marchandises sont exclus de ce calcul."
     }
   },
   "profitability": {
@@ -63,9 +67,9 @@
       "percentOfPotential": "{{percent}}% du CA potentiel",
       "none": "Aucune remise"
     },
-    "netProfitReal": {
-      "title": "Bénéfice net réel",
-      "subtitle": "Marge brute - Dépenses",
+    "operatingResult": {
+      "title": "Résultat opérationnel estimé",
+      "subtitle": "Marge brute moins dépenses enregistrées. Les coûts manquants peuvent surestimer le résultat.",
       "vsSimple": "vs {{amount}} (CA - Dép.)",
       "vsSimpleTooltip": "Écart vs calcul simple (CA - Dépenses)"
     }
