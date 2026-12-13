@@ -90,6 +90,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
         return (
           <Card
             key={product.id}
+            data-testid={`catalog-product-card-${product.id}`}
             className={`card-elevated flex flex-col min-w-0 overflow-hidden p-2 transition-opacity motion-reduce:transition-none ${
               !isActive ? "opacity-60" : isOutOfStock ? "border-destructive/40" : ""
             }`}
