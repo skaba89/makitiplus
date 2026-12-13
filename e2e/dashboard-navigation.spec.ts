@@ -23,6 +23,9 @@ test("navigation categories remain legible across supported viewport widths", as
     });
   }
 
+  await expect(page.getByRole("link", { name: "Rapports" })).toBeVisible();
+  await page.getByRole("button", { name: "Masquer les modules de Finance" }).click();
+  await expect(page.getByRole("link", { name: "Rapports" })).toHaveCount(0);
   await page.getByRole("button", { name: "Afficher les modules de Finance" }).click();
   await expect(page.getByRole("link", { name: "Rapports" })).toBeVisible();
 

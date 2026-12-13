@@ -31,7 +31,7 @@ interface DashboardNavigationProps {
   collapseLabel: (group: string) => string;
 }
 
-const DEFAULT_EXPANDED = new Set(["overview", "sales", "catalogue"]);
+const DEFAULT_EXPANDED = new Set(["overview", "sales", "catalogue", "finance", "team", "tools", "settings"]);
 const normalizeSearch = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
 
 export function DashboardNavigation({

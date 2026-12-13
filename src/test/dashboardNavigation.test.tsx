@@ -48,6 +48,8 @@ describe("dashboard navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Masquer les modules de Finance" }));
     expect(screen.queryByRole("link", { name: "Rapports" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Afficher les modules de Finance" })).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(screen.getByRole("button", { name: "Afficher les modules de Finance" }));
+    expect(screen.getByRole("link", { name: "Rapports" })).toBeVisible();
   });
 
   it("searches category headings without accents and expands matching modules", () => {
