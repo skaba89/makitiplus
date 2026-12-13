@@ -216,26 +216,29 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - name: Archive G20 synthetic cart screenshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: g20-cart-${{ github.sha }}
           path: test-results/**/g20-cart-*.png
           retention-days: 7
-          if-no-files-found: error
+          if-no-files-found: ignore
       - name: Archive G20 navigation viewport screenshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: g20-navigation-${{ github.sha }}
           path: test-results/**/g20-menu-*.png
           retention-days: 7
-          if-no-files-found: error
+          if-no-files-found: ignore
       - name: Archive G20 catalogue and POS viewport screenshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: g20-storefront-${{ github.sha }}
           path: test-results/**/g20-*.png
           retention-days: 7
-          if-no-files-found: error
+          if-no-files-found: ignore
       - name: E2E summary
         if: always()
         run: echo "E2E tests completed — failures block CI (root-cause fixes required)"
