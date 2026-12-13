@@ -372,7 +372,7 @@ const Auth = () => {
   }
 
   return (
-    <main className="min-h-[100svh] overflow-x-hidden bg-[#F5F8F6] text-[#102C26] lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(25rem,0.92fr)]">
+    <main className="min-h-[100svh] bg-[#F5F8F6] text-[#102C26] lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(25rem,0.92fr)]">
       <aside aria-labelledby="auth-brand-headline" className="relative hidden min-h-[100svh] flex-col justify-between overflow-hidden bg-[#102C26] px-10 py-10 text-white lg:flex xl:px-16 xl:py-12">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_12%,rgba(4,120,87,0.42),transparent_44%),radial-gradient(ellipse_at_90%_88%,rgba(199,162,91,0.16),transparent_36%)]" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-48 top-1/4 h-[36rem] w-[36rem] rounded-full border border-white/[0.07]" />
@@ -418,7 +418,7 @@ const Auth = () => {
       </aside>
       <section className="relative flex min-h-[100svh] min-w-0 items-center justify-center px-4 py-8 sm:px-8 sm:py-12 lg:px-12 xl:px-16">
       <div className="w-full max-w-[30rem]">
-        <div className="mb-8 flex items-center justify-between gap-4 lg:hidden">
+        <div className="mb-8 flex flex-col items-start gap-3 lg:hidden">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#047857] text-xl font-bold text-white shadow-md shadow-emerald-950/15">M</div>
             <div>
