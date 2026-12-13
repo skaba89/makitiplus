@@ -81,6 +81,8 @@ const Settings = lazyWithRecovery(() => import("./pages/Settings"));
 const Billing = lazyWithRecovery(() => import("./pages/Billing"));
 const Pricing = lazyWithRecovery(() => import("./pages/Pricing"));
 const Onboarding = lazyWithRecovery(() => import("./pages/Onboarding"));
+const PaymentReminders = lazyWithRecovery(() => import("./pages/PaymentReminders"));
+const Unsubscribe = lazyWithRecovery(() => import("./pages/Unsubscribe"));
 const PurchaseOrders = lazyWithRecovery(() => import("./pages/PurchaseOrders"));
 const CashClosing = lazyWithRecovery(() => import("./pages/CashClosing"));
 const Returns = lazyWithRecovery(() => import("./pages/Returns"));
@@ -299,6 +301,7 @@ const App = () => {
             <Route path="/auth" element={<Auth />} />
             <Route path="/legal/confidentialite" element={<PrivacyPolicy />} />
             <Route path="/legal/cgu" element={<TermsOfService />} />
+            <Route path="/unsubscribe/:token" element={<Unsubscribe />} />
             <Route path="/diagnostic" element={<Diagnostic />} />
             <Route
               path="/diagnostic-stores"
@@ -369,6 +372,14 @@ const App = () => {
               element={
                 <ProtectedRoute allowedRoles={POS_ROLES}>
                   <SafePage><Customers /></SafePage>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/reminders"
+              element={
+                <ProtectedRoute allowedRoles={FINANCIAL_ROLES}>
+                  <SafePage><PaymentReminders /></SafePage>
                 </ProtectedRoute>
               }
             />

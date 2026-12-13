@@ -43,5 +43,9 @@
     "toggleOutOfStockAction": "Afficher / masquer ruptures",
     "scanAction": "Scanner un code-barres",
     "closeAction": "Fermer / annuler"
+  },
+  "loyalty": {
+    "earnedTitle": "Points fidélité",
+    "earnedDescription": "{{points}} points crédités pour la vente {{saleNumber}}"
   }
 }

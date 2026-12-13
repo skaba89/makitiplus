@@ -1,0 +1,96 @@
+{
+  "nav": "Reminders",
+  "title": "Payment reminders",
+  "intro": "A reminder requires the customer's consent for the chosen channel. SMS, WhatsApp, and email stay off until that connector is configured and explicitly authorized.",
+  "connectors": {
+    "title": "Connectors",
+    "configured": "Configured",
+    "authorized": "Explicitly authorized",
+    "save": "Save connector",
+    "disabled": "Disabled",
+    "notAuthorized": "Configured, not authorized",
+    "ready": "Authorized, provider not connected",
+    "sms": "SMS",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "note": "No message leaves this screen for a provider."
+  },
+  "templates": {
+    "title": "Templates",
+    "channel": "Channel",
+    "locale": "Message language",
+    "body": "Text",
+    "save": "Save template",
+    "empty": "No template",
+    "preview": "Preview",
+    "placeholder": "Hello {{customer_name}}, amount due {{amount_minor}}, due {{due_date}}."
+  },
+  "consent": {
+    "title": "Consent",
+    "phone": "Customer phone",
+    "customerId": "Customer id",
+    "source": "Consent source",
+    "save": "Save consent",
+    "empty": "No consent",
+    "active": "Active",
+    "stopped": "Unsubscribed",
+    "link": "Unsubscribe link",
+    "either": "Enter the phone or the id, inside this organization."
+  },
+  "queue": {
+    "title": "Prepare a reminder",
+    "amount": "Amount in minor units",
+    "due": "Due date",
+    "template": "Template",
+    "submit": "Queue locally",
+    "hint": "The local queue does not hand anything to a provider."
+  },
+  "history": {
+    "title": "History",
+    "empty": "No reminder",
+    "when": "Date",
+    "channel": "Channel",
+    "amount": "Amount",
+    "due": "Due date",
+    "dispatch": "External send",
+    "check": "Check send"
+  },
+  "loyalty": {
+    "title": "Loyalty at the register",
+    "enabled": "Enable points",
+    "rate": "Minor units per 1 point",
+    "save": "Save loyalty",
+    "hint": "A sale number credits points only once, when the sale is recorded online."
+  },
+  "unsubscribe": {
+    "title": "Reminder unsubscribe",
+    "body": "Confirm to stop the payment reminders tied to this link.",
+    "confirm": "Stop reminders",
+    "done": "If this link is valid, reminders are stopped.",
+    "failed": "The request did not complete. Try again.",
+    "missing": "Incomplete link."
+  },
+  "errors": {
+    "missing_consent": "Consent is missing for this channel.",
+    "unsubscribed": "This customer is unsubscribed.",
+    "duplicate": "This reminder already exists.",
+    "invalid_amount": "The amount must be a positive integer.",
+    "invalid_template": "Invalid template.",
+    "invalid_channel": "Invalid channel.",
+    "channel_mismatch": "The template does not match the channel.",
+    "invalid_due_date": "Invalid due date.",
+    "customer_unresolved": "Customer not found in this organization.",
+    "forbidden": "Action not allowed.",
+    "not_configured": "Connector is not configured.",
+    "not_authorized": "Connector is not authorized.",
+    "provider_not_wired": "No provider is connected. No message was sent.",
+    "invalid_consent": "Invalid consent source.",
+    "generic": "The operation failed."
+  },
+  "states": {
+    "loading": "Loading",
+    "saved": "Saved",
+    "languageFr": "FR",
+    "languageEn": "EN"
+  }
+}

@@ -43,5 +43,9 @@
     "toggleOutOfStockAction": "Show / hide out of stock",
     "scanAction": "Scan a barcode",
     "closeAction": "Close / cancel"
+  },
+  "loyalty": {
+    "earnedTitle": "Loyalty points",
+    "earnedDescription": "{{points}} points credited for sale {{saleNumber}}"
   }
 }
