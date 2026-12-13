@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Customer } from "@/types";
 import { validateCreditPayment, formatErrors } from "@/lib/schemas";
+import { applyPartialPayment } from "@/lib/creditSchedule";
 
 interface Props {
   customer: Customer | null;
@@ -53,15 +54,19 @@ export const CreditPaymentDialog = ({ customer, isOpen, onClose, onViewHistory }
       .slice(0, 5);
   }, [totalCredit]);
 
+  const { blockMutation } = useDemo();
+  const { t } = useTranslation("customers");
+  const { t: tCommon } = useTranslation("common");
+
   const paymentMutation = useMutation({
     mutationFn: async () => {
-      if (!customer) throw new Error("Aucun client sélectionné");
-      const numAmount = parseFloat(amount);
-      if (!numAmount || isNaN(numAmount) || numAmount <= 0) {
-        throw new Error("Montant invalide");
+      if (!customer) throw new Error(t("payment.error"));
+      const numAmount = Number(amount);
+      if (!Number.isSafeInteger(numAmount) || numAmount <= 0) {
+        throw new Error(t("payment.invalidAmount"));
       }
       if (numAmount > Number(customer.total_credit)) {
-        throw new Error("Le montant depasse le credit restant");
+        throw new Error(t("payment.exceeds"));
       }
 
       // MED-6 fix : valider les données de paiement avant envoi au backend.
@@ -71,7 +76,7 @@ export const CreditPaymentDialog = ({ customer, isOpen, onClose, onViewHistory }
       const validation = validateCreditPayment({
         customerId: customer.id,
         amount: numAmount,
-        description: description || "Paiement de credit",
+        description: description || t("payment.descriptionPlaceholder"),
       });
       if (!validation.success) {
         throw new Error(formatErrors(validation.errors));
@@ -83,29 +88,38 @@ export const CreditPaymentDialog = ({ customer, isOpen, onClose, onViewHistory }
       const { error: rpcError } = await supabase.rpc("process_credit_payment", {
         p_customer_id: customer.id,
         p_amount: numAmount,
-        p_description: description || "Paiement de credit",
+        p_description: description || t("payment.descriptionPlaceholder"),
       });
       if (rpcError) {
-        throw new Error(`Erreur lors du paiement de crédit : ${rpcError.message}`);
+        throw new Error(rpcError.message);
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });
       queryClient.invalidateQueries({ queryKey: ["customer-credits"] });
-      toast({ title: "Paiement enregistré" });
+      queryClient.invalidateQueries({ queryKey: ["credit-receivables"] });
+      toast({ title: t("payment.saved") });
       setAmount("");
       setDescription("");
       onClose();
     },
     onError: (error: unknown) => {
       reportError(error);
-      const msg = error instanceof Error ? error.message : "Impossible d'enregistrer le paiement";
-      toast({ variant: "destructive", title: "Erreur", description: msg });
+      const msg = error instanceof Error ? error.message : t("payment.error");
+      toast({ variant: "destructive", title: t("toasts.genericErrorTitle"), description: msg });
     },
   });
 
-  const { blockMutation } = useDemo();
-  const { t } = useTranslation("common");
+  const parsedAmount = Number(amount);
+  const openBalance = Number(customer?.total_credit ?? 0);
+  let remainingAfterPayment: number | null = null;
+  if (Number.isSafeInteger(parsedAmount) && parsedAmount > 0 && Number.isSafeInteger(openBalance)) {
+    try {
+      remainingAfterPayment = applyPartialPayment(openBalance, parsedAmount);
+    } catch {
+      remainingAfterPayment = null;
+    }
+  }
 
   if (!customer) return null;
 
@@ -113,23 +127,26 @@ export const CreditPaymentDialog = ({ customer, isOpen, onClose, onViewHistory }
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle>Paiement de crédit - {customer.name}</DialogTitle>
+          <DialogTitle>{t("payment.title", { name: customer.name })}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="p-4 bg-destructive/10 rounded-lg text-center">
-            <p className="text-sm text-muted-foreground">Crédit en cours</p>
+            <p className="text-sm text-muted-foreground">{t("payment.outstanding")}</p>
             <p className="text-2xl font-bold text-destructive">{formatPrice(Number(customer.total_credit))}</p>
           </div>
           {onViewHistory && (
             <Button variant="link" size="sm" className="px-0" onClick={onViewHistory}>
-              Voir l'historique
+              {t("payment.viewHistory")}
             </Button>
           )}
           <div className="space-y-2">
-            <Label>Montant du paiement</Label>
+            <Label htmlFor="credit-payment-amount">{t("payment.amount")}</Label>
             <Input
+              id="credit-payment-amount"
               type="number"
-              min="0"
+              min="1"
+              step="1"
+              inputMode="numeric"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0"
@@ -151,28 +168,27 @@ export const CreditPaymentDialog = ({ customer, isOpen, onClose, onViewHistory }
               </div>
             )}
           </div>
-          {amount && parseFloat(amount) > 0 && (
+          {remainingAfterPayment !== null && (
             <div className="p-3 bg-muted rounded-lg text-sm">
-              <span className="text-muted-foreground">Reste à payer après ce paiement : </span>
-              <span className="font-bold">
-                {formatPrice(Math.max(0, Number(customer.total_credit) - parseFloat(amount)))}
-              </span>
+              <span className="text-muted-foreground">{t("payment.remaining")} : </span>
+              <span className="font-bold">{formatPrice(remainingAfterPayment)}</span>
             </div>
           )}
           <div className="space-y-2">
-            <Label>Description (optionnel)</Label>
+            <Label htmlFor="credit-payment-description">{t("payment.description")}</Label>
             <Input
+              id="credit-payment-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Ex: Paiement partiel"
+              placeholder={t("payment.descriptionPlaceholder")}
             />
           </div>
           <Button
-            onClick={() => { if (blockMutation(t("demo.actions.recordCreditPayment"))) return; paymentMutation.mutate(); }}
+            onClick={() => { if (blockMutation(tCommon("demo.actions.recordCreditPayment"))) return; paymentMutation.mutate(); }}
             className="w-full"
             disabled={paymentMutation.isPending || !amount}
           >
-            Enregistrer le paiement
+            {t("payment.submit")}
           </Button>
         </div>
       </DialogContent>

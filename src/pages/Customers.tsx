@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import { useTranslation } from "react-i18next";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useDemo } from "@/contexts/DemoContext";
@@ -56,6 +56,8 @@ import {
 } from "lucide-react";
 import { CustomerDetailDialog } from "@/components/customers/CustomerDetailDialog";
 import { CreditPaymentDialog } from "@/components/customers/CreditPaymentDialog";
+import { CreditReceivablesBreakdown } from "@/components/customers/CreditReceivablesBreakdown";
+import { localCalendarDate, summarizeReceivables } from "@/lib/creditSchedule";
 import { exportCustomersToCSV } from "@/utils/exportUtils";
 import { fetchAllRows } from "@/lib/batchedFetch";
 import { CustomersPageSkeleton } from "@/components/skeletons/PageSkeletons";
@@ -64,6 +66,20 @@ import { Customer, CustomerUpdateParams, MANAGEMENT_ROLES } from "@/types";
 import { FeatureGate } from "@/components/saas/PlanLimitGuard";
 
 const PAGE_SIZE = 20;
+
+function parseOptionalInteger(raw: string): { ok: true; value: number | null } | { ok: false } {
+  const trimmed = raw.trim();
+  if (trimmed === "") return { ok: true, value: null };
+  if (!/^\d+$/.test(trimmed)) return { ok: false };
+  const value = Number(trimmed);
+  if (!Number.isSafeInteger(value)) return { ok: false };
+  return { ok: true, value };
+}
+
+function calendarLabel(isoDate: string): string {
+  const [year, month, day] = isoDate.split("-");
+  return `${day}/${month}/${year}`;
+}
 
 const Customers = () => {
   const { t } = useTranslation("customers");
@@ -92,6 +108,8 @@ const Customers = () => {
     email: "",
     address: "",
     notes: "",
+    creditCeiling: "",
+    creditTermDays: "",
   });
 
   // Pagination côté serveur avec recherche + filtre crédit
@@ -116,6 +134,36 @@ const Customers = () => {
 
   const totalCredit = customerStats?.totalCredit ?? 0;
   const customersWithCredit = customerStats?.customersWithCredit ?? 0;
+  const asOfDate = localCalendarDate();
+  const receivables = useQuery({
+    queryKey: ["credit-receivables", user?.id ?? "", effectiveOrgId ?? "", asOfDate],
+    enabled: !!user,
+    queryFn: async () => {
+      const [customerRows, lineRows] = await Promise.all([
+        fetchAllRows<{ id: string; total_credit: number }>("customers", "id, total_credit", {
+          filters: [{ column: "total_credit", operator: "gt", value: 0 }],
+        }),
+        fetchAllRows<{ customer_id: string; due_date: string | null; open_amount: number }>(
+          "customer_credits",
+          "customer_id, due_date, open_amount",
+          { filters: [{ column: "type", operator: "eq", value: "credit" }, { column: "open_amount", operator: "gt", value: 0 }] },
+        ),
+      ]);
+      try {
+        return summarizeReceivables({
+          customers: customerRows.map((row) => ({ id: row.id, totalCredit: Number(row.total_credit) })),
+          openLines: lineRows.map((row) => ({
+            customerId: row.customer_id,
+            dueDate: row.due_date,
+            openAmount: Number(row.open_amount),
+          })),
+        }, asOfDate);
+      } catch (error) {
+        if (error instanceof RangeError) throw new Error("non_integer_amounts");
+        throw error;
+      }
+    },
+  });
 
   const canModify = userRole !== null && MANAGEMENT_ROLES.includes(userRole);
 
@@ -180,7 +228,7 @@ const Customers = () => {
   });
 
   const resetForm = () => {
-    setFormData({ name: "", phone: "", email: "", address: "", notes: "" });
+    setFormData({ name: "", phone: "", email: "", address: "", notes: "", creditCeiling: "", creditTermDays: "" });
   };
 
   const handleEdit = (customer: Customer) => {
@@ -191,6 +239,8 @@ const Customers = () => {
       email: customer.email || "",
       address: customer.address || "",
       notes: customer.notes || "",
+      creditCeiling: customer.credit_ceiling == null ? "" : String(customer.credit_ceiling),
+      creditTermDays: customer.credit_term_days == null ? "" : String(customer.credit_term_days),
     });
     setIsFormOpen(true);
   };
@@ -198,10 +248,29 @@ const Customers = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
+    const ceiling = parseOptionalInteger(formData.creditCeiling);
+    const term = parseOptionalInteger(formData.creditTermDays);
+    if (!ceiling.ok || !term.ok) {
+      toast({
+        variant: "destructive",
+        title: t("toasts.invalidDataTitle"),
+        description: t("toasts.integerRequired"),
+      });
+      return;
+    }
+
     // MED-6 fix : valider les données du formulaire avant envoi au backend.
     // Empêche la persistance de valeurs invalides (nom vide, email malformé,
     // téléphone avec lettres, nom de 100KB, etc.).
-    const validation = validateCustomerForm(formData);
+    const validation = validateCustomerForm({
+      name: formData.name,
+      phone: formData.phone,
+      email: formData.email,
+      address: formData.address,
+      notes: formData.notes,
+      credit_ceiling: ceiling.value,
+      credit_term_days: term.value,
+    });
     if (!validation.success) {
       toast({
         variant: "destructive",
@@ -338,6 +407,33 @@ const Customers = () => {
             </CardContent>
           </Card>
         </div>
+
+        {receivables.isLoading && (
+          <p role="status" className="text-sm text-muted-foreground">{t("schedule.loading")}</p>
+        )}
+        {receivables.isError && receivables.error instanceof Error && receivables.error.message === "non_integer_amounts" && (
+          <p role="alert" className="text-sm text-destructive">{t("schedule.nonInteger")}</p>
+        )}
+        {receivables.isError && !(receivables.error instanceof Error && receivables.error.message === "non_integer_amounts") && (
+          <DataErrorNotice onRetry={() => { void receivables.refetch(); }} />
+        )}
+        {receivables.data && (
+          <CreditReceivablesBreakdown
+            title={t("schedule.title")}
+            asOfLabel={t("schedule.asOf", { date: calendarLabel(asOfDate) })}
+            totalLabel={t("schedule.total")}
+            total={receivables.data.total}
+            formatAmount={(amount) => formatDisplayPrice(amount, { showOriginal: isConverted })}
+            rows={[
+              { key: "current", label: t("schedule.current"), amount: receivables.data.buckets.current },
+              { key: "1-30", label: t("schedule.d1_30"), amount: receivables.data.buckets["1-30"] },
+              { key: "31-60", label: t("schedule.d31_60"), amount: receivables.data.buckets["31-60"] },
+              { key: "61-90", label: t("schedule.d61_90"), amount: receivables.data.buckets["61-90"] },
+              { key: "90+", label: t("schedule.d90"), amount: receivables.data.buckets["90+"] },
+              { key: "unknown", label: t("schedule.unknown"), amount: receivables.data.buckets.unknown },
+            ]}
+          />
+        )}
 
         {/* Search + Filter */}
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
@@ -518,6 +614,28 @@ const Customers = () => {
               <div className="space-y-2">
                 <Label htmlFor="customer-notes">{t("formDialog.notesLabel")}</Label>
                 <Input id="customer-notes" value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="customer-ceiling">{t("formDialog.ceilingLabel")}</Label>
+                  <Input
+                    id="customer-ceiling"
+                    inputMode="numeric"
+                    value={formData.creditCeiling}
+                    onChange={(e) => setFormData({ ...formData, creditCeiling: e.target.value })}
+                  />
+                  <p className="text-xs text-muted-foreground">{t("formDialog.ceilingHint")}</p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="customer-term">{t("formDialog.termLabel")}</Label>
+                  <Input
+                    id="customer-term"
+                    inputMode="numeric"
+                    value={formData.creditTermDays}
+                    onChange={(e) => setFormData({ ...formData, creditTermDays: e.target.value })}
+                  />
+                  <p className="text-xs text-muted-foreground">{t("formDialog.termHint")}</p>
+                </div>
               </div>
               <Button type="submit" className="w-full" disabled={createMutation.isPending || updateMutation.isPending}>
                 {selectedCustomer ? t("formDialog.submitSave") : t("formDialog.submitAdd")}

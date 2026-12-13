@@ -1,9 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
 import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import { useCurrency } from "@/hooks/useCurrency";
+import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
   DialogContent,
@@ -11,10 +14,70 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { formatDate, formatDateTime } from "@/lib/utils";
+import { formatCalendarDate } from "@/lib/creditSchedule";
 import { ShoppingCart, ArrowUpRight, ArrowDownRight } from "lucide-react";
-import { Customer } from "@/types";
+import { Customer, MANAGEMENT_ROLES } from "@/types";
 import { Database } from "@/integrations/supabase/types";
+
+function DueDateEditor({ creditId, dueDate }: { creditId: string; dueDate: string | null }) {
+  const { t } = useTranslation("customers");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [value, setValue] = useState(dueDate ?? "");
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    setValue(dueDate ?? "");
+  }, [dueDate]);
+
+  const save = async (next: string | null) => {
+    setPending(true);
+    const { error } = await supabase.rpc("set_credit_due_date", {
+      p_credit_id: creditId,
+      p_due_date: next,
+    });
+    setPending(false);
+    if (error) {
+      toast({ variant: "destructive", title: t("toasts.genericErrorTitle"), description: t("history.error") });
+      return;
+    }
+    toast({ title: t("history.saved") });
+    await queryClient.invalidateQueries({ queryKey: ["customer-credits"] });
+    await queryClient.invalidateQueries({ queryKey: ["credit-receivables"] });
+  };
+
+  return (
+    <div className="flex flex-wrap items-end gap-2 mt-2 w-full">
+      <div className="space-y-1">
+        <Label htmlFor={`credit-due-${creditId}`} className="text-xs">{t("history.dueDateLabel")}</Label>
+        <Input
+          id={`credit-due-${creditId}`}
+          type="date"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+        />
+      </div>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={pending || value === "" || value === (dueDate ?? "")}
+        onClick={() => { void save(value); }}
+      >
+        {t("history.saveDueDate")}
+      </Button>
+      {dueDate && (
+        <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => { void save(null); }}>
+          {t("history.clearDueDate")}
+        </Button>
+      )}
+    </div>
+  );
+}
 
 interface Props {
   customer: Customer | null;
@@ -23,9 +86,11 @@ interface Props {
 }
 
 export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
-  const { user } = useAuth();
+  const { user, userRole } = useAuth();
+  const { t } = useTranslation("customers");
   const { effectiveOrgId } = useOrgSelector();
   const { formatPrice } = useCurrency();
+  const canEditDueDate = userRole !== null && MANAGEMENT_ROLES.includes(userRole);
 
   const { data: sales, isError: salesError, isPending: salesPending, refetch: retrySales } = useQuery({
     queryKey: ["customer-sales", customer?.id, user?.id, effectiveOrgId ?? null],
@@ -83,25 +148,32 @@ export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
 
           {customer.phone && <p className="text-sm"><span className="text-muted-foreground">Tél:</span> {customer.phone}</p>}
           {customer.address && <p className="text-sm"><span className="text-muted-foreground">Adresse:</span> {customer.address}</p>}
+          <p className="text-sm">
+            <span className="text-muted-foreground">{t("detail.ceiling")}: </span>
+            {customer.credit_ceiling == null ? t("detail.noCeiling") : formatPrice(customer.credit_ceiling)}
+          </p>
+          <p className="text-sm">
+            <span className="text-muted-foreground">{t("detail.term")}: </span>
+            {customer.credit_term_days == null ? t("detail.noTerm") : t("detail.termDays", { count: customer.credit_term_days })}
+          </p>
 
-          {/* Credit History */}
           {creditsError && <DataErrorNotice onRetry={() => { void retryCredits(); }} />}
-          {creditsPending && <p role="status" className="text-sm text-muted-foreground">Chargement des crédits…</p>}
-          {!creditsError && !creditsPending && credits?.length === 0 && <p className="text-sm text-muted-foreground">Aucun mouvement de crédit enregistré.</p>}
+          {creditsPending && <p role="status" className="text-sm text-muted-foreground">{t("history.loading")}</p>}
+          {!creditsError && !creditsPending && credits?.length === 0 && <p className="text-sm text-muted-foreground">{t("history.empty")}</p>}
           {!creditsError && credits && credits.length > 0 && (
             <div>
-              <h3 className="font-semibold mb-2">Historique des crédits</h3>
-              <p className="text-xs text-muted-foreground mb-2">50 dernières opérations au maximum.</p>
-              <div className="space-y-2 max-h-40 overflow-y-auto">
+              <h3 className="font-semibold mb-2">{t("history.title")}</h3>
+              <p className="text-xs text-muted-foreground mb-2">{t("history.limit")}</p>
+              <div className="space-y-2 max-h-60 overflow-y-auto">
                 {credits.map((c: Database["public"]["Tables"]["customer_credits"]["Row"]) => (
                   <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-3 bg-muted/50 rounded-lg text-sm">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       {c.type === "credit" ? (
                         <ArrowUpRight className="h-4 w-4 text-destructive" />
                       ) : (
                         <ArrowDownRight className="h-4 w-4 text-success" />
                       )}
-                      <span>{c.description || (c.type === "credit" ? "Crédit" : "Paiement")}</span>
+                      <span className="[overflow-wrap:anywhere]">{c.description || (c.type === "credit" ? t("history.credit") : t("history.payment"))}</span>
                     </div>
                     <div className="text-right tabular-nums break-words min-w-0">
                       <span className={c.type === "credit" ? "text-destructive" : "text-success"}>
@@ -110,7 +182,18 @@ export const CustomerDetailDialog = ({ customer, isOpen, onClose }: Props) => {
                       <p className="text-xs text-muted-foreground">
                         {formatDate(c.created_at)}
                       </p>
+                      {c.type === "credit" && (
+                        <p className="text-xs text-muted-foreground">
+                          {c.due_date ? formatCalendarDate(c.due_date) : t("history.noDueDate")}
+                        </p>
+                      )}
+                      {c.type === "credit" && c.open_amount != null && (
+                        <p className="text-xs text-muted-foreground">{t("history.openAmount", { amount: formatPrice(c.open_amount) })}</p>
+                      )}
                     </div>
+                    {canEditDueDate && c.type === "credit" && (
+                      <DueDateEditor creditId={c.id} dueDate={c.due_date} />
+                    )}
                   </div>
                 ))}
               </div>

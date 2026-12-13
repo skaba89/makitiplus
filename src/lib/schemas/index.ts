@@ -114,6 +114,20 @@ export const customerFormSchema = z.object({
     .max(2000, "Notes trop longues")
     .optional()
     .or(z.literal("")),
+  credit_ceiling: z
+    .number()
+    .int("Le plafond doit être un entier")
+    .min(0, "Le plafond ne peut pas être négatif")
+    .max(2_147_483_647, "Plafond trop élevé")
+    .nullable()
+    .optional(),
+  credit_term_days: z
+    .number()
+    .int("Le délai doit être un entier")
+    .min(0, "Le délai ne peut pas être négatif")
+    .max(3650, "Le délai ne peut pas dépasser 3650 jours")
+    .nullable()
+    .optional(),
 });
 
 export type CustomerFormData = z.infer<typeof customerFormSchema>;
@@ -152,7 +166,8 @@ export const creditPaymentSchema = z.object({
   customerId: z.string().uuid("Client invalide"),
   amount: z
     .number()
-    .min(0.01, "Le montant doit être supérieur à 0")
+    .int("Le montant doit être un entier")
+    .min(1, "Le montant doit être supérieur à 0")
     .max(1_000_000_000, "Montant trop élevé")
     .refine((v) => !Number.isNaN(v), "Montant invalide"),
   description: z

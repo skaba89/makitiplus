@@ -10,7 +10,7 @@
  */
 
 import { useState } from "react";
-import { validatePurchaseLines } from "@/lib/purchaseOrderValidation";
+import { buildAtomicPurchaseOrderArgs } from "@/lib/purchaseOrderValidation";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -167,6 +167,7 @@ const PurchaseOrders = () => {
   const [formSupplier, setFormSupplier] = useState("");
   const [formNotes, setFormNotes] = useState("");
   const [formExpectedDelivery, setFormExpectedDelivery] = useState("");
+  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const [isQuickCreatingProduct, setIsQuickCreatingProduct] = useState(false);
   const [quickProductName, setQuickProductName] = useState("");
 
@@ -299,57 +300,16 @@ const PurchaseOrders = () => {
   // ─── Create order ────────────────────────────────────────────
   const createMutation = useMutation({
     mutationFn: async () => {
-      const validated = validatePurchaseLines(formItems);
-      if (!effectiveOrgId || !formSupplier) throw new Error("Organisation ou fournisseur manquant");
-      // Generate order number — l'org est déterminée côté serveur via
-      // get_user_organization_id(), pas de paramètre d'org côté client
-      const { data: orderNumber, error: orderNumberError } = await supabase.rpc("generate_order_number");
-      if (orderNumberError) throw orderNumberError;
-
-      const { subtotal, taxAmount } = validated;
-
-      const { data: order, error: orderError } = await supabase
-        .from("purchase_orders")
-        .insert({
-          organization_id: effectiveOrgId ?? "",
-          store_id: storeId,
-          supplier_id: formSupplier,
-          order_number: orderNumber || `BC-${Date.now()}`,
-          status: "draft",
-          order_date: new Date().toISOString().split("T")[0],
-          expected_delivery: formExpectedDelivery || null,
-          notes: formNotes || null,
-          subtotal,
-          tax_amount: taxAmount,
-          total_amount: subtotal + taxAmount,
-          currency: "GNF",
-          // created_by reference profiles(id) — pas auth.users(id)
-          // On l'omet (nullable) pour éviter une violation FK
-        })
-        .select()
-        .single();
-
-      if (orderError) throw orderError;
-
-      // Insert items
-      const items = validated.items
-        .map((item) => ({
-          purchase_order_id: order.id,
-          product_id: item.product_id,
-          product_name: item.product_name,
-          quantity_ordered: item.quantity_ordered,
-          quantity_received: 0,
-          unit_cost: item.unit_cost,
-          tax_rate: item.tax_rate,
-          line_total: item.line_total,
-        }));
-
-      if (items.length > 0) {
-        const { error: itemsError } = await supabase
-          .from("purchase_order_items")
-          .insert(items);
-        if (itemsError) throw itemsError;
-      }
+      const args = buildAtomicPurchaseOrderArgs({
+        storeId,
+        supplierId: formSupplier,
+        idempotencyKey,
+        notes: formNotes,
+        expectedDelivery: formExpectedDelivery,
+        lines: formItems,
+      });
+      const { error } = await supabase.rpc("create_purchase_order_atomic", args);
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["purchase-orders"] });
@@ -420,6 +380,7 @@ const PurchaseOrders = () => {
     setFormSupplier("");
     setFormNotes("");
     setFormExpectedDelivery("");
+    setIdempotencyKey(crypto.randomUUID());
     setFormItems([
       { product_id: null, product_name: "", quantity_ordered: 1, quantity_received: 0, unit_cost: 0, tax_rate: 0, line_total: 0 },
     ]);
@@ -891,7 +852,7 @@ ${profile?.business_name || "MakitiPlus"}`;
                 Créez votre première commande fournisseur
               </p>
               {canModify && (
-                <Button onClick={() => setIsFormOpen(true)} variant="outline">
+                <Button onClick={() => { resetForm(); setIsFormOpen(true); }} variant="outline">
                   <Plus className="h-4 w-4 mr-2" />
                   Nouvelle commande
                 </Button>
@@ -1086,7 +1047,7 @@ ${profile?.business_name || "MakitiPlus"}`;
                     if (blockMutation(t("demo.actions.createOrder"))) return;
                     createMutation.mutate();
                   }}
-                  disabled={createMutation.isPending || !formSupplier}
+                  disabled={createMutation.isPending || !formSupplier || !storeId}
                   className="gap-2"
                 >
                   {createMutation.isPending ? (
