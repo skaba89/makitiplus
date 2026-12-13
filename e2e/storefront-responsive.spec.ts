@@ -120,6 +120,11 @@ test("a temporary catalogue API failure is visible and can be retried", async ({
   await page.screenshot({ path: "test-results/g20-storefront-data-error.png", fullPage: true });
   await page.evaluate(() => (window as Window & { __recoverFixtureProductRequests?: () => void }).__recoverFixtureProductRequests?.());
   await page.getByTestId("products-load-error").getByRole("button", { name: "Réessayer" }).click();
+  console.log("Catalogue requests after retry click", JSON.stringify({
+    productResponses,
+    pageUrl: page.url(),
+    pageErrors: await page.locator("body").innerText(),
+  }));
   await expect.poll(() => productResponses.some((response) =>
     response.status === 200 && new URL(response.url).searchParams.get("limit") === "20",
   )).toBe(true);

@@ -68,6 +68,11 @@ export async function openAdminPage(
       await route.fulfill({ json: rows, headers: { "content-range": `0-${rows.length - 1}/${rows.length}` } });
       return;
     }
+    else if (name === "products" && request.method() === "HEAD") {
+      options.onProductResponse?.({ method: request.method(), url: request.url(), status: 200, rowCount: 0 });
+      await route.fulfill({ status: 200, body: "", headers: { "content-range": "*/0" } });
+      return;
+    }
     else if (name === "create_product" || (name === "products" && request.method() !== "GET" && request.method() !== "HEAD")) {
       writes.push(request.method());
       await route.fulfill({ status: 403, json: { message: "Fixture forbids product writes" } });
