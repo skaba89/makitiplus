@@ -32,4 +32,9 @@ describe("ReorderEstimateDialog", () => {
     fill("1", "7", "0", "0");
     expect(screen.getByText("0", { exact: true })).toBeTruthy();
   });
+  it("shows zero when a decimal demand exactly matches stock and incoming orders", () => {
+    render(<ReorderEstimateDialog product={product} onClose={vi.fn()} />);
+    fill("1.1", "100", "0", "85");
+    expect(screen.getByText("0", { exact: true })).toBeVisible();
+  });
 });
