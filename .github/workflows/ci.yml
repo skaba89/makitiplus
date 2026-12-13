@@ -229,6 +229,13 @@ jobs:
           path: test-results/**/g20-menu-*.png
           retention-days: 7
           if-no-files-found: error
+      - name: Archive G20 catalogue and POS viewport screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: g20-storefront-${{ github.sha }}
+          path: test-results/**/g20-storefront-*.png
+          retention-days: 7
+          if-no-files-found: error
       - name: E2E summary
         if: always()
         run: echo "E2E tests completed — failures block CI (root-cause fixes required)"
