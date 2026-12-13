@@ -10,7 +10,7 @@ export async function openAdminPage(
   path: string,
   demo = false,
   products: Record<string, unknown>[] = [],
-  options: { failFirstProductRequests?: number; failProductRequestsUntilRetry?: boolean; failFirstReportsStatsRequests?: number; onProductResponse?: (response: { method: string; url: string; status: number }) => void } = {},
+  options: { failFirstProductRequests?: number; failProductRequestsUntilRetry?: boolean; failFirstReportsStatsRequests?: number; onProductResponse?: (response: { method: string; url: string; status: number; rowCount?: number }) => void } = {},
 ) {
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -64,7 +64,7 @@ export async function openAdminPage(
         return;
       }
       const rows = products.map(product => ({ ...product, organization_id: orgId }));
-      options.onProductResponse?.({ method: request.method(), url: request.url(), status: 200 });
+      options.onProductResponse?.({ method: request.method(), url: request.url(), status: 200, rowCount: rows.length });
       await route.fulfill({ json: rows, headers: { "content-range": `0-${rows.length - 1}/${rows.length}` } });
       return;
     }

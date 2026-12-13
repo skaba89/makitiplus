@@ -9,7 +9,7 @@ export function DataErrorNotice({ onRetry }: { onRetry: () => void }) {
       <p className="flex-1">
         Certaines données n'ont pas pu être chargées. Les montants affichés peuvent être incomplets.
       </p>
-      <Button size="sm" variant="outline" onClick={onRetry}>Réessayer</Button>
+      <Button type="button" size="sm" variant="outline" onClick={onRetry}>Réessayer</Button>
     </div>
   );
 }

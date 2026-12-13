@@ -77,7 +77,7 @@ test("catalogue cards stay legible at mobile, tablet, and desktop widths", async
 });
 
 test("POS cards and a large GNF cart total stay usable across viewport widths", async ({ page }, testInfo) => {
-  const productResponses: Array<{ method: string; url: string; status: number }> = [];
+  const productResponses: Array<{ method: string; url: string; status: number; rowCount?: number }> = [];
   await openAdminPage(page, "/dashboard/pos", false, products, {
     onProductResponse: (response) => productResponses.push(response),
   });
@@ -120,6 +120,9 @@ test("a temporary catalogue API failure is visible and can be retried", async ({
   await page.screenshot({ path: "test-results/g20-storefront-data-error.png", fullPage: true });
   await page.evaluate(() => (window as Window & { __recoverFixtureProductRequests?: () => void }).__recoverFixtureProductRequests?.());
   await page.getByTestId("products-load-error").getByRole("button", { name: "Réessayer" }).click();
+  await expect.poll(() => productResponses.some((response) =>
+    response.status === 200 && new URL(response.url).searchParams.get("limit") === "20",
+  )).toBe(true);
   try {
     await expect(page.getByTestId(`catalog-product-card-${products[0].id}`)).toBeVisible();
   } catch (error) {
