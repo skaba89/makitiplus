@@ -5,7 +5,7 @@ const orgId = "20000000-0000-4000-8000-000000000001";
 const user = { id: userId, aud: "authenticated", role: "authenticated", email: "ui-fixture@example.invalid", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
 
 /** Browser-only UI fixture. All Supabase requests are intercepted; never writes real data. */
-export async function openAdminPage(page: Page, path: string, demo = false) {
+export async function openAdminPage(page: Page, path: string, demo = false, products: Record<string, unknown>[] = []) {
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: userId, exp: expires, role: "authenticated" })}.fixture`;
@@ -28,6 +28,11 @@ export async function openAdminPage(page: Page, path: string, demo = false) {
     else if (name === "check_feature_access") json = { allowed: true, plan_id: "enterprise" };
     else if (name === "check_plan_limit") json = { allowed: true, current: 0, limit: null, plan_id: "enterprise" };
     else if (name === "check_account_status") json = { is_active: true };
+    else if (name === "products" && request.method() === "GET" && products.length) {
+      const rows = products.map(product => ({ ...product, organization_id: orgId }));
+      await route.fulfill({ json: rows, headers: { "content-range": `0-${rows.length - 1}/${rows.length}` } });
+      return;
+    }
     else if (name === "create_product" || (name === "products" && request.method() !== "GET" && request.method() !== "HEAD")) {
       writes.push(request.method());
       await route.fulfill({ status: 403, json: { message: "Fixture forbids product writes" } });
