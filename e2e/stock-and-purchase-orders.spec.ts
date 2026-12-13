@@ -25,8 +25,8 @@ test.describe("Stock — Product inventory", () => {
     // Wait for page to load
     await page.waitForTimeout(2000);
 
-    // Look for stock alert banner
-    const alertBanner = page.locator("text=/stock bas|rupture|alerte/i");
+    // Stock banners live in the page body. The commercial-alerts nav also matches "alerte" and has no count.
+    const alertBanner = page.locator("#main-content").locator("text=/stock bas|rupture|alerte/i");
     const hasAlert = await alertBanner.isVisible().catch(() => false);
 
     if (hasAlert) {
