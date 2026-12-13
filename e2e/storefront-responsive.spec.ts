@@ -77,11 +77,22 @@ test("catalogue cards stay legible at mobile, tablet, and desktop widths", async
 });
 
 test("POS cards and a large GNF cart total stay usable across viewport widths", async ({ page }, testInfo) => {
-  await openAdminPage(page, "/dashboard/pos", false, products);
+  const productResponses: Array<{ method: string; url: string; status: number; rowCount?: number }> = [];
+  await openAdminPage(page, "/dashboard/pos", false, products, {
+    onProductResponse: (response) => productResponses.push(response),
+  });
   await page.getByRole("button", { name: "Vue grille" }).click();
 
   const firstProduct = page.getByTestId(`product-card-${products[0].id}`);
-  await expect(firstProduct).toBeVisible();
+  try {
+    await expect(firstProduct).toBeVisible();
+  } catch (error) {
+    console.log("POS fixture diagnostics", JSON.stringify({
+      productResponses,
+      mainText: (await page.locator("#main-content").innerText()).slice(0, 1200),
+    }));
+    throw error;
+  }
   await firstProduct.click();
 
   for (const width of widths) {
@@ -97,7 +108,11 @@ test("POS cards and a large GNF cart total stay usable across viewport widths", 
 });
 
 test("a temporary catalogue API failure is visible and can be retried", async ({ page }) => {
-  await openAdminPage(page, "/dashboard/products", false, products, { failProductRequestsUntilRetry: true });
+  const productResponses: Array<{ method: string; url: string; status: number }> = [];
+  await openAdminPage(page, "/dashboard/products", false, products, {
+    failProductRequestsUntilRetry: true,
+    onProductResponse: (response) => productResponses.push(response),
+  });
 
   const notice = page.getByTestId("products-load-error").getByRole("alert");
   await expect(notice).toBeVisible({ timeout: 20_000 });
@@ -105,7 +120,19 @@ test("a temporary catalogue API failure is visible and can be retried", async ({
   await page.screenshot({ path: "test-results/g20-storefront-data-error.png", fullPage: true });
   await page.evaluate(() => (window as Window & { __recoverFixtureProductRequests?: () => void }).__recoverFixtureProductRequests?.());
   await page.getByTestId("products-load-error").getByRole("button", { name: "Réessayer" }).click();
-  await expect(page.getByTestId(`catalog-product-card-${products[0].id}`)).toBeVisible();
+  await expect.poll(() => productResponses.some((response) =>
+    response.status === 200 && new URL(response.url).searchParams.get("limit") === "20",
+  )).toBe(true);
+  try {
+    await expect(page.getByTestId(`catalog-product-card-${products[0].id}`)).toBeVisible();
+  } catch (error) {
+    console.log("Catalogue retry diagnostics", JSON.stringify({
+      productResponses,
+      alerts: await page.getByRole("alert").allTextContents(),
+      mainText: (await page.locator("#main-content").innerText()).slice(0, 1200),
+    }));
+    throw error;
+  }
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
