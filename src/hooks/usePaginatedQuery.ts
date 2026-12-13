@@ -41,6 +41,7 @@ interface PaginatedResult<T> {
   totalPages: number;
   isLoading: boolean;
   error: unknown;
+  refetch: () => Promise<unknown>;
 }
 
 export function usePaginatedQuery<T = unknown>(
@@ -68,7 +69,7 @@ export function usePaginatedQuery<T = unknown>(
       : `${search.column}:${search.query}`
     : "";
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: [...queryKey, page, pageSize, searchKey, filtersKey, effectiveOrgId ?? null],
     queryFn: async () => {
       const from = (page - 1) * pageSize;
@@ -153,5 +154,6 @@ export function usePaginatedQuery<T = unknown>(
     totalPages: data?.totalPages ?? 0,
     isLoading,
     error,
+    refetch,
   };
 }

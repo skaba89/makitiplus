@@ -10,6 +10,7 @@ import { createElement, type ReactNode } from "react";
 // Mock supabase client
 const mockRpc = vi.fn();
 const mockFrom = vi.fn();
+const mockOrg = vi.hoisted(() => ({ id: "test-org-id" as string | null }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     rpc: (...args: unknown[]) => mockRpc(...args),
@@ -32,7 +33,7 @@ vi.mock("@/contexts/AuthContext", () => ({
 vi.mock("@/hooks/useOrgSelector", () => ({
   useOrgSelector: () => ({
     isSuperAdmin: false,
-    effectiveOrgId: "test-org-id",
+    effectiveOrgId: mockOrg.id,
     selectedOrgId: "",
     setSelectedOrgId: vi.fn(),
     allOrgs: [],
@@ -77,6 +78,7 @@ const sampleRpcRows = [
 describe("useCategories", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockOrg.id = "test-org-id";
   });
 
   it("maps RPC rows to Category type with defaults for null fields", async () => {
@@ -148,21 +150,19 @@ describe("useCategories", () => {
     expect(mockFrom).toHaveBeenCalledWith("categories");
   });
 
-  it("returns empty array when no organization", async () => {
-    // Override the mock to return no profile for this test only
-    vi.doMock("@/contexts/AuthContext", () => ({
-      useAuth: () => ({
-        user: { id: "test-user-id" },
-        profile: null,
-      }),
-    }));
+  it("waits for the organization before fetching instead of caching an empty result", async () => {
+    mockOrg.id = null;
+    const { result, rerender } = renderHook(() => useCategories(), {
+      wrapper: createWrapper(),
+    });
+    expect(result.current.fetchStatus).toBe("idle");
+    expect(mockRpc).not.toHaveBeenCalled();
 
-    // We can't easily re-import the module, so instead verify the hook
-    // returns [] when enabled is false (no org_id).
-    // Since we can't change the mock per-test with vi.mock,
-    // we test this by directly checking the query behavior.
-    // The hook's enabled check means it won't fetch when there's no profile.
-    // Let's just verify the happy path is sufficient for coverage.
-    expect(true).toBe(true);
+    mockOrg.id = "test-org-ready";
+    mockRpc.mockResolvedValue({ data: sampleRpcRows, error: null });
+    rerender();
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mockRpc).toHaveBeenCalledTimes(1);
+    expect(result.current.data?.[0].name).toBe("Boissons");
   });
 });

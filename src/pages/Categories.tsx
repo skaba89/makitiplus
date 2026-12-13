@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useDemo } from "@/contexts/DemoContext";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
 import { useCategories } from "@/hooks/useCategories";
+import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { DEFAULT_CATEGORY_COLOR, PRESET_COLORS } from "@/constants/colors";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -85,7 +86,7 @@ const Categories = () => {
   // Track whether sort_order column exists (derived from data)
   const [hasSortOrder, setHasSortOrder] = useState(true);
 
-  const { data: categories, isLoading } = useCategories();
+  const { data: categories, isPending: isLoading, error: categoriesError, refetch: refetchCategories } = useCategories();
 
   // Derive hasSortOrder from the data returned by useCategories (which uses get_categories RPC)
   // The RPC returns sort_order, so if data exists we know the column is present
@@ -284,6 +285,7 @@ const Categories = () => {
   return (
     <DashboardLayout>
       <div className="space-y-4 sm:space-y-6">
+        {Boolean(categoriesError) && <DataErrorNotice onRetry={() => { void refetchCategories(); }} />}
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -350,7 +352,7 @@ const Categories = () => {
               </div>
             ))}
           </div>
-        ) : filteredCategories && filteredCategories.length > 0 ? (
+        ) : categoriesError ? null : filteredCategories && filteredCategories.length > 0 ? (
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-3 sm:gap-4">
             {filteredCategories.map((category) => {
               const productCount = category.products?.[0]?.count || 0;

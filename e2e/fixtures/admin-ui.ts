@@ -5,11 +5,19 @@ const orgId = "20000000-0000-4000-8000-000000000001";
 const user = { id: userId, aud: "authenticated", role: "authenticated", email: "ui-fixture@example.invalid", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
 
 /** Browser-only UI fixture. All Supabase requests are intercepted; never writes real data. */
-export async function openAdminPage(page: Page, path: string, demo = false, products: Record<string, unknown>[] = []) {
+export async function openAdminPage(
+  page: Page,
+  path: string,
+  demo = false,
+  products: Record<string, unknown>[] = [],
+  options: { failFirstProductRequests?: number; failFirstReportsStatsRequests?: number } = {},
+) {
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: userId, exp: expires, role: "authenticated" })}.fixture`;
   const writes: string[] = [];
+  let failedProductRequests = 0;
+  let failedReportsStatsRequests = 0;
   await page.route("**/auth/v1/**", async route => {
     const url = new URL(route.request().url());
     const json = url.pathname.endsWith("/token")
@@ -22,13 +30,28 @@ export async function openAdminPage(page: Page, path: string, demo = false, prod
     const name = new URL(request.url()).pathname.split("/").at(-1);
     const single = request.headers().accept?.includes("vnd.pgrst.object");
     let json: unknown = single ? null : [];
-    if (name === "admin_exists") json = true;
+    if (name === "get_reports_stats" && failedReportsStatsRequests < (options.failFirstReportsStatsRequests ?? 0)) {
+      failedReportsStatsRequests += 1;
+      await route.fulfill({ status: 503, json: { message: "Synthetic temporary reports outage" } });
+      return;
+    }
+    if (name === "get_reports_stats") json = {
+      totalSales: 0, totalTransactions: 0, totalExpenses: 0, totalDiscount: 0,
+      totalCost: 0, grossMargin: 0, grossMarginPct: 0, paymentBreakdown: [],
+      dailySales: [], expenseCount: 0, topProducts: [],
+    };
+    else if (name === "admin_exists") json = true;
     else if (name === "user_roles") json = { role: "admin" };
     else if (name === "profiles") json = { user_id: userId, organization_id: orgId, business_name: "E2E Boutique", owner_name: "E2E Admin", is_active: true, currency: "GNF", subscription_plan: "enterprise" };
     else if (name === "check_feature_access") json = { allowed: true, plan_id: "enterprise" };
     else if (name === "check_plan_limit") json = { allowed: true, current: 0, limit: null, plan_id: "enterprise" };
     else if (name === "check_account_status") json = { is_active: true };
     else if (name === "products" && request.method() === "GET" && products.length) {
+      if (failedProductRequests < (options.failFirstProductRequests ?? 0)) {
+        failedProductRequests += 1;
+        await route.fulfill({ status: 503, json: { message: "Synthetic temporary data outage" } });
+        return;
+      }
       const rows = products.map(product => ({ ...product, organization_id: orgId }));
       await route.fulfill({ json: rows, headers: { "content-range": `0-${rows.length - 1}/${rows.length}` } });
       return;

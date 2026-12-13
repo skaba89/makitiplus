@@ -140,10 +140,9 @@ const Reports = () => {
 
   // Fetch supplier analytics (products with supplier info)
   // Fallback : si is_active n'existe pas en DB, réessayer sans filtre
-  const { data: supplierReport } = useQuery({
+  const { data: supplierReport, error: supplierReportError, refetch: refetchSupplierReport } = useQuery({
     queryKey: ["reports-suppliers", user?.id, effectiveOrgId],
     queryFn: async () => {
-      try {
         interface SupplierReportProductRow {
           supplier_id: string | null;
           stock_quantity: number;
@@ -168,10 +167,11 @@ const Reports = () => {
             if (effectiveOrgId) {
               retryQuery = retryQuery.eq("organization_id", effectiveOrgId);
             }
-            const { data: retryData } = await retryQuery;
+            const { data: retryData, error: retryError } = await retryQuery;
+            if (retryError) throw retryError;
             products = retryData;
           } else {
-            return [];
+            throw productsError;
           }
         } else {
           products = productsData;
@@ -186,7 +186,8 @@ const Reports = () => {
         if (effectiveOrgId) {
           suppliersQuery = suppliersQuery.eq("organization_id", effectiveOrgId);
         }
-        const { data: allSuppliers } = await suppliersQuery;
+        const { data: allSuppliers, error: suppliersError } = await suppliersQuery;
+        if (suppliersError) throw suppliersError;
 
         allSuppliers?.forEach((s) => {
           supplierMap.set(s.id, {
@@ -214,20 +215,16 @@ const Reports = () => {
         return Array.from(supplierMap.values())
           .filter((s) => s.product_count > 0)
           .sort((a, b) => b.stock_value_at_cost - a.stock_value_at_cost);
-      } catch {
-        return [];
-      }
     },
-    enabled: !!user,
+    enabled: !!user && !!effectiveOrgId,
     retry: 1,
   });
 
   // Products without supplier
   // Fallback : { count: 0, totalValue: 0 } si erreur
-  const { data: orphanProducts } = useQuery({
+  const { data: orphanProducts, error: orphanProductsError, refetch: refetchOrphanProducts } = useQuery({
     queryKey: ["reports-orphan-products", user?.id, effectiveOrgId],
     queryFn: async () => {
-      try {
         let query = supabase
           .from("products")
           .select("id, name, cost_price, price, stock_quantity")
@@ -238,7 +235,7 @@ const Reports = () => {
         }
         const { data, error } = await query;
 
-        if (error) return { count: 0, totalValue: 0 };
+        if (error) throw error;
 
         const totalValue = (data || []).reduce(
           (sum, p) => sum + Number(p.cost_price || p.price) * p.stock_quantity,
@@ -246,11 +243,8 @@ const Reports = () => {
         );
 
         return { count: (data || []).length, totalValue };
-      } catch {
-        return { count: 0, totalValue: 0 };
-      }
     },
-    enabled: !!user,
+    enabled: !!user && !!effectiveOrgId,
     retry: 1,
   });
 
@@ -330,7 +324,7 @@ const Reports = () => {
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(totalSales, { showOriginal: isConverted })}</div>
+              <div data-testid="reports-total-sales" className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(totalSales, { showOriginal: isConverted })}</div>
               <div className="flex items-center gap-1 mt-1">
                 <ArrowUpRight className="h-4 w-4 text-success" />
                 <span className="text-success text-sm">{t("stats.revenue.salesCount", { count: totalTransactions })}</span>
@@ -629,6 +623,15 @@ const Reports = () => {
   return (
     <DashboardLayout>
       <div className="space-y-4 sm:space-y-6">
+        {(supplierReportError || orphanProductsError) && (
+          <section role="alert" className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-md border border-destructive bg-card p-4">
+            <p className="flex-1">{t("unavailable.message")}</p>
+            <Button size="sm" variant="outline" onClick={() => {
+              if (supplierReportError) void refetchSupplierReport();
+              if (orphanProductsError) void refetchOrphanProducts();
+            }}>{t("unavailable.retry")}</Button>
+          </section>
+        )}
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -791,7 +794,7 @@ const Reports = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {supplierReport && supplierReport.length > 0 ? (
+                {supplierReportError ? null : supplierReport && supplierReport.length > 0 ? (
                   <div className="overflow-x-auto">
                     <Table>
                       <TableHeader>

@@ -19,6 +19,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useDemo } from "@/contexts/DemoContext";
 import { useStoreId } from "@/contexts/StoreContext";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import { FeatureGate } from "@/components/saas/PlanLimitGuard";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -175,7 +176,7 @@ const PurchaseOrders = () => {
     userRole === "admin" || userRole === "manager" || userRole === "super_admin";
 
   // ─── Fetch purchase orders ───────────────────────────────────
-  const { data: orders, isLoading } = useQuery({
+  const { data: orders, isLoading, error: ordersError, refetch: refetchOrders } = useQuery({
     queryKey: ["purchase-orders", user?.id, effectiveOrgId, statusFilter],
     queryFn: async () => {
       let query = supabase
@@ -191,7 +192,7 @@ const PurchaseOrders = () => {
       }
 
       const { data, error } = await query;
-      if (error) return [];
+      if (error) throw error;
       return (data as (PurchaseOrder & { suppliers: { name: string } | null })[])?.map((o) => ({
         ...o,
         supplier_name: o.suppliers?.name || "Fournisseur inconnu",
@@ -201,7 +202,7 @@ const PurchaseOrders = () => {
   });
 
   // ─── Fetch suppliers for form ────────────────────────────────
-  const { data: suppliers } = useQuery({
+  const { data: suppliers, error: suppliersError, refetch: refetchSuppliers } = useQuery({
     queryKey: ["suppliers", "active-lookup", user?.id, effectiveOrgId],
     queryFn: async () => {
       let query = supabase
@@ -213,32 +214,28 @@ const PurchaseOrders = () => {
         query = query.eq("organization_id", effectiveOrgId);
       }
       const { data, error } = await query;
-      if (error) return [];
+      if (error) throw error;
       return data as Pick<Supplier, "id" | "name">[];
     },
     enabled: !!user,
   });
 
   // ─── Fetch products for form ─────────────────────────────────
-  const { data: products } = useQuery({
+  const { data: products, error: productsError, refetch: refetchProducts } = useQuery({
     queryKey: ["products-lookup", user?.id, effectiveOrgId],
     queryFn: async () => {
-      try {
-        let query = supabase
-          .from("products")
-          .select("id, name, cost_price")
-          .eq("is_active", true);
-        if (effectiveOrgId) {
-          query = query.eq("organization_id", effectiveOrgId);
-        }
-        const { data, error } = await query
-          .order("name")
-          .limit(200);
-        if (error) return [];
-        return data as Pick<Product, "id" | "name" | "cost_price">[];
-      } catch {
-        return [];
+      let query = supabase
+        .from("products")
+        .select("id, name, cost_price")
+        .eq("is_active", true);
+      if (effectiveOrgId) {
+        query = query.eq("organization_id", effectiveOrgId);
       }
+      const { data, error } = await query
+        .order("name")
+        .limit(200);
+      if (error) throw error;
+      return data as Pick<Product, "id" | "name" | "cost_price">[];
     },
     enabled: !!user && isFormOpen,
     retry: 1,
@@ -611,6 +608,7 @@ ${profile?.business_name || "MakitiPlus"}`;
   const totalOrders = orders?.length || 0;
   const pendingOrders = orders?.filter((o) => ["draft", "sent", "confirmed"].includes(o.status)).length || 0;
   const totalValue = orders?.reduce((s, o) => s + Number(o.total_amount || 0), 0) || 0;
+  const lookupDataError = suppliersError || productsError;
 
   return (
     <DashboardLayout>
@@ -633,6 +631,13 @@ ${profile?.business_name || "MakitiPlus"}`;
         }
       >
         <div className="space-y-6">
+          {Boolean(ordersError) && <DataErrorNotice onRetry={() => { void refetchOrders(); }} />}
+          {Boolean(lookupDataError) && (
+            <DataErrorNotice onRetry={() => {
+              if (suppliersError) void refetchSuppliers();
+              if (productsError) void refetchProducts();
+            }} />
+          )}
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -674,7 +679,7 @@ ${profile?.business_name || "MakitiPlus"}`;
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Total commandes</p>
-                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{totalOrders}</p>
+                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{ordersError ? "—" : totalOrders}</p>
                   </div>
                 </div>
               </CardContent>
@@ -687,7 +692,7 @@ ${profile?.business_name || "MakitiPlus"}`;
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">En attente</p>
-                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{pendingOrders}</p>
+                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{ordersError ? "—" : pendingOrders}</p>
                   </div>
                 </div>
               </CardContent>
@@ -700,7 +705,7 @@ ${profile?.business_name || "MakitiPlus"}`;
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Valeur totale</p>
-                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{formatDisplayPrice(totalValue, { showOriginal: isConverted })}</p>
+                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{ordersError ? "—" : formatDisplayPrice(totalValue, { showOriginal: isConverted })}</p>
                   </div>
                 </div>
               </CardContent>
@@ -739,7 +744,7 @@ ${profile?.business_name || "MakitiPlus"}`;
             <div className="flex items-center justify-center py-12">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
-          ) : filtered && filtered.length > 0 ? (
+          ) : ordersError ? null : filtered && filtered.length > 0 ? (
             <Card className="card-elevated min-w-0">
               <CardContent className="p-0">
                 <div className="overflow-x-auto">

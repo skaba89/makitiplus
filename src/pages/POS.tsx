@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useDemo } from "@/contexts/DemoContext";
 import { usePOSCartStore, useCartTotal, useCartSubtotal, useCartDiscount } from "@/contexts/POSCartContext";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import { POSProductGrid } from "@/components/pos/POSProductGrid";
 import { POSProductList } from "@/components/pos/POSProductList";
 import { POSCart } from "@/components/pos/POSCart";
@@ -97,6 +98,8 @@ const POS = () => {
   const {
     data: infiniteData,
     isLoading,
+    isError: productsError,
+    refetch: refetchProducts,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -111,7 +114,7 @@ const POS = () => {
   const products = infiniteData?.pages.flatMap((page) => page.data) ?? [];
   const totalProductCount = infiniteData?.pages[0]?.totalCount ?? 0;
 
-  const { data: categories } = useCategories();
+  const { data: categories, isError: categoriesError, refetch: refetchCategories } = useCategories();
 
   const createSaleMutation = useOfflineSale({
     onSaleComplete: ({ receiptData, result }) => {
@@ -252,6 +255,8 @@ const POS = () => {
   return (
     <DashboardLayout>
       {!isOnline && <OfflineBanner />}
+      {productsError && <DataErrorNotice onRetry={() => { void refetchProducts(); }} />}
+      {Boolean(categoriesError) && <DataErrorNotice onRetry={() => { void refetchCategories(); }} />}
       <div className="h-[calc(100dvh-10rem)] sm:h-[calc(100dvh-9rem)] md:h-[calc(100dvh-8rem)] lg:h-[calc(100dvh-2.5rem)] flex flex-col lg:flex-row gap-3 lg:gap-4">
         {/* Products Section */}
         <div className="flex-1 flex flex-col min-h-0 min-w-0">
@@ -371,7 +376,7 @@ const POS = () => {
               ) : (
                 <POSProductListSkeleton />
               )
-            ) : products.length > 0 ? (
+            ) : productsError ? null : products.length > 0 ? (
               viewMode === "grid" ? (
                 <POSProductGrid
                   products={products}

@@ -233,7 +233,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: g20-storefront-${{ github.sha }}
-          path: test-results/**/g20-storefront-*.png
+          path: test-results/**/g20-*.png
           retention-days: 7
           if-no-files-found: error
       - name: E2E summary

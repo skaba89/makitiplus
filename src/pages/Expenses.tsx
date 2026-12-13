@@ -63,6 +63,7 @@ import { useDisplayCurrency } from "@/hooks/useDisplayCurrency";
 import { OrgSelector } from "@/components/ui/org-selector";
 import { CurrencyDisplaySelector } from "@/components/ui/currency-display-selector";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
+import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import { reportError } from "@/lib/sentry";
  
  type Expense = Database["public"]["Tables"]["expenses"]["Row"];
@@ -126,7 +127,7 @@ const Expenses = () => {
   const PAGE_SIZE = 20;
   const [currentPage, setCurrentPage] = useState(1);
 
-  const { data: expenses, totalCount, totalPages, isLoading } = usePaginatedQuery<Expense>({
+  const { data: expenses, totalCount, totalPages, isLoading, error: expensesError, refetch: refetchExpenses } = usePaginatedQuery<Expense>({
     table: "expenses",
     select: "*",
     filters: filterCategory !== "all" ? [{ column: "category", operator: "eq" as const, value: filterCategory }] : [],
@@ -497,9 +498,10 @@ const Expenses = () => {
              </div>
            </CardHeader>
            <CardContent>
+             {Boolean(expensesError) && <DataErrorNotice onRetry={() => { void refetchExpenses(); }} />}
              {isLoading ? (
                <ExpensesPageSkeleton />
-             ) : expenses && expenses.length > 0 ? (
+             ) : expensesError ? null : expenses && expenses.length > 0 ? (
                <div className="overflow-x-auto">
                  <Table>
                    <TableHeader>
