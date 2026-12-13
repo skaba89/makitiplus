@@ -224,6 +224,47 @@ describe("exportUtils", () => {
       expect(() => exportProductsToCSV(products, "GNF")).not.toThrow();
     });
 
+    it("préserve les zéros et distingue une marge indisponible dans le CSV téléchargé", async () => {
+      const product = {
+        category: "Divers",
+        barcode: null,
+        stock_quantity: 10,
+        min_stock_alert: 0,
+        unit: "unité",
+        is_active: true,
+        expiry_date: null,
+      };
+      const download = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:stock");
+      const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+      try {
+        exportProductsToCSV([
+          { ...product, name: "Riz\r25kg", price: 5000, cost_price: 3000 },
+          { ...product, name: "Prix nul", price: 0, cost_price: 3000 },
+          { ...product, name: "Coût nul", price: 5000, cost_price: 0 },
+          { ...product, name: "Coût absent", price: 5000, cost_price: null, min_stock_alert: null },
+          { ...product, name: 'Riz, "local"\r25kg', price: 2000, cost_price: 3000 },
+        ]);
+        expect(click).toHaveBeenCalledOnce();
+        const blob = download.mock.calls[0][0] as Blob;
+        const csv = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsText(blob);
+        });
+        expect(csv.split("\n").slice(1)).toEqual([
+          '"Riz\r25kg",Divers,-,5000,3000,2000,40%,10,0,unité,Oui,-,50000,30000',
+          "Prix nul,Divers,-,0,3000,-3000,-,10,0,unité,Oui,-,0,30000",
+          "Coût nul,Divers,-,5000,0,-,-,10,0,unité,Oui,-,50000,0",
+          "Coût absent,Divers,-,5000,-,-,-,10,-,unité,Oui,-,50000,-",
+          '"Riz, ""local""\r25kg",Divers,-,2000,3000,-1000,-50%,10,0,unité,Oui,-,20000,30000',
+        ]);
+      } finally {
+        click.mockRestore();
+        download.mockRestore();
+      }
+    });
+
     it("gère un produit sans coût d'achat (marge à 0)", () => {
       const products = [
         {
@@ -371,9 +412,11 @@ describe("exportUtils", () => {
       // 30%+ : excellente marge
       expect(35 >= 30).toBe(true);
       // 10-30% : marge correcte
-      expect(20 >= 10 && 20 < 30).toBe(true);
+      expect(20).toBeGreaterThanOrEqual(10);
+      expect(20).toBeLessThan(30);
       // 0-10% : marge faible
-      expect(5 > 0 && 5 < 10).toBe(true);
+      expect(5).toBeGreaterThan(0);
+      expect(5).toBeLessThan(10);
       // 0 ou négatif : marge critique
       expect(0 > 0).toBe(false);
     });
