@@ -1,5 +1,5 @@
 import { ReactNode, useState, useRef } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranding } from "@/contexts/BrandingContext";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
@@ -30,7 +30,6 @@ import {
   CreditCard,
   Sparkles,
   Building2,
-  Search,
   Bell,
 } from "lucide-react";
 import {
@@ -52,6 +51,7 @@ import { useDemo } from "@/contexts/DemoContext";
 import { useTranslation } from "react-i18next";
 import { useStore } from "@/contexts/StoreContext";
 import { Badge } from "@/components/ui/badge";
+import { DashboardNavigation } from "./DashboardNavigation";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -72,7 +72,8 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [navigationSearch, setNavigationSearch] = useState("");
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const { isDemo } = useDemo();
-  const { t } = useTranslation("reminders");
+  const { t, i18n } = useTranslation("reminders");
+  const isEnglish = (i18n.resolvedLanguage || i18n.language).toLowerCase().startsWith("en");
 
   // Use current store name (from StoreContext) with fallback to settings + branding
   // Priorité : currentStore.name > settings.store_name > branding.appName
@@ -97,153 +98,178 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
   const menuItems = [
     {
-      name: "Tableau de bord",
+      name: isEnglish ? "Dashboard" : "Tableau de bord",
       href: "/dashboard",
       icon: LayoutDashboard,
+      group: "overview",
       roles: ALL_ROLES,
     },
     {
-      name: "Point de vente",
+      name: isEnglish ? "Point of sale" : "Point de vente",
       href: "/dashboard/pos",
       icon: ShoppingCart,
+      group: "sales",
       roles: POS_ROLES,
     },
     {
-      name: "Retours",
+      name: isEnglish ? "Returns" : "Retours",
       href: "/dashboard/returns",
       icon: RotateCcw,
+      group: "sales",
       roles: SALE_RETURN_ROLES,
     },
     {
-      name: "Produits",
+      name: isEnglish ? "Products" : "Produits",
       href: "/dashboard/products",
       icon: Package,
+      group: "catalogue",
       roles: PRODUCT_MANAGEMENT_ROLES,
     },
     {
-      name: "Catégories",
+      name: isEnglish ? "Categories" : "Catégories",
       href: "/dashboard/categories",
       icon: FolderOpen,
+      group: "catalogue",
       roles: MANAGEMENT_ROLES,
     },
     {
-      name: "Dépenses",
+      name: isEnglish ? "Expenses" : "Dépenses",
       href: "/dashboard/expenses",
       icon: Wallet,
+      group: "finance",
       roles: FINANCIAL_ROLES,
     },
     {
-      name: "Alertes commerciales",
+      name: isEnglish ? "Business alerts" : "Alertes commerciales",
       href: "/dashboard/commercial-alerts",
       icon: Bell,
+      group: "finance",
       roles: FINANCIAL_ROLES,
     },
     {
-      name: "Rapports",
+      name: isEnglish ? "Reports" : "Rapports",
       href: "/dashboard/reports",
       icon: BarChart3,
+      group: "finance",
       roles: FINANCIAL_ROLES,
     },
     {
-      name: "Comparaison boutiques",
+      name: isEnglish ? "Store comparison" : "Comparaison boutiques",
       href: "/dashboard/store-comparison",
       icon: BarChart3,
+      group: "finance",
       roles: FINANCIAL_ROLES,
     },
     {
-      name: "Clients",
+      name: isEnglish ? "Customers" : "Clients",
       href: "/dashboard/customers",
       icon: Users,
+      group: "sales",
       roles: POS_ROLES,
     },
     {
       name: t("nav"),
       href: "/dashboard/reminders",
       icon: CalendarClock,
+      group: "finance",
       roles: FINANCIAL_ROLES,
     },
     {
-      name: "Fournisseurs",
+      name: isEnglish ? "Suppliers" : "Fournisseurs",
       href: "/dashboard/suppliers",
       icon: Truck,
+      group: "catalogue",
       roles: MANAGEMENT_ROLES,
     },
     {
-      name: "Commandes",
+      name: isEnglish ? "Purchase orders" : "Commandes",
       href: "/dashboard/purchase-orders",
       icon: Package,
+      group: "catalogue",
       roles: MANAGEMENT_ROLES,
     },
     {
-      name: "Clôture caisse",
+      name: isEnglish ? "Cash closing" : "Clôture caisse",
       href: "/dashboard/cash-closing",
       icon: Wallet,
+      group: "finance",
       roles: CASH_CLOSING_ACCESS_ROLES,
     },
     {
-      name: "Utilisateurs",
+      name: isEnglish ? "Users" : "Utilisateurs",
       href: "/dashboard/users",
       icon: Shield,
+      group: "team",
       roles: ADMIN_ROLES,
     },
     {
-      name: "Activité Vendeurs",
+      name: isEnglish ? "Seller activity" : "Activité Vendeurs",
       href: "/dashboard/seller-activity",
       icon: BarChart3,
+      group: "team",
       roles: MANAGEMENT_ROLES,
     },
     {
-      name: "Magasins",
+      name: isEnglish ? "Stores" : "Magasins",
       href: "/dashboard/stores",
       icon: Store,
+      group: "team",
       roles: ADMIN_ROLES,
     },
     {
-      name: "Analyse Multi-Magasins",
+      name: isEnglish ? "Multi-store analysis" : "Analyse Multi-Magasins",
       href: "/dashboard/admin-analytics",
       icon: AnalyticsIcon,
+      group: "team",
       roles: STORE_ROLES,
     },
     {
-      name: "Organisations",
+      name: isEnglish ? "Organizations" : "Organisations",
       href: "/dashboard/admin/organizations",
       icon: Building2,
+      group: "team",
       roles: STORE_ROLES,
     },
     {
-      name: "Abonnement",
+      name: isEnglish ? "Subscription" : "Abonnement",
       href: "/dashboard/billing",
       icon: CreditCard,
+      group: "settings",
       roles: ADMIN_ROLES,
     },
     {
-      name: "Assistant IA",
+      name: isEnglish ? "AI assistant" : "Assistant IA",
       href: "/dashboard/ai-assistant",
       icon: Sparkles,
+      group: "tools",
       roles: MANAGEMENT_ROLES,
     },
     {
-      name: "Ventes offline",
+      name: isEnglish ? "Offline sales" : "Ventes offline",
       href: "/dashboard/offline-sales",
       icon: GitMerge,
+      group: "tools",
       roles: MANAGEMENT_ROLES,
     },
     {
-      name: "Supervision offline",
+      name: isEnglish ? "Offline supervision" : "Supervision offline",
       href: "/dashboard/offline-supervision",
       icon: MonitorSmartphone,
+      group: "tools",
       roles: MANAGEMENT_ROLES,
     },
     {
-      name: "Conflits sync",
+      name: isEnglish ? "Sync conflicts" : "Conflits sync",
       href: "/dashboard/sync-conflicts",
       icon: GitMerge,
+      group: "tools",
       roles: ADMIN_ROLES,
     },
     {
-      name: "Paramètres",
+      name: isEnglish ? "Settings" : "Paramètres",
       href: "/dashboard/settings",
       icon: Settings,
+      group: "settings",
       roles: MANAGEMENT_ROLES,
     },
   ];
@@ -252,8 +278,18 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     (item) => userRole && item.roles.includes(userRole)
   );
 
-  const normalizedSearch = navigationSearch.trim().toLocaleLowerCase("fr");
-  const visibleMenuItems = filteredMenuItems.filter(item => item.name.toLocaleLowerCase("fr").includes(normalizedSearch));
+  const menuGroups = [
+    { id: "overview", label: isEnglish ? "Overview" : "Vue d’ensemble" },
+    { id: "sales", label: isEnglish ? "Sales" : "Ventes" },
+    { id: "catalogue", label: "Catalogue" },
+    { id: "finance", label: "Finance" },
+    { id: "team", label: isEnglish ? "Team & stores" : "Équipe et boutiques" },
+    { id: "tools", label: isEnglish ? "Tools" : "Outils" },
+    { id: "settings", label: isEnglish ? "Settings" : "Configuration" },
+  ].map((group) => ({
+    ...group,
+    items: filteredMenuItems.filter((item) => item.group === group.id),
+  })).filter((group) => group.items.length > 0);
 
   const initials = profile?.owner_name
     ? profile.owner_name
@@ -374,37 +410,20 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         </div>
 
         {/* Navigation */}
-        <div className="relative mx-3 mt-3 shrink-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-sidebar-foreground/80 pointer-events-none" />
-          <input type="search" aria-label="Filtrer les modules du menu" placeholder="Filtrer les modules" value={navigationSearch} onChange={e => setNavigationSearch(e.target.value)} className="w-full h-10 pl-9 pr-2 rounded-lg border-sidebar-border border bg-sidebar-accent text-sidebar-accent-foreground placeholder:text-sidebar-accent-foreground/70 text-sm" />
-        </div>
-        <nav aria-label="Navigation principale" className="flex-1 min-h-0 p-3 space-y-1 overflow-y-auto">
-          {visibleMenuItems.length === 0 && <p className="p-3 text-xs text-sidebar-foreground/80">Aucun module trouvé.</p>}
-          {visibleMenuItems.map((item) => {
-            const isActive = (href: string) => {
-              if (href === "/dashboard") return location.pathname === "/dashboard";
-              return location.pathname === href || location.pathname.startsWith(`${href}/`);
-            };
-            const active = isActive(item.href);
-            return (
-              <Link
-                key={item.href}
-                to={item.href}
-                aria-current={active ? "page" : undefined}
-                onClick={() => { setIsSidebarOpen(false); setNavigationSearch(""); }}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors motion-reduce:transition-none",
-                  active
-                    ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-soft ring-1 ring-inset ring-sidebar-primary-foreground/20"
-                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                )}
-              >
-                <item.icon className="h-5 w-5 shrink-0" />
-                {item.name}
-              </Link>
-            );
-          })}
-        </nav>
+        <DashboardNavigation
+          groups={menuGroups}
+          pathname={location.pathname}
+          search={navigationSearch}
+          onSearchChange={setNavigationSearch}
+          onNavigate={() => { setIsSidebarOpen(false); setNavigationSearch(""); }}
+          searchLabel={isEnglish ? "Filter navigation" : "Filtrer la navigation"}
+          searchPlaceholder={isEnglish ? "Find a module" : "Rechercher un module"}
+          clearSearchLabel={isEnglish ? "Clear search" : "Effacer la recherche"}
+          navLabel={isEnglish ? "Main navigation" : "Navigation principale"}
+          emptyLabel={isEnglish ? "No module found." : "Aucun module trouvé."}
+          expandLabel={(group) => isEnglish ? `Show ${group} modules` : `Afficher les modules de ${group}`}
+          collapseLabel={(group) => isEnglish ? `Hide ${group} modules` : `Masquer les modules de ${group}`}
+        />
 
         {/* User section */}
         <div className="shrink-0 p-3 border-t border-sidebar-border">

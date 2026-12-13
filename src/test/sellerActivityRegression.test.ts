@@ -41,7 +41,7 @@ describe("Seller Activity regression — route/menu roles", () => {
 
   it("DashboardLayout.tsx shows 'Activité Vendeurs' with MANAGEMENT_ROLES", () => {
     const itemMatch = DASHBOARD_LAYOUT.match(
-      /name:\s*"Activité Vendeurs"[\s\S]*?roles:\s*(\w+)/
+      /name:\s*isEnglish\s*\?\s*"Seller activity"\s*:\s*"Activité Vendeurs"[\s\S]*?roles:\s*(\w+)/
     );
     expect(itemMatch).toBeTruthy();
     expect(itemMatch![1]).toBe("MANAGEMENT_ROLES");
