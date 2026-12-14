@@ -126,7 +126,8 @@ const Products = () => {
     filters.push({ column: "organization_id", operator: "eq", value: effectiveOrgId });
   }
 
-  const productsQueryKey = ["products", user?.id ?? "", storeFilter, effectiveOrgId ?? ""];
+  const [productRetryNonce, setProductRetryNonce] = useState(0);
+  const productsQueryKey = ["products", user?.id ?? "", storeFilter, effectiveOrgId ?? "", productRetryNonce];
   const {
     data: paginatedProducts,
     totalCount,
@@ -602,8 +603,8 @@ const Products = () => {
         )}
 
         {/* Products List */}
-        {Boolean(productsError) && <div data-testid="products-load-error"><DataErrorNotice onRetry={() => {
-          void queryClient.invalidateQueries({ queryKey: productsQueryKey, refetchType: "active" });
+        {Boolean(productsError) && <div data-testid="products-load-error" data-retry-count={productRetryNonce}><DataErrorNotice onRetry={() => {
+          setProductRetryNonce((attempt) => attempt + 1);
         }} /></div>}
         {isLoading ? (
           <ProductsPageSkeleton />
