@@ -116,7 +116,7 @@ const Dashboard = () => {
       if (!stats || typeof stats !== "object") {
         throw new Error("Dashboard statistics are unavailable");
       }
-      return stats as DashboardStats;
+      return stats as unknown as DashboardStats;
     },
     enabled: !!user && !isSuperAdmin,
     retry: 1,
@@ -276,9 +276,9 @@ const Dashboard = () => {
   const operatingWithheld = operatingLoad?.status === "withheld";
   const expenseCount = operatingLoad?.status === "ok" ? operatingLoad.expenseCount : 0;
   // Today's sales stay on the server aggregate. A missing RPC must not fall back to a capped page.
-  const dashboardStatsAvailable = !dashboardStatsError && dashboardStats != null;
-  const totalSalesToday = dashboardStatsAvailable ? dashboardStats.todaySales : null;
-  const transactionsToday = dashboardStatsAvailable ? dashboardStats.todayTransactions : null;
+  const usableDashboardStats = dashboardStatsError ? null : dashboardStats ?? null;
+  const totalSalesToday = usableDashboardStats?.todaySales ?? null;
+  const transactionsToday = usableDashboardStats?.todayTransactions ?? null;
   const totalSalesMonth = statement?.revenue ?? null;
   const totalExpensesMonth = statement?.operatingExpenses ?? null;
   const totalProducts = products?.length || 0;
@@ -331,10 +331,10 @@ const Dashboard = () => {
     {
       title: t("stats.salesMonth.title"),
       value: totalSalesMonth === null ? "—" : formatPrice(totalSalesMonth),
-      change: !dashboardStatsAvailable
+      change: usableDashboardStats === null
         ? "—"
-        : dashboardStats.monthCreditCount > 0
-          ? t("stats.salesMonth.changeWithCredit", { count: dashboardStats.monthCreditCount })
+        : usableDashboardStats.monthCreditCount > 0
+          ? t("stats.salesMonth.changeWithCredit", { count: usableDashboardStats.monthCreditCount })
           : t("stats.salesMonth.changeSeeReports"),
       trend: "up" as const,
       icon: BarChart3,
