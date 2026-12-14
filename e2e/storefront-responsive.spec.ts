@@ -116,7 +116,7 @@ test("a temporary catalogue API failure is visible and can be retried", async ({
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await openAdminPage(page, "/dashboard/products", false, products, {
-    failFirstProductListRequests: 1,
+    failFirstProductListRequests: 4,
     onProductResponse: (response) => productResponses.push(response),
   });
 
