@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { openAdminPage } from "./fixtures/admin-ui";
 
+// These tests mock Supabase through page.route. Blocking the production service
+// worker keeps its API cache from bypassing the deterministic browser fixtures.
+test.use({ serviceWorkers: "block" });
+
 const products = [
   {
     id: "30000000-0000-4000-8000-000000000001",
@@ -112,7 +116,7 @@ test("a temporary catalogue API failure is visible and can be retried", async ({
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await openAdminPage(page, "/dashboard/products", false, products, {
-    failFirstProductListRequests: 1,
+    failFirstProductListRequests: 4,
     onProductResponse: (response) => productResponses.push(response),
   });
 
@@ -130,8 +134,9 @@ test("a temporary catalogue API failure is visible and can be retried", async ({
   } catch (error) {
     console.log("Catalogue response diagnostics", JSON.stringify({
       productResponses,
-      retryCount: await page.getByTestId("products-load-error").getAttribute("data-retry-count"),
       queryEnabled: await page.getByTestId("products-load-error").getAttribute("data-query-enabled"),
+      fetchStatus: await page.getByTestId("products-load-error").getAttribute("data-fetch-status"),
+      retryOutcome: await page.getByTestId("products-load-error").getAttribute("data-retry-outcome"),
       pageErrors,
       alerts: await page.getByRole("alert").allTextContents(),
       mainText: (await page.locator("#main-content").innerText()).slice(0, 1200),
