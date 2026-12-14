@@ -608,7 +608,13 @@ const Products = () => {
           setProductRetryOutcome("pending");
           // Reset clears React Query's terminal error state and refetches the active
           // paginated query using its registered observer and current filters.
-          void queryClient.resetQueries({ queryKey: productsQueryKey }).then(
+          void queryClient.resetQueries({
+            queryKey: ["products"],
+            exact: false,
+            refetchType: "all",
+          }).then(
+            () => queryClient.refetchQueries({ queryKey: ["products"], type: "all" }),
+          ).then(
             () => setProductRetryOutcome("resolved"),
             () => setProductRetryOutcome("rejected"),
           );
