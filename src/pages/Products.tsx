@@ -611,7 +611,6 @@ const Products = () => {
           void queryClient.resetQueries({
             queryKey: ["products"],
             exact: false,
-            refetchType: "all",
           }).then(
             () => queryClient.refetchQueries({ queryKey: ["products"], type: "all" }),
           ).then(
