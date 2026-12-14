@@ -10,20 +10,15 @@ export async function openAdminPage(
   path: string,
   demo = false,
   products: Record<string, unknown>[] = [],
-  options: { failFirstProductRequests?: number; failProductRequestsUntilRetry?: boolean; failFirstReportsStatsRequests?: number; onProductResponse?: (response: { method: string; url: string; status: number; rowCount?: number }) => void } = {},
+  options: { failFirstProductRequests?: number; failFirstProductListRequests?: number; failFirstReportsStatsRequests?: number; onProductResponse?: (response: { method: string; url: string; status: number; rowCount?: number }) => void } = {},
 ) {
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: userId, exp: expires, role: "authenticated" })}.fixture`;
   const writes: string[] = [];
   let failedProductRequests = 0;
-  let productRequestsBlocked = options.failProductRequestsUntilRetry ?? false;
+  let failedProductListRequests = 0;
   let failedReportsStatsRequests = 0;
-  if (options.failProductRequestsUntilRetry) {
-    await page.exposeFunction("__recoverFixtureProductRequests", () => {
-      productRequestsBlocked = false;
-    });
-  }
   await page.route("**/auth/v1/**", async route => {
     const url = new URL(route.request().url());
     const json = url.pathname.endsWith("/token")
@@ -53,9 +48,13 @@ export async function openAdminPage(
     else if (name === "check_plan_limit") json = { allowed: true, current: 0, limit: null, plan_id: "enterprise" };
     else if (name === "check_account_status") json = { is_active: true };
     else if (name === "products" && request.method() === "GET" && products.length) {
-      if (productRequestsBlocked) {
+      const productUrl = new URL(request.url());
+      const isProductList = productUrl.searchParams.get("limit") === "20"
+        && productUrl.searchParams.get("select")?.includes("categories(name,color,icon)");
+      if (isProductList && failedProductListRequests < (options.failFirstProductListRequests ?? 0)) {
+        failedProductListRequests += 1;
         options.onProductResponse?.({ method: request.method(), url: request.url(), status: 503 });
-        await route.fulfill({ status: 503, json: { message: "Synthetic temporary data outage" } });
+        await route.fulfill({ status: 503, json: { message: "Synthetic temporary catalogue outage" } });
         return;
       }
       if (failedProductRequests < (options.failFirstProductRequests ?? 0)) {

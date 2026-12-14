@@ -94,7 +94,7 @@ const Dashboard = () => {
 
   // ⚡ Stats du Dashboard via RPC — une seule requête au lieu de 5+ fetchAllRows
   // L'agrégation (SUM, COUNT) se fait côté serveur, réduisant drastiquement le transfert de données
-  const { data: dashboardStats } = useQuery({
+  const { data: dashboardStats, isError: dashboardStatsError, refetch: refetchDashboardStats } = useQuery({
     queryKey: ["dashboard-stats", user?.id, effectiveOrgId],
     queryFn: async (): Promise<DashboardStats | null> => {
       // Pour super_admin : ne pas appeler le RPC (il utilise le profil du user,
@@ -107,12 +107,16 @@ const Dashboard = () => {
         p_month_end: monthEnd,
       });
       if (error) {
-        // Graceful fallback: RPC not deployed yet — return zeros so the dashboard renders
         logger.warn("[Dashboard] get_dashboard_stats RPC failed:", error.message);
-        return null;
+        throw error;
       }
-      // RPC returns array with single object
-      return (Array.isArray(data) ? data[0] : data) as unknown as DashboardStats;
+      // RPC returns an array with one object. Missing aggregate data is a load
+      // failure, never an empty business result.
+      const stats = Array.isArray(data) ? data[0] : data;
+      if (!stats || typeof stats !== "object") {
+        throw new Error("Dashboard statistics are unavailable");
+      }
+      return stats as unknown as DashboardStats;
     },
     enabled: !!user && !isSuperAdmin,
     retry: 1,
@@ -257,6 +261,7 @@ const Dashboard = () => {
   });
 
   const loadErrors: [boolean, () => unknown][] = [
+    [dashboardStatsError, refetchDashboardStats],
     [operatingError, refetchOperating],
     [productsError, refetchProducts],
     [suppliersError, refetchSuppliers],
@@ -271,8 +276,9 @@ const Dashboard = () => {
   const operatingWithheld = operatingLoad?.status === "withheld";
   const expenseCount = operatingLoad?.status === "ok" ? operatingLoad.expenseCount : 0;
   // Today's sales stay on the server aggregate. A missing RPC must not fall back to a capped page.
-  const totalSalesToday = dashboardStats?.todaySales ?? 0;
-  const transactionsToday = dashboardStats?.todayTransactions ?? 0;
+  const usableDashboardStats = dashboardStatsError ? null : dashboardStats ?? null;
+  const totalSalesToday = usableDashboardStats?.todaySales ?? null;
+  const transactionsToday = usableDashboardStats?.todayTransactions ?? null;
   const totalSalesMonth = statement?.revenue ?? null;
   const totalExpensesMonth = statement?.operatingExpenses ?? null;
   const totalProducts = products?.length || 0;
@@ -313,17 +319,23 @@ const Dashboard = () => {
   const stats = [
     {
       title: t("stats.salesToday.title"),
-      value: formatDisplayPrice(totalSalesToday, { showOriginal: isConverted }),
-      change: t("stats.salesToday.change", { count: transactionsToday }),
+      value: totalSalesToday === null
+        ? "—"
+        : formatDisplayPrice(totalSalesToday, { showOriginal: isConverted }),
+      change: transactionsToday === null
+        ? "—"
+        : t("stats.salesToday.change", { count: transactionsToday }),
       trend: "up" as const,
       icon: ShoppingCart,
     },
     {
       title: t("stats.salesMonth.title"),
       value: totalSalesMonth === null ? "—" : formatPrice(totalSalesMonth),
-      change: (dashboardStats?.monthCreditCount ?? 0) > 0
-        ? t("stats.salesMonth.changeWithCredit", { count: dashboardStats?.monthCreditCount })
-        : t("stats.salesMonth.changeSeeReports"),
+      change: usableDashboardStats === null
+        ? "—"
+        : usableDashboardStats.monthCreditCount > 0
+          ? t("stats.salesMonth.changeWithCredit", { count: usableDashboardStats.monthCreditCount })
+          : t("stats.salesMonth.changeSeeReports"),
       trend: "up" as const,
       icon: BarChart3,
     },
@@ -383,12 +395,18 @@ const Dashboard = () => {
                   : t("whatsapp.noStockAlerts");
                 const msg = `${t("whatsapp.title", { date: today })}
 
-${t("whatsapp.salesToday", { amount: formatPrice(totalSalesToday) })}
-${t("whatsapp.transactions", { count: transactionsToday })}
+${totalSalesToday === null || transactionsToday === null
+  ? t("whatsapp.salesUnavailable")
+  : `${t("whatsapp.salesToday", { amount: formatPrice(totalSalesToday) })}
+${t("whatsapp.transactions", { count: transactionsToday })}`}
 ${(todayPaymentBreakdown ?? []).map((e) => `   • ${paymentLabels[e.payment_method] || e.payment_method} : ${formatPrice(e.total)}`).join("\n")}
 ${t("whatsapp.stockCount", { count: totalProducts })}
 ${t("whatsapp.lowStock", { count: lowStockProducts.length })}
-${t("whatsapp.credits", { amount: formatPrice(statement?.customerReceivables ?? dashboardStats?.totalCredits ?? 0), count: dashboardStats?.creditsCount ?? 0 })}
+${statement
+  ? t("whatsapp.receivables", { amount: formatPrice(statement.customerReceivables) })
+  : usableDashboardStats
+    ? t("whatsapp.credits", { amount: formatPrice(usableDashboardStats.totalCredits), count: usableDashboardStats.creditsCount })
+    : t("whatsapp.creditsUnavailable")}
 ${statement ? [
   t("whatsapp.revenue", { amount: formatPrice(statement.revenue) }),
   statement.costOfGoodsSold === null
