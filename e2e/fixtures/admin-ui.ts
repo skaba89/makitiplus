@@ -10,7 +10,7 @@ export async function openAdminPage(
   path: string,
   demo = false,
   products: Record<string, unknown>[] = [],
-  options: { failFirstProductRequests?: number; failProductRequestsUntilRetry?: boolean; failFirstReportsStatsRequests?: number; onProductResponse?: (response: { method: string; url: string; status: number; rowCount?: number }) => void } = {},
+  options: { failFirstProductRequests?: number; failProductRequestsUntilRetry?: boolean; failFirstReportsStatsRequests?: number; onProductResponse?: (response: { method: string; url: string; status: number; rowCount?: number }) => void; onRecoverProductRequests?: (recover: () => void) => void } = {},
 ) {
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -20,7 +20,7 @@ export async function openAdminPage(
   let productRequestsBlocked = options.failProductRequestsUntilRetry ?? false;
   let failedReportsStatsRequests = 0;
   if (options.failProductRequestsUntilRetry) {
-    await page.exposeFunction("__recoverFixtureProductRequests", () => {
+    options.onRecoverProductRequests?.(() => {
       productRequestsBlocked = false;
     });
   }
