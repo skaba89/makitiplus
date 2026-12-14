@@ -132,6 +132,7 @@ test("a temporary catalogue API failure is visible and can be retried", async ({
       productResponses,
       queryEnabled: await page.getByTestId("products-load-error").getAttribute("data-query-enabled"),
       fetchStatus: await page.getByTestId("products-load-error").getAttribute("data-fetch-status"),
+      retryOutcome: await page.getByTestId("products-load-error").getAttribute("data-retry-outcome"),
       pageErrors,
       alerts: await page.getByRole("alert").allTextContents(),
       mainText: (await page.locator("#main-content").innerText()).slice(0, 1200),

@@ -126,6 +126,7 @@ const Products = () => {
     filters.push({ column: "organization_id", operator: "eq", value: effectiveOrgId });
   }
 
+  const [productRetryOutcome, setProductRetryOutcome] = useState<"idle" | "pending" | "resolved" | "rejected">("idle");
   const productsQueryKey = ["products", user?.id ?? "", storeFilter, effectiveOrgId ?? ""];
   const {
     data: paginatedProducts,
@@ -604,8 +605,12 @@ const Products = () => {
         )}
 
         {/* Products List */}
-        {Boolean(productsError) && <div data-testid="products-load-error" data-query-enabled={String(Boolean(user))} data-fetch-status={productsFetchStatus}><DataErrorNotice onRetry={() => {
-          void refetchProducts();
+        {Boolean(productsError) && <div data-testid="products-load-error" data-query-enabled={String(Boolean(user))} data-fetch-status={productsFetchStatus} data-retry-outcome={productRetryOutcome}><DataErrorNotice onRetry={() => {
+          setProductRetryOutcome("pending");
+          void refetchProducts().then(
+            () => setProductRetryOutcome("resolved"),
+            () => setProductRetryOutcome("rejected"),
+          );
         }} /></div>}
         {isLoading ? (
           <ProductsPageSkeleton />
