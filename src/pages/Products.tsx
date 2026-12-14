@@ -607,7 +607,9 @@ const Products = () => {
         {/* Products List */}
         {Boolean(productsError) && <div data-testid="products-load-error" data-query-enabled={String(Boolean(user))} data-fetch-status={productsFetchStatus} data-retry-outcome={productRetryOutcome}><DataErrorNotice onRetry={() => {
           setProductRetryOutcome("pending");
-          void refetchProducts().then(
+          // Reset clears React Query's terminal error state and refetches the active
+          // paginated query using its registered observer and current filters.
+          void queryClient.resetQueries({ queryKey: productsQueryKey }).then(
             () => setProductRetryOutcome("resolved"),
             () => setProductRetryOutcome("rejected"),
           );
