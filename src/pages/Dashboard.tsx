@@ -402,7 +402,11 @@ ${t("whatsapp.transactions", { count: transactionsToday })}`}
 ${(todayPaymentBreakdown ?? []).map((e) => `   • ${paymentLabels[e.payment_method] || e.payment_method} : ${formatPrice(e.total)}`).join("\n")}
 ${t("whatsapp.stockCount", { count: totalProducts })}
 ${t("whatsapp.lowStock", { count: lowStockProducts.length })}
-${t("whatsapp.credits", { amount: formatPrice(statement?.customerReceivables ?? dashboardStats?.totalCredits ?? 0), count: dashboardStats?.creditsCount ?? 0 })}
+${statement
+  ? t("whatsapp.receivables", { amount: formatPrice(statement.customerReceivables) })
+  : usableDashboardStats
+    ? t("whatsapp.credits", { amount: formatPrice(usableDashboardStats.totalCredits), count: usableDashboardStats.creditsCount })
+    : t("whatsapp.creditsUnavailable")}
 ${statement ? [
   t("whatsapp.revenue", { amount: formatPrice(statement.revenue) }),
   statement.costOfGoodsSold === null

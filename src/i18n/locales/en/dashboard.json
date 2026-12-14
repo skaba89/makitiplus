@@ -88,6 +88,8 @@
     "stockCount": "📦 Products in stock: {{count}}",
     "lowStock": "⚠️ Low stock: {{count}}",
     "credits": "💰 Outstanding customer credit: {{amount}} ({{count}} customer(s))",
+    "receivables": "Customer receivables: {{amount}}",
+    "creditsUnavailable": "Customer credit data is unavailable.",
     "expenses": "💸 Monthly expenses: {{amount}}",
     "revenue": "Revenue: {{amount}}",
     "costOfGoodsSold": "Cost of goods sold: {{amount}}",
