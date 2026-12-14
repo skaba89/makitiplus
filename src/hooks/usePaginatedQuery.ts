@@ -151,11 +151,13 @@ export function usePaginatedQuery<T = unknown>(
     queryFn,
     enabled,
   });
-  const refetch = () => queryClient.fetchQuery({
-    queryKey: fullQueryKey,
-    queryFn,
-    staleTime: 0,
-  });
+  const refetch = async () => {
+    // Execute the same read directly so an explicit user retry always performs I/O,
+    // even if the cached query observer is idle after a failed request.
+    const result = await queryFn();
+    queryClient.setQueryData(fullQueryKey, result);
+    return result;
+  };
 
   return {
     data: data?.data ?? null,
