@@ -1,5 +1,5 @@
 import { useOrgSelector } from "@/hooks/useOrgSelector";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { sanitizeSearchInput } from "@/lib/postgrestSanitize";
@@ -42,7 +42,7 @@ interface PaginatedResult<T> {
   isLoading: boolean;
   error: unknown;
   fetchStatus: string;
-  refetch: () => Promise<unknown>;
+  refetch: () => Promise<{ isError: boolean }>;
 }
 
 export function usePaginatedQuery<T = unknown>(
@@ -70,7 +70,6 @@ export function usePaginatedQuery<T = unknown>(
       : `${search.column}:${search.query}`
     : "";
 
-  const queryClient = useQueryClient();
   const fullQueryKey = [...queryKey, page, pageSize, searchKey, filtersKey, effectiveOrgId ?? null];
   const queryFn = async () => {
       const from = (page - 1) * pageSize;
@@ -146,19 +145,11 @@ export function usePaginatedQuery<T = unknown>(
         totalPages: Math.ceil((count ?? 0) / pageSize),
       };
   };
-  const { data, isLoading, error, fetchStatus } = useQuery({
+  const { data, isLoading, error, fetchStatus, refetch } = useQuery({
     queryKey: fullQueryKey,
     queryFn,
     enabled,
   });
-  const refetch = async () => {
-    // Execute the same read directly so an explicit user retry always performs I/O,
-    // even if the cached query observer is idle after a failed request.
-    const result = await queryFn();
-    queryClient.setQueryData(fullQueryKey, result);
-    return result;
-  };
-
   return {
     data: data?.data ?? null,
     totalCount: data?.totalCount ?? 0,
