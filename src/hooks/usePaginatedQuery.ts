@@ -1,5 +1,5 @@
 import { useOrgSelector } from "@/hooks/useOrgSelector";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { sanitizeSearchInput } from "@/lib/postgrestSanitize";
@@ -70,9 +70,9 @@ export function usePaginatedQuery<T = unknown>(
       : `${search.column}:${search.query}`
     : "";
 
-  const { data, isLoading, error, fetchStatus, refetch } = useQuery({
-    queryKey: [...queryKey, page, pageSize, searchKey, filtersKey, effectiveOrgId ?? null],
-    queryFn: async () => {
+  const queryClient = useQueryClient();
+  const fullQueryKey = [...queryKey, page, pageSize, searchKey, filtersKey, effectiveOrgId ?? null];
+  const queryFn = async () => {
       const from = (page - 1) * pageSize;
       const to = from + pageSize - 1;
 
@@ -145,8 +145,16 @@ export function usePaginatedQuery<T = unknown>(
         totalCount: count ?? 0,
         totalPages: Math.ceil((count ?? 0) / pageSize),
       };
-    },
+  };
+  const { data, isLoading, error, fetchStatus } = useQuery({
+    queryKey: fullQueryKey,
+    queryFn,
     enabled,
+  });
+  const refetch = () => queryClient.fetchQuery({
+    queryKey: fullQueryKey,
+    queryFn,
+    staleTime: 0,
   });
 
   return {
