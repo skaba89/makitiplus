@@ -134,6 +134,7 @@ const Products = () => {
     totalPages,
     isLoading,
     error: productsError,
+    fetchStatus: productsFetchStatus,
   } = usePaginatedQuery<ProductWithCategory>({
     table: "products",
     select: "*, categories(name, color, icon)",
@@ -603,7 +604,7 @@ const Products = () => {
         )}
 
         {/* Products List */}
-        {Boolean(productsError) && <div data-testid="products-load-error" data-retry-count={productRetryNonce} data-query-enabled={String(Boolean(user))}><DataErrorNotice onRetry={() => {
+        {Boolean(productsError) && <div data-testid="products-load-error" data-retry-count={productRetryNonce} data-query-enabled={String(Boolean(user))} data-fetch-status={productsFetchStatus}><DataErrorNotice onRetry={() => {
           setProductRetryNonce((attempt) => attempt + 1);
         }} /></div>}
         {isLoading ? (
