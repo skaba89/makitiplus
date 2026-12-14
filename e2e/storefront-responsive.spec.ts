@@ -109,6 +109,8 @@ test("POS cards and a large GNF cart total stay usable across viewport widths", 
 
 test("a temporary catalogue API failure is visible and can be retried", async ({ page }) => {
   const productResponses: Array<{ method: string; url: string; status: number }> = [];
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
   await openAdminPage(page, "/dashboard/products", false, products, {
     failFirstProductListRequests: 1,
     onProductResponse: (response) => productResponses.push(response),
@@ -126,6 +128,8 @@ test("a temporary catalogue API failure is visible and can be retried", async ({
   } catch (error) {
     console.log("Catalogue response diagnostics", JSON.stringify({
       productResponses,
+      retryCount: await page.getByTestId("products-load-error").getAttribute("data-retry-count"),
+      pageErrors,
       alerts: await page.getByRole("alert").allTextContents(),
       mainText: (await page.locator("#main-content").innerText()).slice(0, 1200),
     }));
