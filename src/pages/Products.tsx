@@ -603,7 +603,7 @@ const Products = () => {
         )}
 
         {/* Products List */}
-        {Boolean(productsError) && <div data-testid="products-load-error" data-retry-count={productRetryNonce}><DataErrorNotice onRetry={() => {
+        {Boolean(productsError) && <div data-testid="products-load-error" data-retry-count={productRetryNonce} data-query-enabled={String(Boolean(user))}><DataErrorNotice onRetry={() => {
           setProductRetryNonce((attempt) => attempt + 1);
         }} /></div>}
         {isLoading ? (

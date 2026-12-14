@@ -131,6 +131,7 @@ test("a temporary catalogue API failure is visible and can be retried", async ({
     console.log("Catalogue response diagnostics", JSON.stringify({
       productResponses,
       retryCount: await page.getByTestId("products-load-error").getAttribute("data-retry-count"),
+      queryEnabled: await page.getByTestId("products-load-error").getAttribute("data-query-enabled"),
       pageErrors,
       alerts: await page.getByRole("alert").allTextContents(),
       mainText: (await page.locator("#main-content").innerText()).slice(0, 1200),
