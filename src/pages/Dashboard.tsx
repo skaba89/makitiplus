@@ -395,8 +395,10 @@ const Dashboard = () => {
                   : t("whatsapp.noStockAlerts");
                 const msg = `${t("whatsapp.title", { date: today })}
 
-${t("whatsapp.salesToday", { amount: formatPrice(totalSalesToday) })}
-${t("whatsapp.transactions", { count: transactionsToday })}
+${totalSalesToday === null || transactionsToday === null
+  ? t("whatsapp.salesUnavailable")
+  : `${t("whatsapp.salesToday", { amount: formatPrice(totalSalesToday) })}
+${t("whatsapp.transactions", { count: transactionsToday })}`}
 ${(todayPaymentBreakdown ?? []).map((e) => `   • ${paymentLabels[e.payment_method] || e.payment_method} : ${formatPrice(e.total)}`).join("\n")}
 ${t("whatsapp.stockCount", { count: totalProducts })}
 ${t("whatsapp.lowStock", { count: lowStockProducts.length })}

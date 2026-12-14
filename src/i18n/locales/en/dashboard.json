@@ -84,6 +84,7 @@
     "title": "📊 *MakitiPlus Report — {{date}}*",
     "salesToday": "💰 Today's sales: {{amount}}",
     "transactions": "🛒 Transactions: {{count}}",
+    "salesUnavailable": "Today's sales statistics are unavailable.",
     "stockCount": "📦 Products in stock: {{count}}",
     "lowStock": "⚠️ Low stock: {{count}}",
     "credits": "💰 Outstanding customer credit: {{amount}} ({{count}} customer(s))",
