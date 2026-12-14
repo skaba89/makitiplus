@@ -123,7 +123,9 @@ test("a temporary catalogue API failure is visible and can be retried", async ({
   await page.getByTestId("products-load-error").getByRole("button", { name: "Réessayer" }).click();
   try {
     await expect.poll(() => productResponses.some((response) =>
-      response.status === 200 && new URL(response.url).pathname.endsWith("/products"),
+      response.status === 200
+        && new URL(response.url).pathname.endsWith("/products")
+        && new URL(response.url).searchParams.get("limit") === "20",
     )).toBe(true);
   } catch (error) {
     console.log("Catalogue response diagnostics", JSON.stringify({
