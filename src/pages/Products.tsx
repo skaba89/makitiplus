@@ -135,6 +135,7 @@ const Products = () => {
     isLoading,
     error: productsError,
     fetchStatus: productsFetchStatus,
+    refetch: refetchProducts,
   } = usePaginatedQuery<ProductWithCategory>({
     table: "products",
     select: "*, categories(name, color, icon)",
@@ -606,15 +607,8 @@ const Products = () => {
         {/* Products List */}
         {Boolean(productsError) && <div data-testid="products-load-error" data-query-enabled={String(Boolean(user))} data-fetch-status={productsFetchStatus} data-retry-outcome={productRetryOutcome}><DataErrorNotice onRetry={() => {
           setProductRetryOutcome("pending");
-          // Reset clears React Query's terminal error state and refetches the active
-          // paginated query using its registered observer and current filters.
-          void queryClient.resetQueries({
-            queryKey: ["products"],
-            exact: false,
-          }).then(
-            () => queryClient.refetchQueries({ queryKey: ["products"], type: "all" }),
-          ).then(
-            () => setProductRetryOutcome("resolved"),
+          void refetchProducts().then(
+            ({ isError }) => setProductRetryOutcome(isError ? "rejected" : "resolved"),
             () => setProductRetryOutcome("rejected"),
           );
         }} /></div>}
