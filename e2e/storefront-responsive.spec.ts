@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { openAdminPage } from "./fixtures/admin-ui";
 
+// These tests mock Supabase through page.route. Blocking the production service
+// worker keeps its API cache from bypassing the deterministic browser fixtures.
+test.use({ serviceWorkers: "block" });
+
 const products = [
   {
     id: "30000000-0000-4000-8000-000000000001",
