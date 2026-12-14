@@ -135,7 +135,6 @@ const Products = () => {
     isLoading,
     error: productsError,
     fetchStatus: productsFetchStatus,
-    refetch: refetchProducts,
   } = usePaginatedQuery<ProductWithCategory>({
     table: "products",
     select: "*, categories(name, color, icon)",
