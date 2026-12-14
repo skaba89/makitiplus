@@ -127,7 +127,7 @@ const Products = () => {
   }
 
   const [productRetryNonce, setProductRetryNonce] = useState(0);
-  const productsQueryKey = ["products", user?.id ?? "", storeFilter, effectiveOrgId ?? "", productRetryNonce];
+  const productsQueryKey = ["products", user?.id ?? "", storeFilter, effectiveOrgId ?? "", String(productRetryNonce)];
   const {
     data: paginatedProducts,
     totalCount,
