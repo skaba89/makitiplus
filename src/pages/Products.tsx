@@ -126,13 +126,13 @@ const Products = () => {
     filters.push({ column: "organization_id", operator: "eq", value: effectiveOrgId });
   }
 
+  const productsQueryKey = ["products", user?.id ?? "", storeFilter, effectiveOrgId ?? ""];
   const {
     data: paginatedProducts,
     totalCount,
     totalPages,
     isLoading,
     error: productsError,
-    refetch: refetchProducts,
   } = usePaginatedQuery<ProductWithCategory>({
     table: "products",
     select: "*, categories(name, color, icon)",
@@ -143,7 +143,7 @@ const Products = () => {
     orderBy: { column: "created_at", ascending: false },
     page: currentPage,
     pageSize: PAGE_SIZE,
-    queryKey: ["products", user?.id ?? "", storeFilter, effectiveOrgId ?? ""],
+    queryKey: productsQueryKey,
     enabled: !!user,
   });
 
@@ -602,7 +602,9 @@ const Products = () => {
         )}
 
         {/* Products List */}
-        {Boolean(productsError) && <div data-testid="products-load-error"><DataErrorNotice onRetry={() => { void refetchProducts(); }} /></div>}
+        {Boolean(productsError) && <div data-testid="products-load-error"><DataErrorNotice onRetry={() => {
+          void queryClient.invalidateQueries({ queryKey: productsQueryKey, refetchType: "active" });
+        }} /></div>}
         {isLoading ? (
           <ProductsPageSkeleton />
         ) : productsError ? null : paginatedProducts && paginatedProducts.length > 0 ? (
