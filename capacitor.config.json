@@ -8,13 +8,13 @@
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 2000,
-      "backgroundColor": "#E8612D",
+      "backgroundColor": "#047857",
       "showSpinner": false,
       "androidScaleType": "CENTER_CROP"
     },
     "StatusBar": {
       "style": "DARK",
-      "backgroundColor": "#E8612D"
+      "backgroundColor": "#047857"
     },
     "Keyboard": {
       "resize": "body",
@@ -22,7 +22,7 @@
     },
     "LocalNotifications": {
       "smallIcon": "ic_stat_icon",
-      "iconColor": "#E8612D"
+      "iconColor": "#047857"
     }
   }
 }

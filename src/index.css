@@ -1,5 +1,20 @@
-/* Système de design MakitiPlus - Inspiré Afrique */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+/*
+ * Système de design MakitiPlus — « Sahel Pro »
+ * Tokens documentés dans docs/design-system.md.
+ * Les couleurs sont des triplets HSL consommés via hsl(var(--token)).
+ * Le branding par boutique (ThemeContext) surcharge --primary / --ring en ligne sur <html>.
+ */
+
+/* Police auto-hébergée (CSP : font-src 'self') — variable 200→800, sous-ensemble latin. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/plus-jakarta-sans-latin-var.woff2") format("woff2-variations"),
+       url("/fonts/plus-jakarta-sans-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 @tailwind base;
 @tailwind components;
@@ -7,112 +22,258 @@
 
 @layer base {
   :root {
-    /* Couleurs principales - Émeraude Prestige */
-    --background: 140 18% 97%;
-    --foreground: 167 47% 12%;
+    /* ── Échelles ─────────────────────────────────────────────── */
+    /* Émeraude retravaillée (700 = couleur de marque #047857) */
+    --brand-50: 153 65% 96%;
+    --brand-100: 151 64% 89%;
+    --brand-200: 154 59% 78%;
+    --brand-300: 157 56% 64%;
+    --brand-400: 160 57% 47%;
+    --brand-500: 160 78% 35%;
+    --brand-600: 162 88% 27%;
+    --brand-700: 161 94% 24%;
+    --brand-800: 164 87% 19%;
+    --brand-900: 163 69% 14%;
+    --brand-950: 164 75% 8%;
 
+    /* Neutres chauds « sable » */
+    --sand-50: 36 33% 97%;
+    --sand-100: 36 20% 95%;
+    --sand-200: 36 21% 91%;
+    --sand-300: 37 19% 88%;
+    --sand-400: 37 16% 80%;
+    --sand-500: 24 5% 64%;
+    --sand-600: 25 5% 45%;
+    --sand-700: 25 5% 32%;
+    --sand-800: 30 6% 25%;
+    --sand-900: 24 10% 15%;
+    --sand-950: 24 10% 10%;
+
+    /* ── Surfaces et texte ────────────────────────────────────── */
+    --background: 36 33% 97%;
+    --foreground: 24 10% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 167 47% 12%;
-
+    --card-foreground: 24 10% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 167 47% 12%;
+    --popover-foreground: 24 10% 10%;
+    --muted: 36 20% 95%;
+    --muted-foreground: 25 5% 32%;
+    --accent: 36 21% 91%;
+    --accent-foreground: 24 10% 10%;
+    --border: 37 19% 88%;
+    --input: 37 16% 80%;
 
-    /* Émeraude - Couleur principale */
+    /* ── Marque ───────────────────────────────────────────────── */
     --primary: 161 94% 24%;
     --primary-foreground: 0 0% 100%;
-
-    /* Vert doux - Secondaire */
-    --secondary: 152 39% 90%;
-    --secondary-foreground: 160 25% 17%;
-
-    /* Vert succès - Confiance financière */
-    --success: 153 65% 25%;
-    --success-foreground: 0 0% 100%;
-
-    /* Tons neutres */
-    --muted: 150 15% 93%;
-    --muted-foreground: 160 10% 35%;
-
-    --accent: 40 49% 84%;
-    --accent-foreground: 160 25% 17%;
-
-    --destructive: 0 72% 43%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 150 14% 84%;
-    --input: 150 14% 84%;
+    --secondary: 153 65% 96%;
+    --secondary-foreground: 163 69% 14%;
     --ring: 161 94% 24%;
 
-    --radius: 1rem;
+    /* Accent terre cuite — à utiliser avec parcimonie (mise en avant, onboarding) */
+    --highlight: 22 75% 40%;
+    --highlight-foreground: 0 0% 100%;
+    --highlight-soft: 28 82% 93%;
 
-    /* Gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(161 94% 24%) 0%, hsl(167 47% 12%) 100%);
-    --gradient-success: linear-gradient(135deg, hsl(152 60% 42%) 0%, hsl(165 55% 48%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(150 18% 98%) 100%);
+    /* ── Sémantique (couleur pleine, fond doux) ───────────────── */
+    --success: 142 72% 29%;
+    --success-foreground: 0 0% 100%;
+    --success-soft: 141 84% 93%;
+    --warning: 26 90% 37%;
+    --warning-foreground: 0 0% 100%;
+    --warning-soft: 48 96% 89%;
+    --destructive: 0 74% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-soft: 0 93% 94%;
+    --info: 224 76% 48%;
+    --info-foreground: 0 0% 100%;
+    --info-soft: 214 95% 93%;
 
-    /* Shadows */
-    --shadow-soft: 0 4px 20px -4px hsl(167 30% 12% / 0.08);
-    --shadow-medium: 0 8px 30px -6px hsl(167 30% 12% / 0.12);
-    --shadow-strong: 0 20px 50px -12px hsl(167 30% 12% / 0.2);
-    --shadow-glow: 0 0 40px -8px hsl(161 94% 24% / 0.3);
+    /* ── Moyens de paiement (toujours avec icône + libellé) ──── */
+    --pay-foreground: 0 0% 100%;
+    --pay-cash: 85 69% 23%;
+    --pay-cash-soft: 79 89% 89%;
+    --pay-orange: 17 88% 40%;
+    --pay-orange-soft: 34 100% 92%;
+    --pay-mtn: 32 81% 29%;
+    --pay-mtn-soft: 55 97% 88%;
+    --pay-wave: 201 96% 32%;
+    --pay-wave-soft: 204 94% 94%;
+    --pay-moov: 226 71% 40%;
+    --pay-moov-soft: 214 95% 93%;
+    --pay-mpesa: 142 72% 29%;
+    --pay-mpesa-soft: 141 84% 93%;
+    --pay-card: 215 25% 27%;
+    --pay-card-soft: 210 40% 96%;
+    --pay-credit: 263 70% 50%;
+    --pay-credit-soft: 251 91% 95%;
 
-    /* Couleurs de marque par défaut (réutilisées dans BrandingContext et StoreCustomization) */
+    /* ── Graphiques (palette unique, 3 séries max) ────────────── */
+    --chart-1: 161 94% 24%;
+    --chart-2: 22 75% 40%;
+    --chart-3: 224 76% 48%;
+    --chart-muted: 37 16% 80%;
+    --chart-grid: 36 21% 91%;
+
+    /* ── Forme, ombres, mouvement ─────────────────────────────── */
+    --radius: 0.625rem;
+    --shadow-soft: 0 1px 2px 0 hsl(24 10% 10% / 0.05);
+    --shadow-medium: 0 4px 12px -4px hsl(24 10% 10% / 0.10);
+    --shadow-strong: 0 12px 32px -12px hsl(24 10% 10% / 0.18);
+    --shadow-glow: 0 0 0 4px hsl(var(--primary) / 0.15);
+    --duration-fast: 120ms;
+    --duration-base: 160ms;
+    --duration-slow: 200ms;
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    /* Dégradés hérités (landing) — conservés pour compatibilité */
+    --gradient-hero: linear-gradient(135deg, hsl(161 94% 24%) 0%, hsl(163 69% 14%) 100%);
+    --gradient-success: linear-gradient(135deg, hsl(160 78% 35%) 0%, hsl(161 94% 24%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(36 33% 97%) 100%);
+
+    /* Couleurs de marque par défaut (BrandingContext et StoreCustomization) */
     --brand-primary-hex: #047857;
-    --brand-secondary-hex: #DDF0E7;
-    --brand-accent-hex: #EADDC2;
-    --brand-success-hex: #166534;
+    --brand-secondary-hex: #EEFBF5;
+    --brand-accent-hex: #ECE8E2;
+    --brand-success-hex: #15803D;
 
-    /* Sidebar */
-    --sidebar-background: 167 47% 12%;
-    --sidebar-foreground: 150 18% 95%;
-    --sidebar-primary: 161 94% 24%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 164 30% 20%;
-    --sidebar-accent-foreground: 150 18% 95%;
-    --sidebar-border: 164 22% 30%;
-    --sidebar-ring: 161 94% 24%;
+    /* ── Sidebar (sombre dans les deux thèmes) ────────────────── */
+    --sidebar-background: 163 69% 14%;
+    --sidebar-foreground: 150 30% 92%;
+    --sidebar-muted: 155 18% 66%;
+    --sidebar-primary: 157 56% 64%;
+    --sidebar-primary-foreground: 164 75% 8%;
+    --sidebar-accent: 163 62% 19%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 161 46% 23%;
+    --sidebar-ring: 157 56% 64%;
   }
 
   .dark {
-    --background: 160 16% 9%;
-    --foreground: 150 18% 95%;
+    --background: 156 17% 7%;
+    --foreground: 36 20% 95%;
+    --card: 153 14% 10%;
+    --card-foreground: 36 20% 95%;
+    --popover: 153 14% 10%;
+    --popover-foreground: 36 20% 95%;
+    --muted: 156 10% 15%;
+    --muted-foreground: 36 12% 72%;
+    --accent: 156 9% 19%;
+    --accent-foreground: 36 20% 95%;
+    --border: 156 9% 22%;
+    --input: 156 9% 27%;
 
-    --card: 160 13% 13%;
-    --card-foreground: 150 18% 95%;
+    --primary: 160 57% 47%;
+    --primary-foreground: 164 75% 8%;
+    --secondary: 167 43% 13%;
+    --secondary-foreground: 150 18% 92%;
+    --ring: 160 57% 47%;
 
-    --popover: 160 13% 13%;
-    --popover-foreground: 150 18% 95%;
+    --highlight: 25 80% 62%;
+    --highlight-foreground: 24 10% 10%;
+    --highlight-soft: 22 40% 16%;
 
-    --primary: 158 64% 58%;
-    --primary-foreground: 160 20% 10%;
+    --success: 142 60% 55%;
+    --success-foreground: 144 60% 8%;
+    --success-soft: 142 40% 14%;
+    --warning: 38 92% 60%;
+    --warning-foreground: 30 60% 8%;
+    --warning-soft: 35 50% 14%;
+    --destructive: 0 84% 71%;
+    --destructive-foreground: 0 60% 10%;
+    --destructive-soft: 0 45% 17%;
+    --info: 213 94% 68%;
+    --info-foreground: 222 60% 10%;
+    --info-soft: 220 40% 18%;
 
-    --secondary: 160 15% 21%;
-    --secondary-foreground: 150 18% 95%;
+    --pay-foreground: 24 10% 8%;
+    --pay-cash: 82 60% 60%;
+    --pay-cash-soft: 85 40% 14%;
+    --pay-orange: 24 95% 63%;
+    --pay-orange-soft: 17 50% 15%;
+    --pay-mtn: 45 93% 58%;
+    --pay-mtn-soft: 40 50% 14%;
+    --pay-wave: 199 89% 64%;
+    --pay-wave-soft: 201 50% 15%;
+    --pay-moov: 217 91% 70%;
+    --pay-moov-soft: 226 40% 18%;
+    --pay-mpesa: 142 60% 55%;
+    --pay-mpesa-soft: 142 40% 14%;
+    --pay-card: 214 32% 76%;
+    --pay-card-soft: 215 20% 17%;
+    --pay-credit: 255 92% 76%;
+    --pay-credit-soft: 263 40% 18%;
 
-    --success: 152 55% 65%;
-    --success-foreground: 160 20% 10%;
+    --chart-1: 160 57% 47%;
+    --chart-2: 25 80% 62%;
+    --chart-3: 213 94% 68%;
+    --chart-muted: 156 9% 35%;
+    --chart-grid: 156 9% 18%;
 
-    --muted: 160 12% 19%;
-    --muted-foreground: 36 15% 73%;
+    --shadow-soft: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
+    --shadow-medium: 0 4px 12px -4px hsl(0 0% 0% / 0.45);
+    --shadow-strong: 0 12px 32px -12px hsl(0 0% 0% / 0.6);
+    --gradient-card: linear-gradient(180deg, hsl(153 14% 10%) 0%, hsl(156 17% 7%) 100%);
 
-    --accent: 38 30% 25%;
-    --accent-foreground: 36 30% 95%;
+    --sidebar-background: 156 18% 9%;
+    --sidebar-foreground: 150 18% 92%;
+    --sidebar-muted: 155 10% 62%;
+    --sidebar-primary: 160 57% 52%;
+    --sidebar-primary-foreground: 164 75% 8%;
+    --sidebar-accent: 160 17% 17%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 160 12% 20%;
+    --sidebar-ring: 160 57% 52%;
+  }
 
-    --destructive: 0 75% 72%;
-    --destructive-foreground: 160 20% 10%;
+  /* Mode « plein soleil » : contraste maximal, activé dans Paramètres (classe .hc sur <html>). */
+  .hc {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+    --muted: 0 0% 94%;
+    --muted-foreground: 0 0% 15%;
+    --accent: 0 0% 90%;
+    --accent-foreground: 0 0% 0%;
+    --border: 0 0% 25%;
+    --input: 0 0% 20%;
+    --primary: 164 87% 17%;
+    --ring: 0 0% 0%;
+    --success: 142 80% 20%;
+    --warning: 26 95% 27%;
+    --destructive: 0 80% 32%;
+    --info: 224 80% 35%;
+    --shadow-soft: none;
+    --shadow-medium: none;
+    --sidebar-background: 0 0% 0%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-muted: 0 0% 85%;
+    --sidebar-border: 0 0% 60%;
+  }
 
-    --border: 160 10% 27%;
-    --input: 160 10% 27%;
-    --ring: 158 64% 58%;
-
-    --sidebar-background: 160 22% 11%;
-    --sidebar-foreground: 150 18% 95%;
-    --sidebar-primary: 158 64% 58%;
-    --sidebar-primary-foreground: 160 20% 10%;
-    --sidebar-accent: 160 17% 22%;
-    --sidebar-accent-foreground: 150 18% 95%;
-    --sidebar-border: 160 12% 25%;
-    --sidebar-ring: 158 64% 58%;
+  .dark.hc {
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 4%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 4%;
+    --popover-foreground: 0 0% 100%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 88%;
+    --accent: 0 0% 18%;
+    --accent-foreground: 0 0% 100%;
+    --border: 0 0% 70%;
+    --input: 0 0% 80%;
+    --primary: 157 70% 60%;
+    --primary-foreground: 0 0% 0%;
+    --ring: 0 0% 100%;
+    --success: 142 70% 60%;
+    --warning: 45 95% 62%;
+    --destructive: 0 90% 75%;
+    --info: 213 95% 75%;
   }
 }
 
@@ -123,7 +284,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   }
 
   /* Optimisation touch pour mobile */
@@ -236,5 +397,17 @@
       transition: none;
     }
     .touch-button:active { transform: none; }
+  }
+}
+
+/* Sahel Pro : micro-interactions courtes et respect de prefers-reduced-motion partout. */
+@layer base {
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

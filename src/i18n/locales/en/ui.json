@@ -1,0 +1,73 @@
+{
+  "breadcrumb": "Breadcrumb",
+  "money": {
+    "million": "M",
+    "billion": "B",
+    "thousand": "k"
+  },
+  "trend": {
+    "up": "up {{value}}",
+    "down": "down {{value}}",
+    "flat": "flat",
+    "vsYesterday": "vs yesterday",
+    "vsLastWeek": "vs last week",
+    "vsPrevious": "vs previous period"
+  },
+  "status": {
+    "paid": "Paid",
+    "pending": "Pending",
+    "partial": "Partial",
+    "overdue": "Overdue",
+    "cancelled": "Cancelled",
+    "draft": "Draft",
+    "received": "Received",
+    "active": "Active",
+    "inactive": "Inactive",
+    "outOfStock": "Out of stock",
+    "lowStock": "Low stock",
+    "inStock": "In stock",
+    "synced": "Synced",
+    "queued": "Queued",
+    "syncError": "Sync error"
+  },
+  "payment": {
+    "cash": "Cash",
+    "orange_money": "Orange Money",
+    "mtn_money": "MTN MoMo",
+    "wave": "Wave",
+    "moov_money": "Moov Money",
+    "mpesa": "M-Pesa",
+    "card": "Card",
+    "credit": "On credit",
+    "mixed": "Split payment",
+    "other": "Other"
+  },
+  "table": {
+    "search": "Search…",
+    "noResults": "No results",
+    "noResultsHint": "Try another keyword or remove a filter.",
+    "sortAsc": "Sort ascending",
+    "sortDesc": "Sort descending",
+    "rowsPerPage": "Rows per page",
+    "pageOf": "Page {{page}} of {{total}}",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "density": "Density",
+    "comfortable": "Comfortable",
+    "compact": "Compact"
+  },
+  "filters": {
+    "reset": "Reset",
+    "active_one": "{{count}} active filter",
+    "active_other": "{{count}} active filters"
+  },
+  "confirm": {
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "contrast": {
+    "title": "Bright sunlight mode",
+    "description": "Maximum contrast for outdoor reading. Applies to this device only."
+  }
+}

@@ -6,8 +6,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFFFFF",
-  "theme_color": "#E8612D",
+  "background_color": "#FAF8F5",
+  "theme_color": "#047857",
   "categories": ["business", "finance", "shopping"],
   "icons": [
     {

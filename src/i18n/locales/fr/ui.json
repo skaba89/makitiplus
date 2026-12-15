@@ -1,0 +1,73 @@
+{
+  "breadcrumb": "Fil d'Ariane",
+  "money": {
+    "million": "M",
+    "billion": "Md",
+    "thousand": "k"
+  },
+  "trend": {
+    "up": "en hausse de {{value}}",
+    "down": "en baisse de {{value}}",
+    "flat": "stable",
+    "vsYesterday": "vs hier",
+    "vsLastWeek": "vs semaine dernière",
+    "vsPrevious": "vs période précédente"
+  },
+  "status": {
+    "paid": "Payé",
+    "pending": "En attente",
+    "partial": "Partiel",
+    "overdue": "En retard",
+    "cancelled": "Annulé",
+    "draft": "Brouillon",
+    "received": "Reçu",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "outOfStock": "Épuisé",
+    "lowStock": "Stock bas",
+    "inStock": "En stock",
+    "synced": "Synchronisé",
+    "queued": "En file d'attente",
+    "syncError": "Erreur de synchro"
+  },
+  "payment": {
+    "cash": "Espèces",
+    "orange_money": "Orange Money",
+    "mtn_money": "MTN MoMo",
+    "wave": "Wave",
+    "moov_money": "Moov Money",
+    "mpesa": "M-Pesa",
+    "card": "Carte",
+    "credit": "À crédit",
+    "mixed": "Paiement fractionné",
+    "other": "Autre"
+  },
+  "table": {
+    "search": "Rechercher…",
+    "noResults": "Aucun résultat",
+    "noResultsHint": "Essayez un autre mot-clé ou retirez un filtre.",
+    "sortAsc": "Trier par ordre croissant",
+    "sortDesc": "Trier par ordre décroissant",
+    "rowsPerPage": "Lignes par page",
+    "pageOf": "Page {{page}} sur {{total}}",
+    "range": "{{from}}–{{to}} sur {{total}}",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "density": "Densité",
+    "comfortable": "Confortable",
+    "compact": "Compacte"
+  },
+  "filters": {
+    "reset": "Réinitialiser",
+    "active_one": "{{count}} filtre actif",
+    "active_other": "{{count}} filtres actifs"
+  },
+  "confirm": {
+    "cancel": "Annuler",
+    "confirm": "Confirmer"
+  },
+  "contrast": {
+    "title": "Mode plein soleil",
+    "description": "Contraste maximal pour lire l'écran en extérieur. Réglage propre à cet appareil."
+  }
+}

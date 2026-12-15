@@ -6,6 +6,10 @@ import { registerServiceWorker } from "./lib/registerServiceWorker";
 import { runMigrations, getDB } from "./lib/indexedDBStorage";
 import { initSentry, reportError } from "./lib/sentry";
 import { logger } from "./lib/logger";
+import { applyHighContrast, readHighContrast } from "./lib/contrastMode";
+
+// Appliqué avant le premier rendu pour éviter un flash de contraste normal.
+applyHighContrast(readHighContrast());
 
 // Initialize Sentry (no-op if VITE_SENTRY_DSN is not set)
 initSentry();

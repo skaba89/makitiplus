@@ -1,4 +1,5 @@
 import { useOrgSelector } from "@/hooks/useOrgSelector";
+import { isCustomThemeColor } from "@/lib/themeContrast";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback, ReactNode } from "react";
 import { useStoreId } from "./StoreContext";
 import { useAuth } from "./AuthContext";
@@ -100,22 +101,20 @@ function applyBrandingToDOM(branding: BrandingConfig) {
   // Those are managed by ThemeContext (store_settings) which is more granular.
   // BrandingContext only sets visual properties that ThemeContext does not cover.
 
-  // Apply accent color (only if ThemeContext has not set one yet)
+  // Apply accent color (only if ThemeContext has not set one yet, and only a
+  // customized one: default values leave the Sahel Pro tokens in charge).
   if (!root.style.getPropertyValue("--primary")) {
-    root.style.setProperty("--accent", branding.accentColor);
+    if (isCustomThemeColor("accent", branding.accentColor)) {
+      root.style.setProperty("--accent", branding.accentColor);
+    }
 
-    // Apply gradient
-    root.style.setProperty(
-      "--gradient-hero",
-      `linear-gradient(135deg, hsl(${branding.brandColor}) 0%, hsl(${branding.accentColor}) 100%)`
-    );
-
-    // Apply glow shadow
-    root.style.setProperty(
-      "--shadow-glow",
-      `0 0 40px -8px hsl(${branding.brandColor} / 0.3)`
-    );
-
+    if (isCustomThemeColor("primary", branding.brandColor)) {
+      root.style.setProperty(
+        "--gradient-hero",
+        `linear-gradient(135deg, hsl(${branding.brandColor}) 0%, hsl(${branding.accentColor}) 100%)`
+      );
+      root.style.setProperty("--shadow-glow", `0 0 0 4px hsl(${branding.brandColor} / 0.15)`);
+    }
   }
 
   // Apply font family
