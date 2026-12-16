@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, useDeferredValue, lazy, Suspense } from "react";
+import { useState, useCallback, useRef, useEffect, useDeferredValue, useMemo, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
@@ -55,6 +55,27 @@ type Product = Database["public"]["Tables"]["products"]["Row"] & {
   categories?: { name: string; color: string | null; icon: string | null } | null;
 };
 
+type ViewMode = "grid" | "list";
+const POS_VIEW_KEY = "makitiplus_pos_view";
+
+/**
+ * Vue par défaut : tuiles sur tablette et ordinateur, liste compacte sur
+ * téléphone (bouton « Ajouter » pleine largeur, plus rapide au pouce).
+ * Le choix du vendeur est mémorisé sur l'appareil.
+ */
+function initialViewMode(): ViewMode {
+  try {
+    const saved = localStorage.getItem(POS_VIEW_KEY);
+    if (saved === "grid" || saved === "list") return saved;
+  } catch {
+    // stockage indisponible : on retombe sur la valeur par défaut
+  }
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    return window.matchMedia("(min-width: 768px)").matches ? "grid" : "list";
+  }
+  return "list";
+}
+
 const POS = () => {
   const { t } = useTranslation("pos");
   useAuth();
@@ -84,7 +105,18 @@ const POS = () => {
   const [lastReceiptData, setLastReceiptData] = useState<ReceiptData | null>(null);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [showOutOfStock, setShowOutOfStock] = useState(false);
-  const [viewMode, setViewMode] = useState<"grid" | "list">("list");
+  const [viewMode, setViewModeState] = useState<ViewMode>(initialViewMode);
+  const setViewMode = useCallback((next: ViewMode | ((current: ViewMode) => ViewMode)) => {
+    setViewModeState((current) => {
+      const value = typeof next === "function" ? next(current) : next;
+      try {
+        localStorage.setItem(POS_VIEW_KEY, value);
+      } catch {
+        // préférence non persistée
+      }
+      return value;
+    });
+  }, []);
   const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -215,6 +247,10 @@ const POS = () => {
   // Les filtres (catégorie, stock, recherche) sont gérés côté serveur par usePOSProducts
 
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartQuantities = useMemo(
+    () => Object.fromEntries(cart.map((item) => [item.product.id, item.quantity])),
+    [cart],
+  );
 
   // Raccourcis clavier
   usePOSKeyboardShortcuts({
@@ -223,7 +259,7 @@ const POS = () => {
     }, []),
     onOpenPayment: useCallback(() => setIsPaymentOpen(true), []),
     onClearCart: useCallback(() => clearCart(), [clearCart]),
-    onToggleView: useCallback(() => setViewMode((v) => v === "grid" ? "list" : "grid"), []),
+    onToggleView: useCallback(() => setViewMode((v) => v === "grid" ? "list" : "grid"), [setViewMode]),
     onToggleOutOfStock: useCallback(() => setShowOutOfStock((v) => !v), []),
     onOpenScanner: useCallback(() => setIsScannerOpen(true), []),
     onShowHelp: useCallback(() => setShowShortcuts(true), []),
@@ -257,7 +293,7 @@ const POS = () => {
       {!isOnline && <OfflineBanner />}
       {productsError && <DataErrorNotice onRetry={() => { void refetchProducts(); }} />}
       {Boolean(categoriesError) && <DataErrorNotice onRetry={() => { void refetchCategories(); }} />}
-      <div className="h-[calc(100dvh-10rem)] sm:h-[calc(100dvh-9rem)] md:h-[calc(100dvh-8rem)] lg:h-[calc(100dvh-2.5rem)] flex flex-col lg:flex-row gap-3 lg:gap-4">
+      <div className="h-[calc(100dvh-10rem)] sm:h-[calc(100dvh-9rem)] md:h-[calc(100dvh-8rem)] lg:h-[calc(100dvh-7.5rem)] flex flex-col lg:flex-row gap-3 lg:gap-4">
         {/* Products Section */}
         <div className="flex-1 flex flex-col min-h-0 min-w-0">
           {/* Search and Categories */}
@@ -282,6 +318,7 @@ const POS = () => {
               <Button
                 variant="outline"
                 size="icon"
+                className="h-11 w-11 shrink-0"
                 onClick={() => setIsScannerOpen(true)}
                 title={t("search.scannerTitle")}
                 aria-label={t("search.scannerAriaLabel")}
@@ -291,6 +328,7 @@ const POS = () => {
               <Button
                 variant="outline"
                 size="icon"
+                className="hidden h-11 w-11 shrink-0 md:inline-flex"
                 onClick={() => setShowShortcuts(true)}
                 title={t("search.shortcutsAriaLabel")}
                 aria-label={t("search.shortcutsAriaLabel")}
@@ -307,11 +345,11 @@ const POS = () => {
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <CurrencySelector variant="compact" />
                 {/* View mode toggle */}
-                <div className="flex items-center border rounded-md">
+                <div className="flex items-center border border-input rounded-lg overflow-hidden">
                   <Button
                     variant={viewMode === "grid" ? "default" : "ghost"}
                     size="icon"
-                    className="h-7 w-7 rounded-r-none"
+                    className="h-9 w-9 rounded-r-none"
                     aria-pressed={viewMode === "grid"}
                     onClick={() => setViewMode("grid")}
                     aria-label={t("viewMode.gridAriaLabel")}
@@ -321,7 +359,7 @@ const POS = () => {
                   <Button
                     variant={viewMode === "list" ? "default" : "ghost"}
                     size="icon"
-                    className="h-7 w-7 rounded-l-none"
+                    className="h-9 w-9 rounded-l-none"
                     aria-pressed={viewMode === "list"}
                     onClick={() => setViewMode("list")}
                     aria-label={t("viewMode.listAriaLabel")}
@@ -342,12 +380,16 @@ const POS = () => {
               </div>
             </div>
             
-            {/* Category Filters */}
-            <div className="flex gap-1.5 flex-wrap max-h-32 overflow-y-auto pb-1">
+            {/* Catégories : une seule ligne défilante pour garder la place aux produits */}
+            <div
+              role="group"
+              aria-label={t("sahel.categoriesLabel")}
+              className="-mx-3 flex gap-2 overflow-x-auto overscroll-x-contain px-3 pb-1 [scrollbar-width:thin]"
+            >
               <Button
                 variant={selectedCategory === null ? "default" : "outline"}
                 size="sm"
-                className="h-9 px-3 rounded-lg"
+                className="h-10 shrink-0 rounded-full px-4"
                 aria-pressed={selectedCategory === null}
                 onClick={() => setSelectedCategory(null)}
               >
@@ -359,7 +401,7 @@ const POS = () => {
                   variant={selectedCategory === category.id ? "default" : "outline"}
                   size="sm"
                   onClick={() => setSelectedCategory(category.id)}
-                  className="h-9 px-3 rounded-lg max-w-full"
+                  className="h-10 shrink-0 rounded-full px-4 max-w-[14rem]"
                   aria-pressed={selectedCategory === category.id}
                 >
                   <CategoryIcon iconName={category.icon} className="h-3.5 w-3.5" /> <span className="truncate" title={category.name}>{category.name}</span>
@@ -381,6 +423,7 @@ const POS = () => {
                 <POSProductGrid
                   products={products}
                   onAddToCart={addToCart}
+                  cartQuantities={cartQuantities}
                   hasMore={hasNextPage ?? false}
                   isLoadingMore={isFetchingNextPage}
                   onLoadMore={fetchNextPage}
@@ -431,17 +474,22 @@ const POS = () => {
         {itemCount > 0 && (
           <Button
             type="button"
-            className="lg:hidden w-full h-auto min-h-14 shrink-0 whitespace-normal gap-2 px-3 py-2"
+            className="lg:hidden w-full h-auto min-h-14 shrink-0 whitespace-normal gap-3 rounded-xl px-4 py-2 shadow-lg shadow-primary/20"
             onClick={() => setIsMobileCartOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={isMobileCartOpen}
             aria-label={t("mobileCart.viewCartAriaLabel")}
             aria-describedby="mobile-cart-summary"
           >
-            <ShoppingCart aria-hidden="true" />
+            <span className="relative shrink-0">
+              <ShoppingCart aria-hidden="true" className="h-5 w-5" />
+              <span className="absolute -right-2.5 -top-2.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-foreground px-1 text-[11px] font-bold tabular-nums text-primary">
+                {itemCount}
+              </span>
+            </span>
             <span id="mobile-cart-summary" className="flex flex-1 min-w-0 items-center justify-between gap-2 flex-wrap tabular-nums">
-              <span className="rounded-full bg-primary-foreground/15 px-2 [overflow-wrap:anywhere]">{itemCount}</span>
-              <span className="min-w-0 [overflow-wrap:anywhere]">{formatPrice(cartTotal)}</span>
+              <span className="font-semibold">{t("sahel.viewCart")}</span>
+              <span className="min-w-0 text-base font-bold [overflow-wrap:anywhere]">{formatPrice(cartTotal)}</span>
             </span>
           </Button>
         )}

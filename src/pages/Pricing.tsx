@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Check, X, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const PLAN_HIGHLIGHT_KEYS: Record<string, string> = {
   croissance: "planHighlights.croissance",
@@ -44,31 +45,47 @@ export default function Pricing() {
   const { data: subscription } = useSubscription();
   const navigate = useNavigate();
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
   return (
     <>
     <Header />
     <main className="min-h-screen bg-background pt-16 sm:pt-20">
       {/* Header */}
-      <div className="text-center pt-16 pb-8 px-4">
-        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-balance mb-4">
-          {t("title")}
-        </h1>
-        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          {t("subtitle")}
-        </p>
+      <div className="relative overflow-hidden border-b border-border">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.10),transparent_60%)]" />
+        <div className="relative text-center pt-14 pb-12 sm:pt-20 sm:pb-16 px-4">
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-balance mb-4">
+            {t("title")}
+          </h1>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            {t("subtitle")}
+          </p>
+        </div>
       </div>
 
       {/* Plans Grid */}
-      <div className="max-w-6xl mx-auto px-4 pb-16">
+      <div className="max-w-6xl mx-auto px-4 pt-12 pb-16 sm:pt-16">
         <div className="grid md:grid-cols-2 gap-6 lg:gap-8 max-w-4xl mx-auto items-stretch">
+          {isLoading && (
+            <div role="status" aria-live="polite" className="contents">
+              <span className="sr-only">{t("loading")}</span>
+              {[0, 1].map((i) => (
+                <div key={i} aria-hidden="true" className="flex min-h-[28rem] flex-col gap-4 rounded-2xl border border-border bg-card p-6">
+                  <div className="mx-auto h-6 w-32 animate-pulse rounded bg-muted" />
+                  <div className="mx-auto h-10 w-44 animate-pulse rounded bg-muted" />
+                  <div className="mt-4 space-y-3">
+                    {[0, 1, 2, 3, 4, 5].map((j) => <div key={j} className="h-4 animate-pulse rounded bg-muted" />)}
+                  </div>
+                  <Loader2 className="mx-auto mt-auto h-5 w-5 animate-spin text-muted-foreground" />
+                </div>
+              ))}
+            </div>
+          )}
+          {!isLoading && !plans?.length && (
+            <div role="status" className="md:col-span-2 rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
+              <p className="font-semibold">{t("unavailableTitle")}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{t("unavailableBody")}</p>
+            </div>
+          )}
           {plans?.map((plan) => (
             <PlanCard
               key={plan.id}
@@ -178,26 +195,30 @@ function PlanCard({ plan, highlight, isCurrent, onSelect }: PlanCardProps) {
   ];
 
   return (
-    <Card className={`relative flex flex-col min-w-0 rounded-2xl ${isPopular ? "border-primary shadow-lg" : ""} ${isEnterprise ? "border-warning" : ""}`}>
+    <Card className={cn(
+      "relative flex flex-col min-w-0 rounded-2xl",
+      isPopular && "border-primary ring-1 ring-primary shadow-medium",
+      isEnterprise && "border-highlight/60",
+    )}>
       {isPopular && (
-        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2" variant="default">
+        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1" variant="default">
           {t("popular")}
         </Badge>
       )}
       {isEnterprise && (
-        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-warning text-warning-foreground">
+        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 border-transparent bg-highlight text-highlight-foreground hover:bg-highlight">
           {t("premium")}
         </Badge>
       )}
 
-      <CardHeader className="text-center pt-8 pb-2">
-        <CardTitle className="text-2xl">{plan.name}</CardTitle>
+      <CardHeader className="text-center pt-9 pb-2">
+        <CardTitle className="text-2xl font-extrabold">{plan.name}</CardTitle>
         <p className="text-sm text-muted-foreground">{highlight}</p>
       </CardHeader>
 
       <CardContent className="flex-1">
         {/* Price */}
-        <div className="text-center mb-6">
+        <div className="text-center mb-6 border-b border-border pb-6">
           {plan.price_monthly === 0 ? (
             <div>
               <span className="text-2xl sm:text-4xl font-bold tabular-nums [overflow-wrap:anywhere]">{t("free")}</span>
@@ -216,13 +237,17 @@ function PlanCard({ plan, highlight, isCurrent, onSelect }: PlanCardProps) {
         </div>
 
         {/* Features */}
-        <ul className="space-y-2">
+        <ul className="space-y-2.5">
           {features.map((feature) => (
-            <li key={feature.label} className="flex items-start gap-2 text-sm leading-relaxed">
+            <li key={feature.label} className="flex items-start gap-2.5 text-sm leading-relaxed">
               {feature.included ? (
-                <Check className="h-4 w-4 text-success shrink-0" />
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-success-soft">
+                  <Check aria-hidden="true" className="h-3.5 w-3.5 text-success" />
+                </span>
               ) : (
-                <X className="h-4 w-4 text-muted-foreground/40 shrink-0" />
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-muted">
+                  <X aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground" />
+                </span>
               )}
               <span className={feature.included ? "" : "text-muted-foreground"}>
                 {feature.label}
@@ -234,11 +259,11 @@ function PlanCard({ plan, highlight, isCurrent, onSelect }: PlanCardProps) {
 
       <CardFooter>
         {isCurrent ? (
-          <Button className="w-full" variant="outline" disabled>
+          <Button className="w-full h-12" variant="outline" disabled>
             {t("currentPlan")}
           </Button>
         ) : (
-          <Button className="w-full" onClick={onSelect}>
+          <Button className="w-full h-12" variant={isPopular ? "default" : "outline"} onClick={onSelect}>
             {t("choosePlan", { planName: plan.name })}
           </Button>
         )}

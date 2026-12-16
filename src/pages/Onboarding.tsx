@@ -11,6 +11,7 @@
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { Trans, useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlans, useSubscription } from "@/hooks/useSubscription";
 import { useStripeCheckout } from "@/hooks/useStripeCheckout";
@@ -19,6 +20,9 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import { Check, X, ArrowRight, ArrowLeft, Loader2, Sparkles, Rocket, Crown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useCurrency } from "@/hooks/useCurrency";
+import { BrandLogo } from "@/components/shared/BrandMark";
+import { cn } from "@/lib/utils";
 import { reportError } from "@/lib/sentry";
 
 const STEPS = ["welcome", "plan", "confirm"] as const;
@@ -29,26 +33,16 @@ const PLAN_ICONS: Record<string, React.ReactNode> = {
   enterprise: <Crown className="h-8 w-8 text-highlight" />,
 };
 
-const PLAN_DESCRIPTIONS: Record<string, string> = {
-  croissance: "Pour les boutiques qui grandissent — fournisseurs, rapports avancés, exports et multi-devises.",
-  enterprise: "Pour les chaînes et grossistes — boutiques illimitées, API, support prioritaire et assistant IA.",
-};
+const PLAN_DESCRIPTION_IDS = new Set(["croissance", "enterprise"]);
 
-const FEATURE_LABELS: Record<string, string> = {
-  max_stores: "Boutiques",
-  max_users: "Utilisateurs",
-  max_products: "Produits",
-  has_advanced_reports: "Rapports avancés",
-  has_exports: "Exports PDF / Excel",
-  has_supplier_management: "Gestion fournisseurs",
-  has_offline_advanced: "Mode offline avancé",
-  has_custom_branding: "Branding personnalisé",
-  has_multi_currency: "Multi-devises",
-  has_api_access: "API externe",
-  has_priority_support: "Support prioritaire",
-  has_ai_assistant: "Assistant IA métier",
-  has_loyalty_program: "Programme fidélité",
-};
+type PlanFeatureKey =
+  | "has_advanced_reports" | "has_exports" | "has_supplier_management" | "has_custom_branding"
+  | "has_multi_currency" | "has_api_access" | "has_ai_assistant";
+
+const PLAN_FEATURES: PlanFeatureKey[] = [
+  "has_advanced_reports", "has_exports", "has_supplier_management", "has_custom_branding",
+  "has_multi_currency", "has_api_access", "has_ai_assistant",
+];
 
 export default function Onboarding() {
   const { user, profile } = useAuth();
@@ -56,7 +50,11 @@ export default function Onboarding() {
   const { data: subscription } = useSubscription();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useTranslation("onboarding");
   const { checkout: stripeCheckout, isLoading: isStripeLoading } = useStripeCheckout();
+  // Affichage seulement : même conversion de devise que la page Tarifs
+  // (prix stockés dans plan.currency, affichés dans la devise locale).
+  const { formatConvertedPrice } = useCurrency();
 
   const [step, setStep] = useState<Step>("welcome");
   const [selectedPlan, setSelectedPlan] = useState<string>("croissance");
@@ -91,8 +89,8 @@ export default function Onboarding() {
       reportError(error, { action: "onboarding_select_plan", planId: selectedPlan });
       toast({
         variant: "destructive",
-        title: "Erreur",
-        description: "Impossible de sélectionner ce plan. Veuillez réessayer.",
+        title: t("errors.title"),
+        description: t("errors.selectPlan"),
       });
       setIsSubmitting(false);
     }
@@ -101,71 +99,64 @@ export default function Onboarding() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/30 flex items-center justify-center p-4">
+    <main className="min-h-[100svh] bg-background flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-4xl">
+        <div className="mb-6 flex justify-center">
+          <BrandLogo />
+        </div>
         {/* Progress indicator */}
-        <div className="flex items-center justify-center gap-2 mb-8">
+        <ol aria-label={t("steps")} className="flex items-center justify-center gap-2 mb-8">
           {STEPS.map((s, i) => (
-            <div key={s} className="flex items-center gap-2">
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
-                  STEPS.indexOf(step) >= i
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
-                }`}
+            <li key={s} className="flex items-center gap-2" aria-current={step === s ? "step" : undefined}>
+              <span
+                className={cn(
+                  "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold tabular-nums transition-colors",
+                  STEPS.indexOf(step) >= i ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                )}
               >
-                {i + 1}
-              </div>
+                <span className="sr-only">{t("step")} </span>{i + 1}
+              </span>
               {i < STEPS.length - 1 && (
-                <div
-                  className={`w-12 h-0.5 transition-colors ${
-                    STEPS.indexOf(step) > i ? "bg-primary" : "bg-muted"
-                  }`}
+                <span
+                  aria-hidden="true"
+                  className={cn("w-12 h-0.5 rounded-full transition-colors", STEPS.indexOf(step) > i ? "bg-primary" : "bg-muted")}
                 />
               )}
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
 
         {/* Step 1: Welcome */}
         {step === "welcome" && (
           <Card className="max-w-lg mx-auto text-center">
             <CardHeader>
               <div className="mx-auto p-4 rounded-full bg-primary/10 mb-4">
-                <Sparkles className="h-10 w-10 text-primary" />
+                <Sparkles aria-hidden="true" className="h-10 w-10 text-primary" />
               </div>
-              <CardTitle className="text-2xl">
-                Bienvenue sur MakitiPlus !
-              </CardTitle>
+              <h1 className="page-title">{t("welcome.title")}</h1>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-muted-foreground">
-                Votre compte a été créé avec succès. MakitiPlus est la caisse
-                intelligente et offline-first conçue pour les boutiques et
-                commerces en Afrique.
-              </p>
+              <p className="text-muted-foreground">{t("welcome.body")}</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-                <div className="p-3 rounded-lg bg-muted/50">
-                  <p className="font-medium text-sm">POS rapide</p>
-                  <p className="text-xs text-muted-foreground">Encaissez en quelques secondes</p>
+                <div className="p-3 rounded-lg border border-border bg-muted/40">
+                  <p className="font-medium text-sm">{t("welcome.posTitle")}</p>
+                  <p className="text-xs text-muted-foreground">{t("welcome.posText")}</p>
                 </div>
-                <div className="p-3 rounded-lg bg-muted/50">
-                  <p className="font-medium text-sm">Gestion stock</p>
-                  <p className="text-xs text-muted-foreground">Suivez votre inventaire en temps réel</p>
+                <div className="p-3 rounded-lg border border-border bg-muted/40">
+                  <p className="font-medium text-sm">{t("welcome.stockTitle")}</p>
+                  <p className="text-xs text-muted-foreground">{t("welcome.stockText")}</p>
                 </div>
-                <div className="p-3 rounded-lg bg-muted/50">
-                  <p className="font-medium text-sm">Mode offline</p>
-                  <p className="text-xs text-muted-foreground">Fonctionne sans internet</p>
+                <div className="p-3 rounded-lg border border-border bg-muted/40">
+                  <p className="font-medium text-sm">{t("welcome.offlineTitle")}</p>
+                  <p className="text-xs text-muted-foreground">{t("welcome.offlineText")}</p>
                 </div>
               </div>
-              <p className="text-sm text-muted-foreground">
-                Choisissez maintenant le plan adapté à votre activité.
-              </p>
+              <p className="text-sm text-muted-foreground">{t("welcome.next")}</p>
             </CardContent>
             <CardFooter className="justify-center">
               <Button size="lg" onClick={() => setStep("plan")} className="gap-2">
-                Choisir mon plan
-                <ArrowRight className="h-4 w-4" />
+                {t("welcome.cta")}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </CardFooter>
           </Card>
@@ -175,15 +166,13 @@ export default function Onboarding() {
         {step === "plan" && (
           <div className="space-y-6">
             <div className="text-center">
-              <h2 className="text-2xl font-bold">Choisissez votre plan</h2>
-              <p className="text-muted-foreground mt-1">
-                Sélectionnez le plan adapté à votre activité
-              </p>
+              <h1 className="page-title">{t("plan.title")}</h1>
+              <p className="text-muted-foreground mt-1">{t("plan.subtitle")}</p>
             </div>
 
             {plansLoading ? (
               <div className="flex justify-center py-12">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
               </div>
             ) : (
               <div className="grid md:grid-cols-2 gap-4 lg:gap-6">
@@ -191,32 +180,27 @@ export default function Onboarding() {
                   const isSelected = selectedPlan === plan.id;
                   const isPopular = plan.id === "croissance";
 
+                  const limit = (value: number | null, key: "stores" | "users" | "products") =>
+                    value === null ? t(`plan.limits.${key}Unlimited`) : t(`plan.limits.${key}`, { count: value });
                   const features = [
-                    { label: `${plan.max_stores === null ? "Illimitées" : plan.max_stores} boutique${plan.max_stores !== 1 ? "s" : ""}`, included: true },
-                    { label: `${plan.max_users === null ? "Illimités" : plan.max_users} utilisateur${plan.max_users !== 1 ? "s" : ""}`, included: true },
-                    { label: `${plan.max_products === null ? "Illimités" : plan.max_products} produit${plan.max_products !== 1 ? "s" : ""}`, included: true },
-                    { label: FEATURE_LABELS.has_advanced_reports, included: plan.has_advanced_reports },
-                    { label: FEATURE_LABELS.has_exports, included: plan.has_exports },
-                    { label: FEATURE_LABELS.has_supplier_management, included: plan.has_supplier_management },
-                    { label: FEATURE_LABELS.has_custom_branding, included: plan.has_custom_branding },
-                    { label: FEATURE_LABELS.has_multi_currency, included: plan.has_multi_currency },
-                    { label: FEATURE_LABELS.has_api_access, included: plan.has_api_access },
-                    { label: FEATURE_LABELS.has_ai_assistant, included: plan.has_ai_assistant },
+                    { label: limit(plan.max_stores, "stores"), included: true },
+                    { label: limit(plan.max_users, "users"), included: true },
+                    { label: limit(plan.max_products, "products"), included: true },
+                    ...PLAN_FEATURES.map((key) => ({ label: t(`plan.features.${key}`), included: plan[key] })),
                   ];
 
                   return (
                     <Card
                       key={plan.id}
-                      className={`relative flex flex-col cursor-pointer transition-all ${
-                        isSelected
-                          ? "border-primary ring-2 ring-primary/20 shadow-lg"
-                          : "hover:border-primary/50"
-                      } ${isPopular ? "border-warning/30" : ""}`}
+                      className={cn(
+                        "relative flex flex-col cursor-pointer rounded-2xl transition-colors duration-base",
+                        isSelected ? "border-primary ring-1 ring-primary shadow-medium" : "hover:border-primary/50",
+                      )}
                       onClick={() => setSelectedPlan(plan.id)}
                     >
                       {isPopular && (
-                        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-warning">
-                          Populaire
+                        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1">
+                          {t("plan.popular")}
                         </Badge>
                       )}
 
@@ -226,7 +210,7 @@ export default function Onboarding() {
                         </div>
                         <CardTitle className="text-xl">{plan.name}</CardTitle>
                         <p className="text-xs text-muted-foreground">
-                          {PLAN_DESCRIPTIONS[plan.id]}
+                          {PLAN_DESCRIPTION_IDS.has(plan.id) ? t(`plan.descriptions.${plan.id}`) : plan.description}
                         </p>
                       </CardHeader>
 
@@ -234,14 +218,14 @@ export default function Onboarding() {
                         {/* Price */}
                         <div className="text-center mb-4">
                           {plan.price_monthly === 0 ? (
-                            <span className="text-3xl font-bold">Gratuit</span>
+                            <span className="text-3xl font-bold">{t("plan.free")}</span>
                           ) : (
                             <div>
-                              <span className="text-3xl font-bold">{plan.price_monthly.toFixed(2).replace('.00', '')}€</span>
-                              <span className="text-muted-foreground">/mois</span>
+                              <span className="text-3xl font-bold tabular-nums [overflow-wrap:anywhere]">{formatConvertedPrice(plan.price_monthly, plan.currency)}</span>
+                              <span className="text-muted-foreground">{t("plan.perMonth")}</span>
                               {plan.price_yearly && (
                                 <p className="text-xs text-muted-foreground mt-1">
-                                  {plan.price_yearly.toFixed(2).replace('.00', '')}€/an — économisez 2 mois
+                                  {t("plan.perYear", { price: formatConvertedPrice(plan.price_yearly, plan.currency) })}
                                 </p>
                               )}
                             </div>
@@ -253,11 +237,11 @@ export default function Onboarding() {
                           {features.map((feature) => (
                             <li key={feature.label} className="flex items-center gap-2 text-xs">
                               {feature.included ? (
-                                <Check className="h-3.5 w-3.5 text-success shrink-0" />
+                                <Check aria-hidden="true" className="h-3.5 w-3.5 text-success shrink-0" />
                               ) : (
-                                <X className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
+                                <X aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
                               )}
-                              <span className={feature.included ? "" : "text-muted-foreground/50"}>
+                              <span className={feature.included ? "" : "text-muted-foreground"}>
                                 {feature.label}
                               </span>
                             </li>
@@ -269,9 +253,9 @@ export default function Onboarding() {
                         <Button
                           className="w-full"
                           variant={isSelected ? "default" : "outline"}
-                          size="sm"
+                          aria-pressed={isSelected}
                         >
-                          {isSelected ? "Sélectionné" : "Choisir"}
+                          {isSelected ? t("plan.selected") : t("plan.choose")}
                         </Button>
                       </CardFooter>
                     </Card>
@@ -280,10 +264,10 @@ export default function Onboarding() {
               </div>
             )}
 
-            <div className="flex justify-between">
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
               <Button variant="outline" onClick={() => setStep("welcome")} className="gap-2">
-                <ArrowLeft className="h-4 w-4" />
-                Retour
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                {t("plan.back")}
               </Button>
               <Button
                 onClick={handleSelectPlan}
@@ -293,12 +277,12 @@ export default function Onboarding() {
                 {isSubmitting || isStripeLoading ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    {isStripeLoading ? "Redirection vers le paiement..." : "Enregistrement..."}
+                    {isStripeLoading ? t("plan.redirecting") : t("plan.saving")}
                   </>
                 ) : (
                   <>
-                    Confirmer le plan
-                    <ArrowRight className="h-4 w-4" />
+                    {t("plan.confirm")}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </>
                 )}
               </Button>
@@ -311,31 +295,29 @@ export default function Onboarding() {
           <Card className="max-w-lg mx-auto text-center">
             <CardHeader>
               <div className="mx-auto p-4 rounded-full bg-success-soft mb-4">
-                <Check className="h-10 w-10 text-success" />
+                <Check aria-hidden="true" className="h-10 w-10 text-success" />
               </div>
-              <CardTitle className="text-2xl">
-                Tout est prêt !
-              </CardTitle>
+              <h1 className="page-title">{t("confirm.title")}</h1>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">
-                Votre plan{" "}
-                <strong>
-                  {plans?.find((p) => p.id === selectedPlan)?.name || selectedPlan}
-                </strong>{" "}
-                a été sélectionné. Vous allez être redirigé vers Stripe pour finaliser le paiement.
-                Votre abonnement sera activé dès la confirmation du paiement.
+                <Trans
+                  t={t}
+                  i18nKey="confirm.body"
+                  values={{ plan: plans?.find((p) => p.id === selectedPlan)?.name || selectedPlan }}
+                  components={{ strong: <strong /> }}
+                />
               </p>
             </CardContent>
             <CardFooter className="justify-center">
               <Button size="lg" onClick={handleSelectPlan} className="gap-2">
-                Continuer vers le paiement
-                <ArrowRight className="h-4 w-4" />
+                {t("confirm.cta")}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </CardFooter>
           </Card>
         )}
       </div>
-    </div>
+    </main>
   );
 }

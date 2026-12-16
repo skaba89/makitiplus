@@ -1,11 +1,12 @@
 import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
+import {
+  PAYMENT_METHODS, PaymentMethodMark, SectionCard, StatCard, StatusBadge, isPaymentMethodKey, sortPaymentMethods,
+} from "@/components/shared";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useDisplayCurrency } from "@/hooks/useDisplayCurrency";
@@ -17,8 +18,6 @@ import {
   ShoppingCart,
   Package,
   Wallet,
-  ArrowUpRight,
-  ArrowDownRight,
   ArrowRight,
   AlertTriangle,
   Truck,
@@ -31,7 +30,7 @@ import { EnhancedDashboardStats } from "@/components/reports/EnhancedDashboardSt
 import { SellerKpisCard } from "@/components/reports/SellerKpisCard";
 import { startOfDay, endOfDay, startOfMonth, endOfMonth } from "date-fns";
 import { format } from "date-fns";
-import { formatDateTime } from "@/lib/utils";
+import { cn, formatDateTime } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { INVENTORY_ROLES, POS_ROLES, MANAGEMENT_ROLES, FINANCIAL_ROLES } from "@/types";
 import { logger } from "@/lib/logger";
@@ -325,7 +324,7 @@ const Dashboard = () => {
       change: transactionsToday === null
         ? "—"
         : t("stats.salesToday.change", { count: transactionsToday }),
-      trend: "up" as const,
+      tone: "text-muted-foreground",
       icon: ShoppingCart,
     },
     {
@@ -336,7 +335,7 @@ const Dashboard = () => {
         : usableDashboardStats.monthCreditCount > 0
           ? t("stats.salesMonth.changeWithCredit", { count: usableDashboardStats.monthCreditCount })
           : t("stats.salesMonth.changeSeeReports"),
-      trend: "up" as const,
+      tone: "text-muted-foreground",
       icon: BarChart3,
     },
     {
@@ -345,17 +344,49 @@ const Dashboard = () => {
       change: lowStockProducts.length > 0
         ? t("stats.productsInStock.alert", { count: lowStockProducts.length })
         : t("stats.productsInStock.ok"),
-      trend: lowStockProducts.length > 0 ? "down" as const : "up" as const,
+      tone: lowStockProducts.length > 0 ? "font-semibold text-warning" : "text-success",
       icon: Package,
     },
     {
       title: t("stats.expensesMonth.title"),
       value: totalExpensesMonth === null ? "—" : formatPrice(totalExpensesMonth),
       change: statement ? t("stats.expensesMonth.change", { count: expenseCount }) : "—",
-      trend: "down" as const,
+      tone: "text-muted-foreground",
       icon: Wallet,
     },
   ];
+
+  // Présentation uniquement : proportions calculées à partir des données déjà chargées.
+  const sortedBreakdown = todayPaymentBreakdown
+    ? sortPaymentMethods(todayPaymentBreakdown.map((e) => e.payment_method)).map(
+        (method) => todayPaymentBreakdown.find((e) => e.payment_method === method)!,
+      )
+    : [];
+  const paymentsTotal = sortedBreakdown.reduce((sum, e) => sum + (Number(e.total) || 0), 0);
+  const paymentBarClass = (method: string) =>
+    isPaymentMethodKey(method) ? PAYMENT_METHODS[method].solid : "bg-chart-muted";
+  const topRevenueMax = Math.max(0, ...(topProducts ?? []).map((p) => Number(p.total_revenue) || 0));
+
+  const quickActions = [
+    userRole && POS_ROLES.includes(userRole) && {
+      href: "/dashboard/pos", label: t("quickActions.newSale"), icon: ShoppingCart, primary: true, iconClass: "",
+    },
+    userRole && INVENTORY_ROLES.includes(userRole) && {
+      href: "/dashboard/products", label: t("quickActions.addProduct"), icon: Package, iconClass: "bg-success-soft text-success",
+    },
+    userRole && FINANCIAL_ROLES.includes(userRole) && {
+      href: "/dashboard/expenses", label: t("quickActions.recordExpense"), icon: Wallet, iconClass: "bg-warning-soft text-warning",
+    },
+    userRole && MANAGEMENT_ROLES.includes(userRole) && {
+      href: "/dashboard/suppliers", label: t("quickActions.suppliers"), icon: Truck, iconClass: "bg-info-soft text-info",
+    },
+    {
+      href: "/dashboard/reports", label: t("quickActions.seeReports"), icon: TrendingUp, iconClass: "bg-muted text-muted-foreground",
+    },
+    userRole === "super_admin" && {
+      href: "/dashboard/admin-analytics", label: t("quickActions.multiStoreAnalytics"), icon: BarChart3, iconClass: "bg-highlight-soft text-highlight",
+    },
+  ].filter(Boolean) as Array<{ href: string; label: string; icon: typeof Package; primary?: boolean; iconClass: string }>;
 
   return (
     <DashboardLayout>
@@ -363,7 +394,7 @@ const Dashboard = () => {
         {hasLoadError && <DataErrorNotice onRetry={retryFailed} />}
         <div className="flex items-start justify-between flex-wrap gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">
+            <h1 className="page-title">
               {t("greeting", { name: profile?.owner_name?.split(" ")[0] || t("greetingFallbackName") })}
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
@@ -439,32 +470,306 @@ ${t("whatsapp.footer")}`;
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
+        {/* Indicateurs clés */}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" data-testid="dashboard-kpis">
           {stats.map((stat) => (
-            <Card key={stat.title} className="card-elevated min-w-0">
-              <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
-                <div className="p-2 rounded-lg bg-primary/10"><stat.icon className="h-4 w-4 text-primary" /></div>
-              </CardHeader>
-              <CardContent className="pb-3 sm:pb-4">
-                <div className="text-lg sm:text-2xl font-bold tabular-nums break-words">{stat.value}</div>
-                <div className="flex items-center gap-1 mt-1">
-                  {stat.trend === "up" ? (
-                    <ArrowUpRight className="h-4 w-4 text-success" />
-                  ) : (
-                    <ArrowDownRight className="h-4 w-4 text-destructive" />
-                  )}
-                  <span className={stat.trend === "up" ? "text-success text-sm" : "text-destructive text-sm"}>
-                    {stat.change}
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
+            <StatCard
+              key={stat.title}
+              label={stat.title}
+              value={<span className="block text-xl sm:text-[1.75rem] [overflow-wrap:anywhere]">{stat.value}</span>}
+              icon={<stat.icon className="h-4 w-4" />}
+              hint={<span className={stat.tone}>{stat.change}</span>}
+              className="min-w-0"
+            />
           ))}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Encaissements du jour + créances / fournisseurs */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <SectionCard
+            className="lg:col-span-2 min-w-0"
+            title={t("paymentBreakdown.title")}
+            icon={<Wallet className="h-4 w-4" />}
+            action={paymentsTotal > 0 ? (
+              <div className="text-right">
+                <p className="text-xs text-muted-foreground">{t("sahel.collectedToday")}</p>
+                <p className="text-lg font-extrabold tabular-nums">{formatDisplayPrice(paymentsTotal, { showOriginal: isConverted })}</p>
+              </div>
+            ) : undefined}
+          >
+            {todayPaymentBreakdown && todayPaymentBreakdown.length > 0 ? (
+              <div className="space-y-4">
+                <div
+                  className="flex h-3 w-full overflow-hidden rounded-full bg-muted"
+                  role="img"
+                  aria-label={t("sahel.paymentsChartLabel")}
+                >
+                  {sortedBreakdown.map((entry) => (
+                    <span
+                      key={entry.payment_method}
+                      className={cn("h-full", paymentBarClass(entry.payment_method))}
+                      style={{ width: `${paymentsTotal > 0 ? (entry.total / paymentsTotal) * 100 : 0}%` }}
+                    />
+                  ))}
+                </div>
+                <ul className="divide-y divide-border">
+                  {sortedBreakdown.map((entry) => {
+                    const share = paymentsTotal > 0 ? Math.round((entry.total / paymentsTotal) * 100) : 0;
+                    return (
+                      <li key={entry.payment_method} className="flex items-center gap-3 py-2.5 text-sm">
+                        <PaymentMethodMark method={entry.payment_method} size="md" />
+                        <span className="min-w-0 flex-1">
+                          <span className="font-medium">{paymentLabels[entry.payment_method] || entry.payment_method}</span>
+                          <span className="ml-1.5 text-muted-foreground">({entry.count})</span>
+                        </span>
+                        <span className="w-10 text-right text-xs text-muted-foreground tabular-nums">{share} %</span>
+                        <span className="font-semibold tabular-nums">
+                          {formatDisplayPrice(entry.total, { showOriginal: isConverted })}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-2 py-8 text-center text-muted-foreground">
+                <Wallet className="h-8 w-8 opacity-40" aria-hidden="true" />
+                <p className="text-sm">{t("paymentBreakdown.empty")}</p>
+              </div>
+            )}
+          </SectionCard>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <StatCard
+              label={t("customerCredits.title")}
+              value={<span className="block text-xl sm:text-2xl [overflow-wrap:anywhere]">{formatPrice(statement?.customerReceivables ?? dashboardStats?.totalCredits ?? 0)}</span>}
+              icon={<Wallet className="h-4 w-4 text-warning" />}
+              hint={t("customerCredits.balance", { count: dashboardStats?.creditsCount ?? 0 })}
+              onClick={() => navigate("/dashboard/customers")}
+            />
+            <StatCard
+              label={t("suppliers.title")}
+              value={<span className="block text-xl sm:text-2xl">{suppliersCount || 0}</span>}
+              icon={<Truck className="h-4 w-4 text-info" />}
+              hint={<span className="inline-flex items-center gap-1 text-info">{t("suppliers.seeSuppliers")}<ArrowRight className="h-3 w-3" aria-hidden="true" /></span>}
+              onClick={() => navigate("/dashboard/suppliers")}
+            />
+          </div>
+        </div>
+
+        {/* À traiter : stock bas et péremptions */}
+        {(lowStockProducts.length > 0 || expiryAlertProducts.length > 0) && (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {lowStockProducts.length > 0 && (
+              <SectionCard
+                className={cn("min-w-0", expiryAlertProducts.length === 0 && "lg:col-span-2")}
+                title={t("stockAlerts.title", { count: lowStockProducts.length })}
+                icon={<AlertTriangle className="h-4 w-4 text-destructive" />}
+                action={
+                  <Button variant="ghost" size="sm" className="gap-1" onClick={() => navigate("/dashboard/products")}>
+                    {t("sahel.viewAll")}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                }
+                padding="flush"
+              >
+                <ul className="divide-y divide-border">
+                  {lowStockProducts.slice(0, 6).map((p) => (
+                    <li key={p.id}>
+                      <button
+                        type="button"
+                        onClick={() => navigate("/dashboard/products")}
+                        className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-fast hover:bg-accent/50 sm:px-5"
+                      >
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted">
+                          <CategoryIcon iconName={p.categories?.icon} className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium">{p.name}</span>
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {t("stockAlerts.stockLabel", { stock: p.stock_quantity, threshold: p.min_stock_alert || 5 })}
+                            {p.suppliers?.name ? ` · ${p.suppliers.name}` : ""}
+                          </span>
+                        </span>
+                        <StatusBadge tone={p.stock_quantity <= 0 ? "danger" : "warning"}>
+                          <span className="tabular-nums">{p.stock_quantity}</span>
+                        </StatusBadge>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </SectionCard>
+            )}
+
+            {expiryAlertProducts.length > 0 && (
+              <SectionCard
+                className={cn("min-w-0", lowStockProducts.length === 0 && "lg:col-span-2")}
+                title={t("expiryAlerts.title", { count: expiryAlertProducts.length })}
+                description={t("expiryAlerts.description", { days: EXPIRY_WARNING_DAYS })}
+                icon={<AlertTriangle className="h-4 w-4 text-warning" />}
+                action={
+                  <Button variant="ghost" size="sm" className="gap-1" onClick={() => navigate("/dashboard/products")}>
+                    {t("sahel.viewAll")}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                }
+                padding="flush"
+              >
+                <ul className="divide-y divide-border">
+                  {expiryAlertProducts.slice(0, 6).map((p) => {
+                    const isExpired = p.expiryDays < 0;
+                    const isToday = p.expiryDays === 0;
+                    return (
+                      <li key={p.id}>
+                        <button
+                          type="button"
+                          onClick={() => navigate("/dashboard/products")}
+                          className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-fast hover:bg-accent/50 sm:px-5"
+                        >
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted">
+                            <CategoryIcon iconName={p.categories?.icon} className="h-4 w-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-medium">{p.name}</span>
+                            <span className={cn("block text-xs", isExpired ? "text-destructive" : "text-warning")}>
+                              {isExpired
+                                ? t("expiryAlerts.expiredSince", { days: Math.abs(p.expiryDays) })
+                                : isToday
+                                ? t("expiryAlerts.expiresToday")
+                                : t("expiryAlerts.expiresIn", { days: p.expiryDays })}
+                            </span>
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {t("expiryAlerts.stockLabel", { stock: p.stock_quantity })} {p.suppliers?.name ? `· ${p.suppliers.name}` : ""}
+                            </span>
+                          </span>
+                          <StatusBadge tone={isExpired ? "danger" : "warning"}>
+                            {new Date(p.expiry_date!).toLocaleDateString("fr-FR")}
+                          </StatusBadge>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </SectionCard>
+            )}
+          </div>
+        )}
+
+        {/* Actions rapides */}
+        <section aria-labelledby="dashboard-quick-actions">
+          <h2 id="dashboard-quick-actions" className="mb-3 text-base font-bold">{t("quickActions.title")}</h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {quickActions.map((action) => (
+              <button
+                key={action.href}
+                type="button"
+                aria-label={action.label}
+                onClick={() => navigate(action.href)}
+                className={cn(
+                  "group flex min-h-[3.5rem] items-center gap-3 rounded-lg border px-3 py-3 text-left text-sm font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  action.primary
+                    ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90"
+                    : "border-border bg-card hover:border-primary/40 hover:bg-accent/40",
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-md",
+                    action.primary ? "bg-primary-foreground/15" : action.iconClass,
+                  )}
+                >
+                  <action.icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 leading-tight">{action.label}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Ventes récentes, top produits, compte d'exploitation */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <SectionCard
+            className="min-w-0"
+            title={t("recentSales.title")}
+            icon={<ShoppingCart className="h-4 w-4" />}
+            action={
+              <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={t("quickActions.seeReports")} onClick={() => navigate("/dashboard/reports")}>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            }
+            padding="flush"
+          >
+            {recentSales && recentSales.length > 0 ? (
+              <ul className="divide-y divide-border">
+                {recentSales.map((sale) => (
+                  <li key={sale.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+                    <PaymentMethodMark method={sale.payment_method} size="md" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{sale.sale_number}</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {formatDateTime(sale.created_at)}
+                        {sale.customer_name && ` - ${sale.customer_name}`}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-bold tabular-nums">{formatDisplayPrice(sale.total_amount, { showOriginal: isConverted })}</p>
+                      <p className="text-xs text-muted-foreground">{paymentLabels[sale.payment_method] || sale.payment_method}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-2 px-4 py-10 text-center text-muted-foreground">
+                <ShoppingCart className="h-8 w-8 opacity-40" aria-hidden="true" />
+                <p className="text-sm">{t("recentSales.empty")}</p>
+              </div>
+            )}
+          </SectionCard>
+
+          <SectionCard
+            className="min-w-0"
+            title={t("topProducts.title")}
+            icon={<TrendingUp className="h-4 w-4" />}
+          >
+            {topProducts && topProducts.length > 0 ? (
+              <ol className="space-y-3">
+                {topProducts.map((item, i) => (
+                  <li key={i} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-sm">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          className={cn(
+                            "flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold tabular-nums",
+                            i === 0 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                          )}
+                        >
+                          {i + 1}
+                        </span>
+                        <span className="font-medium [overflow-wrap:anywhere]">{item.product_name}</span>
+                      </div>
+                      <span className="shrink-0 font-semibold tabular-nums">{formatDisplayPrice(item.total_revenue, { showOriginal: isConverted })}</span>
+                    </div>
+                    <div className="flex items-center gap-2 pl-8">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                        <div
+                          className={cn("h-full rounded-full", i === 0 ? "bg-chart-1" : "bg-chart-1/60")}
+                          style={{ width: `${topRevenueMax > 0 ? (item.total_revenue / topRevenueMax) * 100 : 0}%` }}
+                        />
+                      </div>
+                      <span className="text-xs text-muted-foreground tabular-nums">x{item.total_quantity}</span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-2 py-8 text-center text-muted-foreground">
+                <Package className="h-8 w-8 opacity-40" aria-hidden="true" />
+                <p className="text-sm">{t("sahel.noTopProducts")}</p>
+              </div>
+            )}
+          </SectionCard>
+
           <OperatingStatementCard
             statement={statement}
             withheld={operatingWithheld}
@@ -487,342 +792,6 @@ ${t("whatsapp.footer")}`;
               formula: t("operatingStatement.formula"),
             }}
           />
-          <Card
-            className="card-elevated hover:shadow-medium transition-shadow cursor-pointer group"
-            role="button"
-            tabIndex={0}
-            onClick={() => navigate("/dashboard/suppliers")}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/suppliers"); } }}
-          >
-            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("suppliers.title")}</CardTitle>
-              <div className="p-2 rounded-lg bg-info/10">
-                <Truck className="h-4 w-4 text-info" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{suppliersCount || 0}</div>
-              <div className="flex items-center gap-1 mt-1">
-                <ArrowUpRight className="h-4 w-4 text-info" />
-                <span className="text-sm text-info group-hover:underline">
-                  {t("suppliers.seeSuppliers")}
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Crédits clients + Ventes du jour par moyen de paiement — vue patron (P1.2) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Card
-            className="card-elevated hover:shadow-medium transition-shadow cursor-pointer group"
-            role="button"
-            tabIndex={0}
-            onClick={() => navigate("/dashboard/customers")}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/customers"); } }}
-          >
-            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("customerCredits.title")}</CardTitle>
-              <div className="p-2 rounded-lg bg-warning/10">
-                <Wallet className="h-4 w-4 text-warning" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">
-                {formatPrice(statement?.customerReceivables ?? dashboardStats?.totalCredits ?? 0)}
-              </div>
-              <div className="flex items-center gap-1 mt-1">
-                <span className="text-sm text-muted-foreground group-hover:underline">
-                  {t("customerCredits.balance", { count: dashboardStats?.creditsCount ?? 0 })}
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="card-elevated">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("paymentBreakdown.title")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {todayPaymentBreakdown && todayPaymentBreakdown.length > 0 ? (
-                <div className="space-y-2">
-                  {todayPaymentBreakdown.map((entry) => (
-                    <div key={entry.payment_method} className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">
-                        {paymentLabels[entry.payment_method] || entry.payment_method} ({entry.count})
-                      </span>
-                      <span className="font-medium">
-                        {formatDisplayPrice(entry.total, { showOriginal: isConverted })}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">{t("paymentBreakdown.empty")}</p>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Stock Alerts — now clickable with supplier info */}
-        {lowStockProducts.length > 0 && (
-          <Card className="card-elevated border-destructive/30">
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-destructive">
-                <AlertTriangle className="h-5 w-5" />
-                {t("stockAlerts.title", { count: lowStockProducts.length })}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {lowStockProducts.slice(0, 6).map((p) => (
-                  <button
-                    key={p.id}
-                    onClick={() => navigate("/dashboard/products")}
-                    className="flex items-center gap-3 p-3 bg-destructive/5 rounded-lg hover:bg-destructive/10 transition-colors text-left w-full"
-                  >
-                    <CategoryIcon iconName={p.categories?.icon} className="h-5 w-5" />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm truncate">{p.name}</p>
-                      <p className="text-xs text-destructive">
-                        {t("stockAlerts.stockLabel", { stock: p.stock_quantity, threshold: p.min_stock_alert || 5 })}
-                      </p>
-                      {p.suppliers?.name && (
-                        <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                          <Truck className="h-3 w-3" />
-                          {p.suppliers.name}
-                        </p>
-                      )}
-                    </div>
-                    <Badge variant="destructive" className="text-xs">{p.stock_quantity}</Badge>
-                  </button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Expiry Alerts — produits périmés ou proches de la péremption */}
-        {expiryAlertProducts.length > 0 && (
-          <Card className="card-elevated border-warning/40">
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-warning">
-                <AlertTriangle className="h-5 w-5" />
-                {t("expiryAlerts.title", { count: expiryAlertProducts.length })}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-xs text-muted-foreground mb-3">
-                {t("expiryAlerts.description", { days: EXPIRY_WARNING_DAYS })}
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {expiryAlertProducts.slice(0, 6).map((p) => {
-                  const isExpired = p.expiryDays < 0;
-                  const isToday = p.expiryDays === 0;
-                  return (
-                    <button
-                      key={p.id}
-                      onClick={() => navigate("/dashboard/products")}
-                      className="flex items-center gap-3 p-3 bg-warning/5 rounded-lg hover:bg-warning/10 transition-colors text-left w-full"
-                    >
-                      <CategoryIcon iconName={p.categories?.icon} className="h-5 w-5" />
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm truncate">{p.name}</p>
-                        <p className="text-xs text-warning">
-                          {isExpired
-                            ? t("expiryAlerts.expiredSince", { days: Math.abs(p.expiryDays) })
-                            : isToday
-                            ? t("expiryAlerts.expiresToday")
-                            : t("expiryAlerts.expiresIn", { days: p.expiryDays })}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {t("expiryAlerts.stockLabel", { stock: p.stock_quantity })} {p.suppliers?.name ? `· ${p.suppliers.name}` : ""}
-                        </p>
-                      </div>
-                      <Badge
-                        className={isExpired ? "bg-destructive text-destructive-foreground text-xs" : "bg-warning text-warning-foreground text-xs"}
-                      >
-                        {new Date(p.expiry_date!).toLocaleDateString("fr-FR")}
-                      </Badge>
-                    </button>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Quick Actions */}
-        <div>
-          <h2 className="text-lg font-semibold mb-4">{t("quickActions.title")}</h2>
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-            {userRole === "super_admin" && (
-              <Card
-                className="card-elevated hover:shadow-medium transition-shadow cursor-pointer group"
-                role="button"
-                tabIndex={0}
-                onClick={() => navigate("/dashboard/admin-analytics")}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/admin-analytics"); } }}
-              >
-                <CardContent className="flex flex-col items-center justify-center py-8">
-                  <div className="p-4 rounded-2xl bg-highlight/10 mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
-                    <BarChart3 className="h-8 w-8 text-highlight" />
-                  </div>
-                  <span className="font-medium">{t("quickActions.multiStoreAnalytics")}</span>
-                </CardContent>
-              </Card>
-            )}
-            {userRole && POS_ROLES.includes(userRole) && (
-              <Card
-                className="card-elevated hover:shadow-medium transition-shadow cursor-pointer group"
-                role="button"
-                aria-label={t("quickActions.newSale")}
-                tabIndex={0}
-                onClick={() => navigate("/dashboard/pos")}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/pos"); } }}
-              >
-                <CardContent className="flex flex-col items-center justify-center py-6 sm:py-8">
-                  <div className="p-3 sm:p-4 rounded-2xl bg-hero-gradient mb-3 sm:mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
-                    <ShoppingCart className="h-6 w-6 sm:h-8 sm:w-8 text-primary-foreground" />
-                  </div>
-                  <span className="font-medium text-sm sm:text-base">{t("quickActions.newSale")}</span>
-                </CardContent>
-              </Card>
-            )}
-            {userRole && INVENTORY_ROLES.includes(userRole) && (
-              <Card
-                className="card-elevated hover:shadow-medium transition-shadow cursor-pointer group"
-                role="button"
-                aria-label={t("quickActions.addProduct")}
-                tabIndex={0}
-                onClick={() => navigate("/dashboard/products")}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/products"); } }}
-              >
-                <CardContent className="flex flex-col items-center justify-center py-6 sm:py-8">
-                  <div className="p-3 sm:p-4 rounded-2xl bg-success-gradient mb-3 sm:mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
-                    <Package className="h-6 w-6 sm:h-8 sm:w-8 text-success-foreground" />
-                  </div>
-                  <span className="font-medium text-sm sm:text-base">{t("quickActions.addProduct")}</span>
-                </CardContent>
-              </Card>
-            )}
-            {userRole && MANAGEMENT_ROLES.includes(userRole) && (
-              <Card
-                className="card-elevated hover:shadow-medium transition-shadow cursor-pointer group"
-                role="button"
-                tabIndex={0}
-                onClick={() => navigate("/dashboard/suppliers")}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/suppliers"); } }}
-              >
-                <CardContent className="flex flex-col items-center justify-center py-8">
-                  <div className="p-4 rounded-2xl bg-info/10 mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
-                    <Truck className="h-8 w-8 text-info" />
-                  </div>
-                  <span className="font-medium">{t("quickActions.suppliers")}</span>
-                </CardContent>
-              </Card>
-            )}
-            {userRole && FINANCIAL_ROLES.includes(userRole) && (
-              <Card
-                className="card-elevated hover:shadow-medium transition-shadow cursor-pointer group"
-                role="button"
-                aria-label={t("quickActions.recordExpense")}
-                tabIndex={0}
-                onClick={() => navigate("/dashboard/expenses")}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/expenses"); } }}
-              >
-                <CardContent className="flex flex-col items-center justify-center py-6 sm:py-8">
-                  <div className="p-3 sm:p-4 rounded-2xl bg-secondary mb-3 sm:mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
-                    <Wallet className="h-6 w-6 sm:h-8 sm:w-8 text-secondary-foreground" />
-                  </div>
-                  <span className="font-medium text-sm sm:text-base">{t("quickActions.recordExpense")}</span>
-                </CardContent>
-              </Card>
-            )}
-            <Card
-              className="card-elevated hover:shadow-medium transition-shadow cursor-pointer group"
-              role="button"
-              aria-label={t("quickActions.seeReports")}
-              tabIndex={0}
-              onClick={() => navigate("/dashboard/reports")}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/reports"); } }}
-            >
-              <CardContent className="flex flex-col items-center justify-center py-6 sm:py-8">
-                <div className="p-3 sm:p-4 rounded-2xl bg-muted mb-3 sm:mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
-                  <TrendingUp className="h-6 w-6 sm:h-8 sm:w-8 text-muted-foreground" />
-                </div>
-                <span className="font-medium text-sm sm:text-base">{t("quickActions.seeReports")}</span>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-
-        {/* Recent Sales */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="card-elevated">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>{t("recentSales.title")}</CardTitle>
-              <Button variant="ghost" size="sm" onClick={() => navigate("/dashboard/reports")}>
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </CardHeader>
-            <CardContent>
-              {recentSales && recentSales.length > 0 ? (
-                <div className="space-y-3">
-                  {recentSales.map((sale) => (
-                    <div key={sale.id} className="flex flex-wrap items-center justify-between gap-2 p-3 bg-muted/50 rounded-lg">
-                      <div>
-                        <p className="font-medium text-sm">{sale.sale_number}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {formatDateTime(sale.created_at)}
-                          {sale.customer_name && ` - ${sale.customer_name}`}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-bold text-primary">{formatDisplayPrice(sale.total_amount, { showOriginal: isConverted })}</p>
-                        <Badge variant="outline" className="text-xs">
-                          {paymentLabels[sale.payment_method] || sale.payment_method}
-                        </Badge>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-muted-foreground">
-                  <ShoppingCart className="h-10 w-10 mx-auto mb-3 opacity-50" />
-                  <p className="text-sm">{t("recentSales.empty")}</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Financial Summary */}
-          <Card className="card-elevated">
-            <CardHeader>
-              <CardTitle>{t("financialSummary.title")}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Top products */}
-              {topProducts && topProducts.length > 0 && (
-                <div>
-                  <p className="text-sm font-medium mb-2">{t("topProducts.title")}</p>
-                  <div className="space-y-2">
-                    {topProducts.map((item, i) => (
-                      <div key={i} className="flex items-center justify-between text-sm">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-xs text-muted-foreground w-4">{i + 1}.</span>
-                          <span className="[overflow-wrap:anywhere]">{item.product_name}</span>
-                        </div>
-                        <div className="flex items-center gap-2 flex-shrink-0">
-                          <Badge variant="secondary" className="text-micro">x{item.total_quantity}</Badge>
-                          <span className="font-medium">{formatDisplayPrice(item.total_revenue, { showOriginal: isConverted })}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
         </div>
 
         <EnhancedDashboardStats />

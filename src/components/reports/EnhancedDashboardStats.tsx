@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { PeriodSegmented } from "@/components/shared/PeriodSegmented";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { SectionCard } from "@/components/shared/SectionCard";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ShoppingCart, Package, TrendingUp, DollarSign,
   Banknote, Smartphone, CreditCard, AlertTriangle, Users, Percent
@@ -12,10 +14,7 @@ import {
 
 type Period = "day" | "week" | "month" | "quarter" | "year";
 
-const PERIOD_LABELS: Record<Period, string> = {
-  day: "Aujourd'hui", week: "Cette semaine", month: "Ce mois",
-  quarter: "Ce trimestre", year: "Cette année",
-};
+const PERIODS: Period[] = ["day", "week", "month", "quarter", "year"];
 
 interface EnhancedStats {
   total_sales_amount: number;
@@ -42,6 +41,8 @@ export function EnhancedDashboardStats() {
   const { user } = useAuth();
   const { effectiveOrgId } = useOrgSelector();
   const [period, setPeriod] = useState<Period>("month");
+  const { t, i18n } = useTranslation("kpis");
+  const periodLabels = Object.fromEntries(PERIODS.map((p) => [p, t(`periods.${p}`)])) as Record<Period, string>;
 
   const { data: stats, isLoading } = useQuery({
     queryKey: ["enhanced-dashboard-stats", period, effectiveOrgId],
@@ -54,67 +55,60 @@ export function EnhancedDashboardStats() {
         console.warn("[EnhancedStats] RPC failed:", error.message);
         return null;
       }
-      return (Array.isArray(data) ? data[0] : data) as EnhancedStats | null;
+      // React Query refuse `undefined` : un RPC vide = données indisponibles.
+      return ((Array.isArray(data) ? data[0] : data) ?? null) as EnhancedStats | null;
     },
     enabled: !!user,
   });
 
-  const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(Math.round(n));
+  const fmt = (n: number) => new Intl.NumberFormat(i18n.language.startsWith("en") ? "en-US" : "fr-FR").format(Math.round(n));
 
   const kpis = [
-    { label: "Montant ventes", value: stats?.total_sales_amount ?? 0, fmt: "num", icon: ShoppingCart, color: "text-success" },
-    { label: "Transactions", value: stats?.total_transactions ?? 0, fmt: "int", icon: TrendingUp, color: "text-primary" },
-    { label: "Produits vendus", value: stats?.total_products_sold ?? 0, fmt: "int", icon: Package, color: "text-info" },
-    { label: "Panier moyen", value: stats?.avg_basket ?? 0, fmt: "num", icon: DollarSign, color: "text-highlight" },
-    { label: "Produits/vente", value: stats?.avg_products_per_sale ?? 0, fmt: "dec", icon: Percent, color: "text-info" },
-    { label: "Ventes cash", value: stats?.cash_amount ?? 0, fmt: "num", icon: Banknote, color: "text-success", sub: `${stats?.cash_count ?? 0} transactions` },
-    { label: "Mobile money", value: stats?.mobile_money_amount ?? 0, fmt: "num", icon: Smartphone, color: "text-warning", sub: `${stats?.mobile_money_count ?? 0} transactions` },
-    { label: "Ventes crédit", value: stats?.credit_amount ?? 0, fmt: "num", icon: CreditCard, color: "text-destructive", sub: `${stats?.credit_count ?? 0} ventes` },
-    { label: "Marge brute", value: stats?.gross_margin ?? 0, fmt: "num", icon: DollarSign, color: "text-success" },
-    { label: "Clients servis", value: stats?.customers_served ?? 0, fmt: "int", icon: Users, color: "text-info" },
-    { label: "Stock faible", value: stats?.low_stock_count ?? 0, fmt: "int", icon: AlertTriangle, color: "text-warning" },
-    { label: "Ruptures", value: stats?.out_of_stock_count ?? 0, fmt: "int", icon: AlertTriangle, color: "text-destructive" },
+    { label: t("enhanced.salesAmount"), value: stats?.total_sales_amount ?? 0, fmt: "num", icon: ShoppingCart, color: "text-success" },
+    { label: t("enhanced.transactions"), value: stats?.total_transactions ?? 0, fmt: "int", icon: TrendingUp, color: "text-primary" },
+    { label: t("enhanced.productsSold"), value: stats?.total_products_sold ?? 0, fmt: "int", icon: Package, color: "text-info" },
+    { label: t("enhanced.avgBasket"), value: stats?.avg_basket ?? 0, fmt: "num", icon: DollarSign, color: "text-highlight" },
+    { label: t("enhanced.productsPerSale"), value: stats?.avg_products_per_sale ?? 0, fmt: "dec", icon: Percent, color: "text-info" },
+    { label: t("enhanced.cashSales"), value: stats?.cash_amount ?? 0, fmt: "num", icon: Banknote, color: "text-success", sub: t("enhanced.transactionCount", { count: stats?.cash_count ?? 0 }) },
+    { label: t("enhanced.mobileMoney"), value: stats?.mobile_money_amount ?? 0, fmt: "num", icon: Smartphone, color: "text-warning", sub: t("enhanced.transactionCount", { count: stats?.mobile_money_count ?? 0 }) },
+    { label: t("enhanced.creditSales"), value: stats?.credit_amount ?? 0, fmt: "num", icon: CreditCard, color: "text-destructive", sub: t("enhanced.saleCount", { count: stats?.credit_count ?? 0 }) },
+    { label: t("enhanced.grossMargin"), value: stats?.gross_margin ?? 0, fmt: "num", icon: DollarSign, color: "text-success" },
+    { label: t("enhanced.customersServed"), value: stats?.customers_served ?? 0, fmt: "int", icon: Users, color: "text-info" },
+    { label: t("enhanced.lowStock"), value: stats?.low_stock_count ?? 0, fmt: "int", icon: AlertTriangle, color: "text-warning" },
+    { label: t("enhanced.outOfStock"), value: stats?.out_of_stock_count ?? 0, fmt: "int", icon: AlertTriangle, color: "text-destructive" },
   ];
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5" />
-            KPIs détaillés
-          </CardTitle>
-          <div className="flex gap-1 flex-wrap">
-            {(Object.keys(PERIOD_LABELS) as Period[]).map((p) => (
-              <Button key={p} size="sm" variant={period === p ? "default" : "outline"} onClick={() => setPeriod(p)} className="text-xs">
-                {PERIOD_LABELS[p]}
-              </Button>
-            ))}
-          </div>
+    <SectionCard
+      title={t("enhanced.title")}
+      icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
+      bodyClassName="pt-3 sm:pt-3 space-y-4"
+    >
+      <PeriodSegmented value={period} options={periodLabels} onChange={setPeriod} label={t("period")} />
+      {isLoading ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" role="status" aria-label={t("loading")}>
+          {Array.from({ length: 8 }, (_, i) => (
+            <Skeleton key={i} className="h-[4.5rem] rounded-lg" />
+          ))}
         </div>
-      </CardHeader>
-      <CardContent>
-        {isLoading ? (
-          <p className="text-muted-foreground text-center py-4">Chargement...</p>
-        ) : !stats ? (
-          <p className="text-muted-foreground text-center py-4">Données non disponibles</p>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            {kpis.map((kpi) => (
-              <div key={kpi.label} className="p-3 rounded-lg border bg-muted/30">
-                <div className="flex items-center justify-between mb-1">
-                  <kpi.icon className={`h-4 w-4 ${kpi.color}`} />
-                </div>
-                <p className="text-lg font-bold">
-                  {kpi.fmt === "dec" ? kpi.value.toFixed(1) : fmt(kpi.value)}
-                </p>
-                <p className="text-xs text-muted-foreground">{kpi.label}</p>
-                {kpi.sub && <p className="text-[10px] text-muted-foreground mt-0.5">{kpi.sub}</p>}
+      ) : !stats ? (
+        <p className="text-muted-foreground text-center py-4">{t("unavailable")}</p>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {kpis.map((kpi) => (
+            <div key={kpi.label} className="min-w-0 rounded-lg border border-border p-3">
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <p className="truncate text-xs font-medium text-muted-foreground">{kpi.label}</p>
+                <kpi.icon className={`h-4 w-4 shrink-0 ${kpi.color}`} aria-hidden="true" />
               </div>
-            ))}
-          </div>
-        )}
-      </CardContent>
-    </Card>
+              <p className="text-lg font-bold tabular-nums [overflow-wrap:anywhere]">
+                {kpi.fmt === "dec" ? kpi.value.toFixed(1) : fmt(kpi.value)}
+              </p>
+              {kpi.sub && <p className="mt-0.5 text-micro text-muted-foreground">{kpi.sub}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+    </SectionCard>
   );
 }

@@ -69,8 +69,9 @@ export const CurrencySelector = ({
       <Select value={currentCode} onValueChange={handleChange} disabled={isSaving}>
         <SelectTrigger
           className={`w-auto min-w-[80px] h-8 gap-1 text-xs font-semibold border-none bg-muted/60 hover:bg-muted px-2 ${className}`}
+          aria-label="Devise"
         >
-          <Coins className="h-3.5 w-3.5 text-primary" />
+          <Coins className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           <SelectValue />
         </SelectTrigger>
         <SelectContent className="max-h-64">

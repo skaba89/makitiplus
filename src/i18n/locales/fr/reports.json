@@ -4,6 +4,7 @@
   "periods": {
     "todayFull": "Aujourd'hui",
     "todayShort": "Jour",
+    "label": "Période",
     "week": "Semaine",
     "month": "Mois"
   },

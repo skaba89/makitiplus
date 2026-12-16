@@ -92,7 +92,7 @@ export function CommercialAlertsPanel({ report, rejectedCount, ai, onAcknowledge
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">Alertes commerciales</h1>
+        <h1 className="page-title">Alertes commerciales</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">
           Calculées sur {report.periodDays} jours jusqu'au {report.asOf}, avec un délai fournisseur de {report.leadDays} jours.
           Montants entiers déjà enregistrés pour l'organisation. Aucun prix, stock, paiement ou écriture n'est modifié.

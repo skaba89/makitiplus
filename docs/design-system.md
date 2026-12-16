@@ -81,6 +81,41 @@ d'opérateur, déposer le fichier du kit marchand dans `public/payment-logos/` e
 dans `PAYMENT_LOGOS` (`src/components/shared/payment-methods.ts`). À défaut, un
 monogramme coloré (OM, MTN, W…) est affiché, toujours avec le libellé.
 
+## Shell de l'application
+
+- **Sidebar** (toujours sombre) : groupes métier dans l'ordre de la journée d'un commerçant :
+  Vue d'ensemble, Vendre, Clients, Catalogue, Achats, Finances, Pilotage, Administration.
+  Les entrées et leurs rôles restent définis dans `DashboardLayout.tsx` (des tests de
+  contrat les y lisent). Sur desktop, « Réduire le menu » la transforme en rail d'icônes
+  (préférence mémorisée par appareil, clé `makitiplus_sidebar_collapsed`) ; les libellés
+  restent lus par les lecteurs d'écran.
+- **Barre du haut (desktop)** : recherche rapide, indicateur de connexion, bouton
+  « Nouvelle vente » pour les rôles de caisse.
+- **Recherche rapide** (`CommandPalette.tsx`, Ctrl/⌘ K, chargée à la demande) : uniquement
+  les pages autorisées pour le rôle. Sur la caisse, Ctrl K reste la recherche produit.
+- **Mobile** : barre du bas avec trois raccourcis selon le rôle, bouton central « Vendre »
+  (rôles de caisse) et « Plus » pour les autres modules. Cibles ≥ 48 px ; les notifications
+  s'affichent au-dessus de la barre.
+- **Chargement d'une page** : squelette (titre, 4 cartes, bloc) plutôt qu'un spinner.
+
+## Caisse
+
+- **Vue par défaut** : tuiles sur tablette et ordinateur (≥ 768 px), liste sur téléphone
+  (bouton « Ajouter » au pouce). Le choix du vendeur est mémorisé (`makitiplus_pos_view`).
+- **Tuile produit** : photo ou initiales (la plupart des boutiques n'ont pas de photos),
+  liseré couleur de catégorie, prix en gras, pastille « Plus que N » sous 5 unités,
+  « Rupture » désactivée, badge de quantité quand le produit est déjà au panier.
+- **Catégories** : une seule ligne de puces défilante.
+- **Panier** (≥ 1024 px, colonne fixe ; tiroir sur mobile) : ligne = nom, prix × quantité,
+  total de ligne, stepper 40 px (48 px sur mobile). Bouton « Encaisser » de 56 px avec le
+  montant et le raccourci F2.
+- **Encaissement** : total sur fond sombre, moyens de paiement en tuiles (ordre Guinée),
+  montant reçu en grand, montants rapides (dont « Montant exact »), pavé numérique sous
+  1024 px, monnaie à rendre en très grand (ou « Il manque » en orange), bouton de
+  confirmation toujours visible.
+- **Succès** : coche, numéro de ticket, total et monnaie rendue ; WhatsApp, Imprimer, SMS ;
+  « Nouvelle vente » en action principale ; réglages du ticket repliés.
+
 ## Règles
 
 - Pas de couleur codée en dur dans `src/` : la règle ESLint `no-restricted-syntax`
@@ -105,3 +140,39 @@ monogramme coloré (OM, MTN, W…) est affiché, toujours avec le libellé.
 - Icônes : lucide-react uniquement, 16 / 20 / 24 px.
 - Aucun texte en dur dans les nouvelles primitives : namespace i18n `ui`.
 - Hors ligne : bannière calme (ton `warning`), jamais alarmante.
+
+## Tableau de bord (phase 4)
+
+- **KPI** : 4 `StatCard` (ventes du jour, ventes du mois, produits, dépenses). Pas de variation en % : le tableau de bord ne charge aucune période de comparaison, et on n'invente pas de delta. Le texte d'aide (`hint`) donne le contexte (nombre de ventes, alertes stock).
+- **Encaissements du jour** : barre empilée et liste, une couleur `--pay-*` par moyen (ordre Guinée : espèces, Orange Money, MTN…), pastille `PaymentMethodMark` et part en %. Ces proportions sont calculées à partir des données déjà chargées.
+- **À traiter** : stock bas et péremptions dans des `SectionCard` bord à bord, `StatusBadge` danger ou warning, action « Voir tout ».
+- **Actions rapides** : tuiles horizontales de 56 px min ; « Nouvelle vente » est la seule en plein `primary`.
+- **Top produits** : rang et barre proportionnelle en `bg-chart-1`.
+- **Périodes** : `PeriodSegmented` (contrôle segmenté défilable) pour tous les sélecteurs de période.
+- **Graphiques Recharts** : `paymentChartColor(method)` pour les séries par moyen de paiement, et `hsl(var(--chart-*))` pour les autres séries. Aucun hex dans les graphiques.
+
+## Écrans de gestion (phase 5)
+
+- **Cartes** : `Card` est plate (bordure fine, sans ombre), avec 20 px de padding, et `CardTitle` est en `text-lg` gras. `.card-elevated` suit la même règle : plus d'ombre ni de survol sur une carte non cliquable.
+- **Titre de page** : classe `.page-title`, même rendu que `<PageHeader>`. Elle est appliquée à toutes les pages de l'application ; les pages publiques sont traitées en phase 6.
+- **Chiffres clés** : `StatCard` sur Clients, Fournisseurs, Commandes fournisseurs et Dépenses. Sur mobile, 2 colonnes ; si le nombre de cartes est impair, la dernière prend toute la largeur.
+- **Mobile** : onglets, codes longs et boutons d'action passent à la ligne au lieu de déborder.
+
+## Marque et écrans publics (phase 6)
+
+- **Marque** : `<BrandMark>` (SVG inline : M arrondi sur fond `primary`, pastille « + » en `highlight`) et `<BrandLogo>` (marque + nom « MakitiPlus » en texte réel, variante `onDark` pour le panneau de connexion). Elle remplace partout le « M » en dur : accueil, connexion, chargement des routes protégées, onboarding, désinscription. La barre latérale garde l'initiale ou le logo de la boutique.
+- **Icônes PWA** : les PNG de `public/` ne changent pas dans cette phase. Une proposition d'icône tirée de `BrandMark` est fournie à part, pour validation.
+- **Accueil** : fond à halos `primary` et `highlight`, aperçu illustratif avec la répartition fictive des paiements du jour (espèces, Orange Money, MTN MoMo en couleurs `--pay-*`), bandeau d'appel en `bg-sidebar`.
+- **Connexion** : panneau de marque sur les tokens `sidebar-*` (plus de `text-white`), carte en `rounded-2xl`, icônes décoratives en `aria-hidden`. L'écran de réinitialisation suit la même structure.
+- **Tarifs** : squelettes pendant le chargement, état « offres indisponibles » au lieu d'une grille vide, offre populaire en `ring-primary`, offre premium en `highlight`.
+- **Onboarding** : `<h1>` à chaque étape, étapes dans une liste ordonnée avec `aria-current="step"`, prix dans la devise locale (`formatConvertedPrice`, comme la page Tarifs) au lieu d'euros codés en dur.
+- **`cn()`** : tailwind-merge connaît les tailles `text-micro`, `text-fine`, `text-display` et `text-amount-lg`, qu'il supprimait auparavant quand une couleur de texte les suivait.
+
+## Accessibilité, traductions et performance (phase 7)
+
+- **Audit** : axe-core (WCAG 2.1 A et AA) sur toutes les pages, à 390 et 1440 px. Corrigé : contrôles sans nom (fermeture des toasts, filtres, conversion de devise, copie d'e-mail, interrupteur NFC, actualisation), libellés associés aux listes déroulantes (`htmlFor` + `id`), barres de progression nommées, deux contrastes insuffisants, faux onglets de période des rapports remplacés par `PeriodSegmented`.
+- **Tableaux** : le conteneur défilant de `<Table>` est focalisable (`tabIndex={0}`, anneau de focus), pour qu'un utilisateur au clavier puisse le faire défiler.
+- **Reste connu** : `aria-hidden-focus` et `list` viennent du viewport des toasts Radix (éléments de garde du focus dans un `<ol>`), comportement de la bibliothèque.
+- **Règle** : un bouton qui n'affiche qu'une icône à certaines largeurs doit porter un `aria-label`. Les icônes décoratives sont en `aria-hidden="true"`.
+- **Traductions** : espaces de noms `kpis` (cartes KPI détaillées, produits, vendeurs, périodes) et `onboarding`. Le texte riche passe par `<Trans>`, jamais par du HTML injecté. Les nombres et dates suivent la langue active.
+- **Performance** : `manualChunks` est une fonction. Les petits utilitaires partagés (`clsx`, `tailwind-merge`, `class-variance-authority`) ont leur groupe `utils`, et les assistants internes de Vite vont avec le cœur React. La page d'accueil ne précharge plus `charts` (≈ 410 ko) ni `pdf` (≈ 390 ko).

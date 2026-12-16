@@ -11,7 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Download, MessageCircle, Check, Copy, MessageSquare, WifiOff, Send, CircleCheck, Clock, Printer } from "lucide-react";
+import { MessageCircle, Check, Copy, MessageSquare, WifiOff, Send, CircleCheck, Clock, Printer, ChevronDown } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
   ReceiptData,
   ReceiptPaperSize,
@@ -43,6 +44,7 @@ export const ReceiptActionsDialog = ({
   receiptData,
 }: ReceiptActionsDialogProps) => {
   const { toast } = useToast();
+  const { t } = useTranslation("pos");
   const { currency, phoneCode } = useCurrency();
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [copied, setCopied] = useState(false);
@@ -173,31 +175,35 @@ export const ReceiptActionsDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-sm" aria-describedby={undefined}>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Check className="h-5 w-5 text-success" />
-            Vente enregistrée !
-          </DialogTitle>
+      <DialogContent className="max-w-md max-h-[92dvh] overflow-y-auto" aria-describedby={undefined}>
+        {/* Écran de succès : confirmation lisible de loin, puis les 3 actions utiles */}
+        <DialogHeader className="items-center text-center sm:text-center">
+          <span className="mb-1 flex h-16 w-16 items-center justify-center rounded-full bg-success-soft motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-300">
+            <Check className="h-9 w-9 text-success" strokeWidth={3} aria-hidden="true" />
+          </span>
+          <DialogTitle className="text-xl">{t("sahel.success.title")}</DialogTitle>
+          <p className="text-sm text-muted-foreground">{t("sahel.success.ticket", { number: receiptData.saleNumber })}</p>
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Résumé de la vente */}
-          <div className="bg-muted/50 rounded-lg p-4 text-center">
-            <p className="text-sm text-muted-foreground">Ticket N°</p>
-            <p className="font-bold text-lg">{receiptData.saleNumber}</p>
-            <p className="text-2xl font-bold text-primary mt-2">
+          <div className="rounded-2xl border border-border bg-muted/40 px-4 py-3 text-center">
+            <p className="text-3xl font-bold tracking-tight tabular-nums [overflow-wrap:anywhere]">
               {formatPrice(receiptData.total)}
             </p>
+            {receiptData.change > 0 && (
+              <p className="mt-1 text-sm font-medium text-success tabular-nums">
+                {t("sahel.success.changeGiven", { amount: formatPrice(receiptData.change) })}
+              </p>
+            )}
           </div>
 
-          {/* Statut connexion + queue */}
-          <div className="flex items-center justify-between text-xs">
+          {/* Statut connexion + file d'envoi */}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <Badge
               variant="outline"
-              className={online ? "border-primary/50 text-primary" : "border-accent/50 text-accent-foreground"}
+              className={online ? "border-success/40 text-success" : "border-warning/40 bg-warning-soft text-warning"}
             >
-              {online ? <><CircleCheck className="h-3 w-3 mr-1 text-success" /> En ligne</> : <><WifiOff className="h-3 w-3 mr-1" /> Hors ligne</>}
+              {online ? <><CircleCheck className="h-3 w-3 mr-1" /> En ligne</> : <><WifiOff className="h-3 w-3 mr-1" /> Hors ligne</>}
             </Badge>
             {pending > 0 && (
               <span className="text-muted-foreground">
@@ -205,145 +211,158 @@ export const ReceiptActionsDialog = ({
               </span>
             )}
           </div>
+          {!online && (
+            <p className="rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning">{t("sahel.success.offline")}</p>
+          )}
 
-          {/* Toggle envoi automatique */}
-          <div className="rounded-lg border p-3 space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="auto-send" className="text-sm cursor-pointer">
-                Envoi automatique du ticket
-              </Label>
-              <Switch
-                id="auto-send"
-                checked={autoSend}
-                onCheckedChange={setAutoSend}
-              />
-            </div>
-            {autoSend && (
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  variant={autoChannel === "whatsapp" ? "default" : "outline"}
-                  onClick={() => setAutoChannel("whatsapp")}
-                  className="flex-1"
-                >
-                  <MessageCircle className="h-3 w-3 mr-1" /> WhatsApp
-                </Button>
-                <Button
-                  size="sm"
-                  variant={autoChannel === "sms" ? "default" : "outline"}
-                  onClick={() => setAutoChannel("sms")}
-                  className="flex-1"
-                >
-                  <MessageSquare className="h-3 w-3 mr-1" /> SMS
-                </Button>
-              </div>
-            )}
-            <p className="text-fine text-muted-foreground">
-              {autoSend
-                ? online
-                  ? "Le ticket sera envoyé immédiatement au client."
-                  : "Hors ligne : le ticket sera envoyé automatiquement à la reconnexion."
-                : "Activez pour envoyer le ticket sans cliquer manuellement."}
-            </p>
-          </div>
-
-          {/* Téléphone destinataire */}
+          {/* Envoi au client */}
           <div className="space-y-2">
-            <Label htmlFor="receipt-phone">Numéro du client</Label>
+            <Label htmlFor="receipt-phone">{t("sahel.success.sendTo")}</Label>
             <div className="flex gap-2">
-              <div className="w-16 flex items-center justify-center px-2 bg-muted rounded-lg text-sm font-medium">
+              <div className="w-16 shrink-0 flex items-center justify-center px-2 bg-muted rounded-lg text-sm font-medium">
                 {phoneCode}
               </div>
               <Input
                 id="receipt-phone"
+                type="tel"
+                inputMode="tel"
                 placeholder="77 xxx xx xx"
                 value={whatsappNumber}
                 onChange={(e) => setWhatsappNumber(e.target.value)}
-                className="flex-1"
+                className="h-11 flex-1"
                 data-testid="receipt-phone-input"
               />
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                onClick={() => handleSendManual("whatsapp")}
-                className="text-white"
-                style={{ backgroundColor: WHATSAPP_GREEN }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = WHATSAPP_GREEN_DARK)}
-                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = WHATSAPP_GREEN)}
-                data-testid="receipt-send-whatsapp"
-              >
-                <MessageCircle className="h-4 w-4 mr-1" /> WhatsApp
-              </Button>
-              <Button
-                onClick={() => handleSendManual("sms")}
-                variant="outline"
-                data-testid="receipt-send-sms"
-              >
-                <Send className="h-4 w-4 mr-1" /> SMS
-              </Button>
-            </div>
           </div>
 
-          {/* Format papier */}
-          <div className="rounded-lg border p-3 space-y-2">
-            <div className="flex items-center gap-2">
-              <Printer className="h-4 w-4 text-muted-foreground" />
-              <Label className="text-sm">Format d'impression</Label>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {([
-                { value: "58mm" as const, label: "58 mm" },
-                { value: "80mm" as const, label: "80 mm" },
-                { value: "A4" as const, label: "A4" },
-              ]).map((opt) => (
-                <Button
-                  key={opt.value}
-                  size="sm"
-                  variant={selectedPaperSize === opt.value ? "default" : "outline"}
-                  onClick={() => setSelectedPaperSize(opt.value)}
-                  className="text-xs"
-                >
-                  {opt.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          {/* QR Code toggle */}
-          <div className="flex items-center justify-between rounded-lg border p-3">
-            <div className="flex items-center gap-2">
-              <Label htmlFor="qr-toggle" className="text-sm cursor-pointer">
-                QR Code sur le ticket
-              </Label>
-              <span className="text-fine text-muted-foreground">Vérification</span>
-            </div>
-            <Switch
-              id="qr-toggle"
-              checked={showQrCode}
-              onCheckedChange={setShowQrCode}
-            />
-          </div>
-
-          {/* Boutons d'action */}
-          <div className="grid grid-cols-2 gap-3">
-            <Button variant="outline" onClick={handleDownloadPDF}>
-              <Download className="mr-2 h-4 w-4" />
-              PDF
+          <div className="grid grid-cols-3 gap-2">
+            <Button
+              onClick={() => handleSendManual("whatsapp")}
+              className="h-14 flex-col gap-1 text-white"
+              style={{ backgroundColor: WHATSAPP_GREEN }}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = WHATSAPP_GREEN_DARK)}
+              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = WHATSAPP_GREEN)}
+              data-testid="receipt-send-whatsapp"
+            >
+              <MessageCircle className="h-5 w-5" /> {t("sahel.success.whatsapp")}
             </Button>
-            <Button variant="outline" onClick={handleCopyText}>
-              {copied ? (
-                <Check className="mr-2 h-4 w-4" />
-              ) : (
-                <Copy className="mr-2 h-4 w-4" />
-              )}
-              Copier
+            <Button
+              onClick={handleDownloadPDF}
+              variant="outline"
+              className="h-14 flex-col gap-1"
+            >
+              <Printer className="h-5 w-5" /> {t("sahel.success.print")}
+            </Button>
+            <Button
+              onClick={() => handleSendManual("sms")}
+              variant="outline"
+              className="h-14 flex-col gap-1"
+              data-testid="receipt-send-sms"
+            >
+              <Send className="h-5 w-5" /> SMS
             </Button>
           </div>
 
-          {/* Fermer */}
-          <Button className="w-full" onClick={onClose}>
-            Nouvelle vente
+          {/* Nouvelle vente : action principale */}
+          <Button className="h-14 w-full rounded-xl text-base font-semibold" onClick={onClose} autoFocus>
+            {t("sahel.success.newSale")}
           </Button>
+
+          {/* Réglages du ticket, repliés par défaut */}
+          <details className="group rounded-xl border border-border">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+              {t("sahel.success.options")}
+              <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div className="space-y-3 border-t border-border p-3">
+              {/* Toggle envoi automatique */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="auto-send" className="text-sm cursor-pointer">
+                    Envoi automatique du ticket
+                  </Label>
+                  <Switch
+                    id="auto-send"
+                    checked={autoSend}
+                    onCheckedChange={setAutoSend}
+                  />
+                </div>
+                {autoSend && (
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      variant={autoChannel === "whatsapp" ? "default" : "outline"}
+                      onClick={() => setAutoChannel("whatsapp")}
+                      className="flex-1"
+                    >
+                      <MessageCircle className="h-3 w-3 mr-1" /> WhatsApp
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={autoChannel === "sms" ? "default" : "outline"}
+                      onClick={() => setAutoChannel("sms")}
+                      className="flex-1"
+                    >
+                      <MessageSquare className="h-3 w-3 mr-1" /> SMS
+                    </Button>
+                  </div>
+                )}
+                <p className="text-fine text-muted-foreground">
+                  {autoSend
+                    ? online
+                      ? "Le ticket sera envoyé immédiatement au client."
+                      : "Hors ligne : le ticket sera envoyé automatiquement à la reconnexion."
+                    : "Activez pour envoyer le ticket sans cliquer manuellement."}
+                </p>
+              </div>
+
+              {/* Format papier */}
+              <div className="space-y-2">
+                <Label className="text-sm">Format d'impression</Label>
+                <div className="grid grid-cols-3 gap-2">
+                  {([
+                    { value: "58mm" as const, label: "58 mm" },
+                    { value: "80mm" as const, label: "80 mm" },
+                    { value: "A4" as const, label: "A4" },
+                  ]).map((opt) => (
+                    <Button
+                      key={opt.value}
+                      size="sm"
+                      variant={selectedPaperSize === opt.value ? "default" : "outline"}
+                      onClick={() => setSelectedPaperSize(opt.value)}
+                      className="text-xs"
+                    >
+                      {opt.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              {/* QR Code */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Label htmlFor="qr-toggle" className="text-sm cursor-pointer">
+                    QR Code sur le ticket
+                  </Label>
+                  <span className="text-fine text-muted-foreground">Vérification</span>
+                </div>
+                <Switch
+                  id="qr-toggle"
+                  checked={showQrCode}
+                  onCheckedChange={setShowQrCode}
+                />
+              </div>
+
+              <Button variant="outline" size="sm" className="w-full" onClick={handleCopyText}>
+                {copied ? (
+                  <Check className="mr-2 h-4 w-4" />
+                ) : (
+                  <Copy className="mr-2 h-4 w-4" />
+                )}
+                Copier le ticket
+              </Button>
+            </div>
+          </details>
         </div>
       </DialogContent>
     </Dialog>

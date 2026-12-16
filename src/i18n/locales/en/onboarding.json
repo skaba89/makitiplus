@@ -1,0 +1,63 @@
+{
+  "steps": "Steps",
+  "step": "Step",
+  "welcome": {
+    "title": "Welcome to MakitiPlus!",
+    "body": "Your account has been created. MakitiPlus is the smart, offline-first point of sale built for shops and businesses in Africa.",
+    "posTitle": "Fast checkout",
+    "posText": "Take payments in seconds",
+    "stockTitle": "Stock management",
+    "stockText": "Track your inventory in real time",
+    "offlineTitle": "Offline mode",
+    "offlineText": "Works without internet",
+    "next": "Now choose the plan that fits your business.",
+    "cta": "Choose my plan"
+  },
+  "plan": {
+    "title": "Choose your plan",
+    "subtitle": "Select the plan that fits your business",
+    "popular": "Popular",
+    "free": "Free",
+    "perMonth": "/month",
+    "perYear": "{{price}}/year — save 2 months",
+    "selected": "Selected",
+    "choose": "Choose",
+    "back": "Back",
+    "confirm": "Confirm plan",
+    "redirecting": "Redirecting to payment…",
+    "saving": "Saving…",
+    "descriptions": {
+      "croissance": "For growing shops — suppliers, advanced reports, exports and multi-currency.",
+      "enterprise": "For chains and wholesalers — unlimited stores, API, priority support and AI assistant."
+    },
+    "limits": {
+      "stores_one": "{{count}} store",
+      "stores_other": "{{count}} stores",
+      "storesUnlimited": "Unlimited stores",
+      "users_one": "{{count}} user",
+      "users_other": "{{count}} users",
+      "usersUnlimited": "Unlimited users",
+      "products_one": "{{count}} product",
+      "products_other": "{{count}} products",
+      "productsUnlimited": "Unlimited products"
+    },
+    "features": {
+      "has_advanced_reports": "Advanced reports",
+      "has_exports": "PDF / Excel exports",
+      "has_supplier_management": "Supplier management",
+      "has_custom_branding": "Custom branding",
+      "has_multi_currency": "Multi-currency",
+      "has_api_access": "External API",
+      "has_ai_assistant": "Business AI assistant"
+    }
+  },
+  "confirm": {
+    "title": "All set!",
+    "body": "Your <strong>{{plan}}</strong> plan has been selected. You will be redirected to Stripe to complete the payment. Your subscription will be activated once the payment is confirmed.",
+    "cta": "Continue to payment"
+  },
+  "errors": {
+    "title": "Error",
+    "selectPlan": "Could not select this plan. Please try again."
+  }
+}

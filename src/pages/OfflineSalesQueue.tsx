@@ -105,7 +105,7 @@ function LocalQueue({ userId, orgId, en }: { userId: string; orgId: string; en: 
   return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">{en ? "Offline sales on this device" : "Ventes hors ligne de cet appareil"}</h1>
+          <h1 className="page-title">{en ? "Offline sales on this device" : "Ventes hors ligne de cet appareil"}</h1>
           <p className="text-sm text-muted-foreground">{en
             ? "Local pending sales and credits only. This is not a consolidated store-wide list."
             : "Ventes et crédits stockés localement uniquement. Ce n'est pas une liste consolidée des autres appareils."}</p>
@@ -139,7 +139,7 @@ function LocalQueue({ userId, orgId, en }: { userId: string; orgId: string; en: 
               <Button variant="outline" onClick={exportCsv} disabled={rows.length === 0}><Download className="h-4 w-4 mr-2" />CSV</Button>
               <Button disabled={!isOnline || isSyncing || busy || rows.length === 0} onClick={() => void triggerSync()}>{en ? "Synchronize all" : "Tout synchroniser"}</Button>
             </div>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
               <table className="min-w-full text-sm">
                 <thead><tr className="border-b text-left">
                   <th className="p-2">{en ? "Sale / transaction" : "Vente / opération"}</th>

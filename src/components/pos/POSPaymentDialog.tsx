@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/utils";
 import { PaymentMethodMark } from "@/components/shared/PaymentMethodBadge";
 import { sortPaymentMethods } from "@/components/shared/payment-methods";
 import { Button } from "@/components/ui/button";
@@ -16,7 +18,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import { Loader2, Banknote, Smartphone, CreditCard, Clock, AlertTriangle} from "lucide-react";
+import { Loader2, Banknote, Smartphone, CreditCard, Clock, AlertTriangle, Delete } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
 import { useCurrency } from "@/hooks/useCurrency";
 
@@ -79,6 +81,9 @@ export const POSPaymentDialog = ({
   confirmRef,
 }: POSPaymentDialogProps) => {
   const { formatPrice, availablePaymentMethods, phoneCode } = useCurrency();
+  const { t } = useTranslation("pos");
+  // Le premier appui sur le pavé remplace le montant pré-rempli au lieu de s'y ajouter.
+  const [keypadTouched, setKeypadTouched] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
   const [amountPaid, setAmountPaid] = useState<number>(total);
   const [customerName, setCustomerName] = useState("");
@@ -88,7 +93,20 @@ export const POSPaymentDialog = ({
   // Mettre à jour amountPaid quand le total change
   useEffect(() => {
     setAmountPaid(total);
+    setKeypadTouched(false);
   }, [total]);
+
+  const MAX_AMOUNT = 100_000_000;
+  const pressKey = (key: string) => {
+    setAmountPaid((current) => {
+      const base = keypadTouched ? current : 0;
+      if (key === "clear") return 0;
+      if (key === "back") return Math.floor(base / 10);
+      const next = Number(`${base > 0 ? base : ""}${key}`);
+      return Number.isFinite(next) ? Math.min(next, MAX_AMOUNT) : base;
+    });
+    setKeypadTouched(true);
+  };
 
   const change = amountPaid - total;
   const canConfirm = paymentMethod === "credit" || amountPaid >= total;
@@ -116,6 +134,7 @@ export const POSPaymentDialog = ({
     Math.ceil(total / 500) * 500,
     Math.ceil(total / 1000) * 1000,
     Math.ceil(total / 5000) * 5000,
+    Math.ceil(total / 10000) * 10000,
   ].filter((v, i, a) => a.indexOf(v) === i && v >= total);
 
   // Filtrer les modes de paiement selon le pays
@@ -144,16 +163,16 @@ export const POSPaymentDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto" aria-describedby={undefined} data-testid="payment-dialog">
+      <DialogContent className="max-w-lg max-h-[92dvh] overflow-y-auto" aria-describedby={undefined} data-testid="payment-dialog">
         <DialogHeader>
           <DialogTitle>Finaliser la vente</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6">
+        <div className="space-y-5">
           {/* Total */}
-          <div className="text-center p-4 bg-primary/5 border border-primary/15 rounded-2xl">
-            <p className="text-sm text-muted-foreground">Total à payer</p>
-            <p className="text-2xl sm:text-3xl font-bold text-primary tabular-nums [overflow-wrap:anywhere]">{formatPrice(total)}</p>
+          <div className="rounded-2xl bg-sidebar px-5 py-4 text-sidebar-foreground">
+            <p className="text-xs font-medium uppercase tracking-wider text-sidebar-foreground/70">{t("sahel.amountDue")}</p>
+            <p className="text-3xl sm:text-4xl font-bold tracking-tight tabular-nums [overflow-wrap:anywhere]">{formatPrice(total)}</p>
           </div>
 
           {/* Payment Method */}
@@ -164,15 +183,19 @@ export const POSPaymentDialog = ({
               onValueChange={(v) => setPaymentMethod(v as PaymentMethod)}
               aria-labelledby="pos-payment-method-label"
             >
-              <TabsList className="flex flex-wrap h-auto gap-1">
+              <TabsList aria-labelledby="pos-payment-method-label" className="grid h-auto grid-cols-3 gap-2 bg-transparent p-0 sm:grid-cols-4">
                 {paymentMethods.map((method) => (
                   <TabsTrigger
                     key={method.value}
                     value={method.value}
-                    className="flex flex-col gap-1 min-h-12 h-auto whitespace-normal py-2 px-2"
+                    className={cn(
+                      "flex h-auto min-h-[4.5rem] flex-col items-center justify-center gap-1.5 whitespace-normal rounded-xl border border-border bg-card px-2 py-2.5 text-foreground",
+                      "transition-[border-color,box-shadow,background-color] duration-fast hover:border-primary/40",
+                      "data-[state=active]:border-primary data-[state=active]:bg-primary/5 data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:ring-2 data-[state=active]:ring-primary/25",
+                    )}
                   >
                     <PaymentMethodMark method={method.value} size="md" />
-                    <span className="text-xs text-center [overflow-wrap:anywhere]">{method.label}</span>
+                    <span className="text-xs font-semibold leading-tight text-center [overflow-wrap:anywhere]">{method.label}</span>
                   </TabsTrigger>
                 ))}
               </TabsList>
@@ -183,28 +206,68 @@ export const POSPaymentDialog = ({
                   <Input
                     id="pos-amount-paid"
                     type="number"
+                    inputMode="numeric"
                     max="100000000"
                     value={amountPaid}
-                    onChange={(e) => setAmountPaid(parseFloat(e.target.value) || 0)}
-                    className="text-lg"
+                    onChange={(e) => {
+                      setAmountPaid(parseFloat(e.target.value) || 0);
+                      setKeypadTouched(true);
+                    }}
+                    className="h-14 text-2xl font-bold tabular-nums"
                   />
                 </div>
-                <div className="flex gap-2 flex-wrap">
-                  {quickAmounts.map((amount) => (
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {quickAmounts.map((amount, index) => (
                     <Button
                       key={amount}
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setAmountPaid(amount)}
+                      variant={amountPaid === amount ? "default" : "outline"}
+                      className="h-11 flex-col gap-0 px-2 tabular-nums"
+                      onClick={() => {
+                        setAmountPaid(amount);
+                        setKeypadTouched(false);
+                      }}
                     >
-                      {formatPrice(amount)}
+                      {index === 0 && <span className="text-[10px] font-medium uppercase tracking-wide opacity-80">{t("sahel.exact")}</span>}
+                      <span className="[overflow-wrap:anywhere]">{formatPrice(amount)}</span>
                     </Button>
                   ))}
                 </div>
+
+                {/* Pavé numérique : tablettes et téléphones (le clavier physique suffit sur ordinateur) */}
+                <div role="group" aria-label={t("sahel.keypad")} className="grid grid-cols-3 gap-2 lg:hidden">
+                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0"].map((key) => (
+                    <Button
+                      key={key}
+                      type="button"
+                      variant="outline"
+                      className="h-12 text-lg font-semibold tabular-nums"
+                      onClick={() => pressKey(key)}
+                    >
+                      {key}
+                    </Button>
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-12"
+                    onClick={() => pressKey("back")}
+                    onDoubleClick={() => pressKey("clear")}
+                    aria-label={t("sahel.backspace")}
+                  >
+                    <Delete className="h-5 w-5" />
+                  </Button>
+                </div>
+
                 {change > 0 && (
-                  <div className="p-3 bg-success/10 rounded-lg" aria-live="polite">
-                    <p className="text-sm text-muted-foreground">Monnaie à rendre</p>
-                    <p className="text-xl font-bold text-success tabular-nums [overflow-wrap:anywhere]">{formatPrice(change)}</p>
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-success-soft px-4 py-3" aria-live="polite">
+                    <p className="text-sm font-medium text-success">Monnaie à rendre</p>
+                    <p className="text-3xl font-bold tracking-tight text-success tabular-nums [overflow-wrap:anywhere]">{formatPrice(change)}</p>
+                  </div>
+                )}
+                {change < 0 && (
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-warning-soft px-4 py-3" aria-live="polite">
+                    <p className="text-sm font-medium text-warning">{t("sahel.missing")}</p>
+                    <p className="text-2xl font-bold tracking-tight text-warning tabular-nums [overflow-wrap:anywhere]">{formatPrice(-change)}</p>
                   </div>
                 )}
               </TabsContent>
@@ -306,11 +369,12 @@ export const POSPaymentDialog = ({
             </div>
           )}
 
-          {/* Confirm Button */}
+          {/* Bouton de confirmation : reste visible en bas de la fenêtre sur petit écran */}
+          <div className="sticky bottom-0 -mx-6 -mb-6 border-t border-border bg-background/95 px-6 pb-6 pt-3 backdrop-blur">
           <Button
-            className="w-full"
-            size="lg"
+            className="w-full h-14 rounded-xl text-base font-semibold"
             onClick={handleConfirm}
+            aria-keyshortcuts="Control+Enter"
             disabled={
               isLoading ||
               !canConfirm ||
@@ -327,6 +391,7 @@ export const POSPaymentDialog = ({
               "Confirmer la vente"
             )}
           </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

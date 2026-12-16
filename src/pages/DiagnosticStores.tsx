@@ -86,7 +86,7 @@ export default function DiagnosticStores() {
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-3xl font-bold">Diagnostic Stores</h1>
+            <h1 className="page-title">Diagnostic Stores</h1>
             <p className="text-muted-foreground mt-1">
               État réel des stores et organisations visibles
             </p>
@@ -114,7 +114,7 @@ export default function DiagnosticStores() {
               </div>
               <div>
                 <p className="text-muted-foreground">User ID</p>
-                <p className="font-mono text-xs">{user.id}</p>
+                <p className="font-mono text-xs break-all">{user.id}</p>
               </div>
               <div>
                 <p className="text-muted-foreground">Rôle (context)</p>
@@ -126,11 +126,11 @@ export default function DiagnosticStores() {
               </div>
               <div>
                 <p className="text-muted-foreground">Org ID (profile)</p>
-                <p className="font-mono text-xs">{profile?.organization_id || "—"}</p>
+                <p className="font-mono text-xs break-all">{profile?.organization_id || "—"}</p>
               </div>
               <div>
                 <p className="text-muted-foreground">Org ID (DB)</p>
-                <p className="font-mono text-xs">{data?.userProfile?.organization_id || "—"}</p>
+                <p className="font-mono text-xs break-all">{data?.userProfile?.organization_id || "—"}</p>
               </div>
               <div>
                 <p className="text-muted-foreground">Business name</p>
@@ -277,7 +277,7 @@ export default function DiagnosticStores() {
                 <p className="text-sm mt-3">
                   <strong>Action :</strong> exécute ce script SQL dans Supabase SQL Editor pour vérifier :
                 </p>
-                <pre className="bg-foreground text-background p-3 rounded text-xs mt-2 overflow-x-auto">
+                <pre className="bg-foreground text-background p-3 rounded text-xs mt-2 whitespace-pre-wrap break-words">
 {`SELECT s.id, s.name, s.organization_id, o.name as org_name
 FROM public.stores s
 LEFT JOIN public.organizations o ON o.id = s.organization_id;
@@ -305,7 +305,7 @@ LEFT JOIN public.organizations o ON o.id = s.organization_id;
           </CardContent>
         </Card>
 
-        <div className="mt-6 flex gap-4 justify-center">
+        <div className="mt-6 flex flex-wrap gap-3 justify-center">
           <Button asChild variant="outline">
             <Link to="/dashboard/stores">Aller à la page Magasins</Link>
           </Button>

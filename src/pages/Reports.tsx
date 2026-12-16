@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PeriodSegmented } from "@/components/shared/PeriodSegmented";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -41,7 +41,6 @@ import {
   ShoppingCart,
   Package,
   Wallet,
-  Calendar,
   ArrowUpRight,
   ArrowDownRight,
   TrendingUp,
@@ -65,7 +64,7 @@ import { OrgSelector } from "@/components/ui/org-selector";
 import { CurrencyDisplaySelector } from "@/components/ui/currency-display-selector";
 import { fetchAllRows } from "@/lib/batchedFetch";
 import { ReportsPageSkeleton } from "@/components/skeletons/PageSkeletons";
-import { CHART_COLORS } from "@/constants/colors";
+import { paymentChartColor } from "@/components/shared/payment-methods";
 import { FeatureGate } from "@/components/saas/PlanLimitGuard";
 import { ProductKpisCard } from "@/components/products/ProductKpisCard";
 import { parseReportStats } from "@/components/reports/reportStats";
@@ -77,7 +76,6 @@ import type { Database } from "@/integrations/supabase/types";
 type Sale = Database["public"]["Tables"]["sales"]["Row"];
 type Expense = Database["public"]["Tables"]["expenses"]["Row"];
 
-const COLORS = [...CHART_COLORS];
 
 /** Supplier with aggregated product stats */
 interface SupplierReport {
@@ -313,7 +311,7 @@ const Reports = () => {
     return (
       <>
         {/* Stats Cards */}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 sm:gap-4">
           <Card className="card-elevated min-w-0">
             <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -405,7 +403,7 @@ const Reports = () => {
                 : t("profitability.noSales")}
             </Badge>
           </div>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 sm:gap-4">
             {/* Marge brute */}
             <Card className="card-elevated border-primary/30">
               <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
@@ -562,8 +560,8 @@ const Reports = () => {
                           `${paymentLabels[method] || method} ${(percent * 100).toFixed(0)}%`
                         }
                       >
-                        {paymentDistribution.map((_, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        {paymentDistribution.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={paymentChartColor(entry.method)} />
                         ))}
                       </Pie>
                     </PieChart>
@@ -589,8 +587,9 @@ const Reports = () => {
                 {reportsStats.topProducts.map((product: { name: string; quantity: number; revenue: number }, index: number) => (
                   <div key={product.name} className="flex items-center gap-4">
                     <div
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold text-primary-foreground"
-                      style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold tabular-nums ${
+                        index === 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"
+                      }`}
                     >
                       {index + 1}
                     </div>
@@ -635,7 +634,7 @@ const Reports = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">
+            <h1 className="page-title">
               {t("title")}
             </h1>
             <p className="text-muted-foreground mt-1">
@@ -652,17 +651,13 @@ const Reports = () => {
               ratesLoading={ratesLoading}
               onRefreshRates={refreshRates}
             />
-            <Tabs value={period} onValueChange={(v) => setPeriod(v as typeof period)}>
-              <TabsList className="flex flex-wrap h-auto gap-1">
-                <TabsTrigger value="day" className="gap-1.5">
-                  <Calendar className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{t("periods.todayFull")}</span>
-                  <span className="sm:hidden">{t("periods.todayShort")}</span>
-                </TabsTrigger>
-                <TabsTrigger value="week" className="text-xs sm:text-sm">{t("periods.week")}</TabsTrigger>
-                <TabsTrigger value="month" className="text-xs sm:text-sm">{t("periods.month")}</TabsTrigger>
-              </TabsList>
-            </Tabs>
+            {/* Sélecteur de période, pas des onglets : il n'y a pas de panneau associé. */}
+            <PeriodSegmented
+              value={period}
+              onChange={setPeriod}
+              label={t("periods.label")}
+              options={{ day: t("periods.todayFull"), week: t("periods.week"), month: t("periods.month") }}
+            />
 
             <FeatureGate feature="exports">
             <DropdownMenu>

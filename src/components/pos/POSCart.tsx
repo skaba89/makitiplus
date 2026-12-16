@@ -1,9 +1,8 @@
 import { memo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Database } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Minus, Plus, Trash2, ShoppingCart, X, Tag } from "lucide-react";
@@ -56,6 +55,7 @@ export const POSCart = memo(({
   onClearDiscount,
 }: POSCartProps) => {
   const { formatPrice } = useCurrency();
+  const { t } = useTranslation("pos");
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showDiscount, setShowDiscount] = useState(false);
   const [discountInput, setDiscountInput] = useState("");
@@ -105,7 +105,7 @@ export const POSCart = memo(({
         </div>
       </CardHeader>
 
-      <CardContent className="flex-1 px-4 pb-0 min-h-0">
+      <CardContent className="flex-1 px-3 pb-0 min-h-0 overflow-y-auto overscroll-contain">
         {items.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center py-8">
             <div className="rounded-full bg-primary/10 p-5 mb-4"><ShoppingCart className="h-9 w-9 text-primary" /></div>
@@ -115,68 +115,69 @@ export const POSCart = memo(({
             </p>
           </div>
         ) : (
-          <ScrollArea className="h-full max-h-[35vh] lg:max-h-[45vh] xl:max-h-[55vh]">
-            <div className="space-y-3">
-              {items.map((item) => (
-                <div
-                  key={item.product.id}
-                  className="flex flex-wrap items-center gap-2 p-3 rounded-lg bg-muted/40 border border-border/50"
-                >
-                  <div className="flex-1 min-w-[8rem]">
-                    <h4 className="font-medium text-sm [overflow-wrap:anywhere]">
+          <ul className="divide-y divide-border">
+            {items.map((item) => (
+              <li key={item.product.id} className="py-3 first:pt-1">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <h4 className="text-sm font-semibold leading-snug [overflow-wrap:anywhere]">
                       {item.product.name}
                     </h4>
-                    <p className="text-sm text-muted-foreground">
-                      {formatPrice(item.product.price)} x {item.quantity}
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {formatPrice(item.product.price)} × {item.quantity}
                     </p>
                   </div>
+                  <span className="shrink-0 text-sm font-bold tabular-nums" aria-label={t("sahel.lineTotal")}>
+                    {formatPrice(item.product.price * item.quantity)}
+                  </span>
+                </div>
 
-                  <div className="flex items-center gap-1">
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <div className="flex items-center rounded-lg border border-input bg-background">
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="icon"
-                      className="h-10 w-10 shrink-0"
+                      className="h-10 w-10 shrink-0 rounded-r-none"
                       onClick={() =>
                         onUpdateQuantity(item.product.id, item.quantity - 1)
                       }
                       aria-label="Diminuer la quantité"
                     >
-                      <Minus className="h-3 w-3" />
+                      <Minus className="h-4 w-4" />
                     </Button>
-                    <span className="min-w-8 text-center text-sm font-medium tabular-nums">
+                    <span className="min-w-10 text-center text-sm font-bold tabular-nums" aria-live="polite">
                       {item.quantity}
                     </span>
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="icon"
-                      className="h-10 w-10 shrink-0"
+                      className="h-10 w-10 shrink-0 rounded-l-none"
                       onClick={() =>
                         onUpdateQuantity(item.product.id, item.quantity + 1)
                       }
                       aria-label="Augmenter la quantité"
                     >
-                      <Plus className="h-3 w-3" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-10 w-10 shrink-0 text-destructive hover:text-destructive"
-                      onClick={() => onRemove(item.product.id)}
-                      aria-label="Supprimer du panier"
-                    >
-                      <Trash2 className="h-3 w-3" />
+                      <Plus className="h-4 w-4" />
                     </Button>
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-10 w-10 shrink-0 text-muted-foreground hover:bg-destructive-soft hover:text-destructive"
+                    onClick={() => onRemove(item.product.id)}
+                    aria-label="Supprimer du panier"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </div>
-              ))}
-            </div>
-          </ScrollArea>
+              </li>
+            ))}
+          </ul>
         )}
       </CardContent>
 
-      <CardFooter className="flex-col gap-3 pt-4 px-4 border-t">
-        <Separator />
-        
+      <CardFooter className="flex-col gap-3 pt-4 px-4 pb-4 border-t bg-muted/30">
+
         {/* Ligne remise */}
         {discount > 0 && (
           <div className="w-full flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
@@ -271,18 +272,26 @@ export const POSCart = memo(({
           </div>
         )}
         
-        <div className="w-full flex flex-wrap items-center justify-between gap-2 text-lg font-bold tabular-nums">
-          <span>Total</span>
-          <span className="text-primary [overflow-wrap:anywhere]" data-testid="cart-total">{formatPrice(total)}</span>
+        <div className="w-full flex flex-wrap items-baseline justify-between gap-2 tabular-nums">
+          <span className="text-sm font-medium text-muted-foreground">
+            Total{itemCount > 0 && <> · {t("sahel.items", { count: itemCount })}</>}
+          </span>
+          <span className="text-2xl font-bold tracking-tight [overflow-wrap:anywhere]" data-testid="cart-total">{formatPrice(total)}</span>
         </div>
         <Button
-          className="w-full"
-          size="lg"
+          className="w-full h-14 justify-between gap-3 rounded-xl px-5 text-base"
           onClick={onCheckout}
           disabled={items.length === 0}
           data-testid="checkout-btn"
+          aria-keyshortcuts="F2"
         >
-          Payer {formatPrice(total)}
+          <span className="flex items-center gap-2 font-semibold">
+            {t("sahel.pay")}
+            <kbd className="hidden rounded border border-primary-foreground/30 px-1.5 py-0.5 font-sans text-[11px] font-medium text-primary-foreground/80 xl:inline">
+              {t("sahel.payShortcut")}
+            </kbd>
+          </span>
+          <span className="tabular-nums font-bold [overflow-wrap:anywhere]">{formatPrice(total)}</span>
         </Button>
       </CardFooter>
       {/* Clear Cart Confirmation */}

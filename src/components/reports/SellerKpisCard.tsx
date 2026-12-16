@@ -1,20 +1,18 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { PeriodSegmented } from "@/components/shared/PeriodSegmented";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TrendingUp, Package } from "lucide-react";
 
 type Period = "day" | "week" | "month" | "quarter" | "year";
 
-const PERIOD_LABELS: Record<Period, string> = {
-  day: "Aujourd'hui", week: "Cette semaine", month: "Ce mois",
-  quarter: "Ce trimestre", year: "Cette année",
-};
+const PERIODS: Period[] = ["day", "week", "month", "quarter", "year"];
 
 interface SellerKpi {
   seller_id: string;
@@ -36,6 +34,9 @@ export function SellerKpisCard() {
   const { user } = useAuth();
   const { effectiveOrgId } = useOrgSelector();
   const [period, setPeriod] = useState<Period>("month");
+  const { t, i18n } = useTranslation("kpis");
+  const locale = i18n.language.startsWith("en") ? "en-US" : "fr-FR";
+  const periodLabels = Object.fromEntries(PERIODS.map((p) => [p, t(`periods.${p}`)])) as Record<Period, string>;
 
   const { data: sellers = [], isLoading } = useQuery({
     queryKey: ["seller-kpis-detailed", period, effectiveOrgId],
@@ -53,45 +54,39 @@ export function SellerKpisCard() {
     enabled: !!user,
   });
 
-  const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(Math.round(n));
+  const fmt = (n: number) => new Intl.NumberFormat(locale).format(Math.round(n));
 
   return (
-    <Card>
+    <Card className="shadow-none">
       <CardHeader>
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5" />
-            Performance vendeurs — {PERIOD_LABELS[period]}
+          <CardTitle className="flex items-center gap-2 text-base font-bold leading-6">
+            <TrendingUp className="h-5 w-5" aria-hidden="true" />
+            {t("sellers.title", { period: periodLabels[period] })}
           </CardTitle>
-          <div className="flex gap-1 flex-wrap">
-            {(Object.keys(PERIOD_LABELS) as Period[]).map((p) => (
-              <Button key={p} size="sm" variant={period === p ? "default" : "outline"} onClick={() => setPeriod(p)} className="text-xs">
-                {PERIOD_LABELS[p]}
-              </Button>
-            ))}
-          </div>
+          <PeriodSegmented value={period} options={periodLabels} onChange={setPeriod} label={t("period")} />
         </div>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p className="text-muted-foreground text-center py-4">Chargement...</p>
+          <p role="status" className="text-muted-foreground text-center py-4">{t("loading")}</p>
         ) : sellers.length === 0 ? (
-          <p className="text-muted-foreground text-center py-4">Aucune vente sur cette période</p>
+          <p className="text-muted-foreground text-center py-4">{t("noSalesPeriod")}</p>
         ) : (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Vendeur</TableHead>
-                  <TableHead>Rôle</TableHead>
-                  <TableHead className="text-center">Ventes</TableHead>
-                  <TableHead className="text-center">Produits vendus</TableHead>
-                  <TableHead className="text-right">Montant total</TableHead>
-                  <TableHead className="text-right">Panier moyen</TableHead>
-                  <TableHead className="text-right">Prod./vente</TableHead>
-                  <TableHead className="hidden md:table-cell">Top produit</TableHead>
-                  <TableHead className="hidden lg:table-cell">Top catégorie</TableHead>
-                  <TableHead className="hidden sm:table-cell">Dernière vente</TableHead>
+                  <TableHead>{t("sellers.seller")}</TableHead>
+                  <TableHead>{t("sellers.role")}</TableHead>
+                  <TableHead className="text-center">{t("sellers.sales")}</TableHead>
+                  <TableHead className="text-center">{t("sellers.productsSold")}</TableHead>
+                  <TableHead className="text-right">{t("sellers.totalAmount")}</TableHead>
+                  <TableHead className="text-right">{t("sellers.avgBasket")}</TableHead>
+                  <TableHead className="text-right">{t("sellers.productsPerSale")}</TableHead>
+                  <TableHead className="hidden md:table-cell">{t("sellers.topProduct")}</TableHead>
+                  <TableHead className="hidden lg:table-cell">{t("sellers.topCategory")}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{t("sellers.lastSale")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -102,7 +97,7 @@ export function SellerKpisCard() {
                     <TableCell className="text-center font-bold">{s.total_sales}</TableCell>
                     <TableCell className="text-center">
                       <span className="flex items-center justify-center gap-1">
-                        <Package className="h-3 w-3 text-info" />
+                        <Package className="h-3 w-3 text-info" aria-hidden="true" />
                         {s.total_products_sold}
                       </span>
                     </TableCell>
@@ -112,7 +107,7 @@ export function SellerKpisCard() {
                     <TableCell className="hidden md:table-cell text-xs text-muted-foreground">{s.top_product_name}</TableCell>
                     <TableCell className="hidden lg:table-cell"><Badge variant="secondary" className="text-xs">{s.top_category_name}</Badge></TableCell>
                     <TableCell className="hidden sm:table-cell text-xs text-muted-foreground">
-                      {s.last_sale_at ? new Date(s.last_sale_at).toLocaleDateString("fr-FR") : "—"}
+                      {s.last_sale_at ? new Date(s.last_sale_at).toLocaleDateString(locale) : "—"}
                     </TableCell>
                   </TableRow>
                 ))}
