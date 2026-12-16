@@ -47,5 +47,38 @@
   "loyalty": {
     "earnedTitle": "Points fidélité",
     "earnedDescription": "{{points}} points crédités pour la vente {{saleNumber}}"
+  },
+  "sahel": {
+    "inCart": "{{count}} au panier",
+    "lowStock": "Plus que {{count}}",
+    "outOfStock": "Rupture",
+    "stock": "Stock : {{count}}",
+    "addProduct": "Ajouter {{name}}",
+    "categoriesLabel": "Catégories",
+    "pay": "Encaisser",
+    "payShortcut": "F2",
+    "items_one": "{{count}} article",
+    "items_other": "{{count}} articles",
+    "viewCart": "Voir le panier",
+    "lineTotal": "Total de la ligne",
+    "amountDue": "Total à payer",
+    "received": "Montant reçu",
+    "exact": "Montant exact",
+    "change": "Monnaie à rendre",
+    "missing": "Il manque",
+    "keypad": "Pavé numérique",
+    "clear": "Effacer",
+    "backspace": "Supprimer le dernier chiffre",
+    "success": {
+      "title": "Vente enregistrée",
+      "offline": "Enregistrée sur l'appareil — envoyée dès le retour du réseau",
+      "ticket": "Ticket N° {{number}}",
+      "changeGiven": "Monnaie rendue : {{amount}}",
+      "print": "Imprimer",
+      "whatsapp": "WhatsApp",
+      "newSale": "Nouvelle vente",
+      "options": "Options du ticket",
+      "sendTo": "Envoyer le ticket"
+    }
   }
 }

@@ -98,6 +98,24 @@ monogramme coloré (OM, MTN, W…) est affiché, toujours avec le libellé.
   s'affichent au-dessus de la barre.
 - **Chargement d'une page** : squelette (titre, 4 cartes, bloc) plutôt qu'un spinner.
 
+## Caisse
+
+- **Vue par défaut** : tuiles sur tablette et ordinateur (≥ 768 px), liste sur téléphone
+  (bouton « Ajouter » au pouce). Le choix du vendeur est mémorisé (`makitiplus_pos_view`).
+- **Tuile produit** : photo ou initiales (la plupart des boutiques n'ont pas de photos),
+  liseré couleur de catégorie, prix en gras, pastille « Plus que N » sous 5 unités,
+  « Rupture » désactivée, badge de quantité quand le produit est déjà au panier.
+- **Catégories** : une seule ligne de puces défilante.
+- **Panier** (≥ 1024 px, colonne fixe ; tiroir sur mobile) : ligne = nom, prix × quantité,
+  total de ligne, stepper 40 px (48 px sur mobile). Bouton « Encaisser » de 56 px avec le
+  montant et le raccourci F2.
+- **Encaissement** : total sur fond sombre, moyens de paiement en tuiles (ordre Guinée),
+  montant reçu en grand, montants rapides (dont « Montant exact »), pavé numérique sous
+  1024 px, monnaie à rendre en très grand (ou « Il manque » en orange), bouton de
+  confirmation toujours visible.
+- **Succès** : coche, numéro de ticket, total et monnaie rendue ; WhatsApp, Imprimer, SMS ;
+  « Nouvelle vente » en action principale ; réglages du ticket repliés.
+
 ## Règles
 
 - Pas de couleur codée en dur dans `src/` : la règle ESLint `no-restricted-syntax`
