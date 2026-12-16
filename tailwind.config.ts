@@ -30,10 +30,71 @@ export default {
         success: {
           DEFAULT: "hsl(var(--success))",
           foreground: "hsl(var(--success-foreground))",
+          soft: "hsl(var(--success-soft))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))",
+          soft: "hsl(var(--warning-soft))",
+        },
+        info: {
+          DEFAULT: "hsl(var(--info))",
+          foreground: "hsl(var(--info-foreground))",
+          soft: "hsl(var(--info-soft))",
         },
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
+          soft: "hsl(var(--destructive-soft))",
+        },
+        highlight: {
+          DEFAULT: "hsl(var(--highlight))",
+          foreground: "hsl(var(--highlight-foreground))",
+          soft: "hsl(var(--highlight-soft))",
+        },
+        brand: {
+          50: "hsl(var(--brand-50) / <alpha-value>)",
+          100: "hsl(var(--brand-100) / <alpha-value>)",
+          200: "hsl(var(--brand-200) / <alpha-value>)",
+          300: "hsl(var(--brand-300) / <alpha-value>)",
+          400: "hsl(var(--brand-400) / <alpha-value>)",
+          500: "hsl(var(--brand-500) / <alpha-value>)",
+          600: "hsl(var(--brand-600) / <alpha-value>)",
+          700: "hsl(var(--brand-700) / <alpha-value>)",
+          800: "hsl(var(--brand-800) / <alpha-value>)",
+          900: "hsl(var(--brand-900) / <alpha-value>)",
+          950: "hsl(var(--brand-950) / <alpha-value>)",
+        },
+        sand: {
+          50: "hsl(var(--sand-50) / <alpha-value>)",
+          100: "hsl(var(--sand-100) / <alpha-value>)",
+          200: "hsl(var(--sand-200) / <alpha-value>)",
+          300: "hsl(var(--sand-300) / <alpha-value>)",
+          400: "hsl(var(--sand-400) / <alpha-value>)",
+          500: "hsl(var(--sand-500) / <alpha-value>)",
+          600: "hsl(var(--sand-600) / <alpha-value>)",
+          700: "hsl(var(--sand-700) / <alpha-value>)",
+          800: "hsl(var(--sand-800) / <alpha-value>)",
+          900: "hsl(var(--sand-900) / <alpha-value>)",
+          950: "hsl(var(--sand-950) / <alpha-value>)",
+        },
+        pay: {
+          foreground: "hsl(var(--pay-foreground))",
+          cash: { DEFAULT: "hsl(var(--pay-cash))", soft: "hsl(var(--pay-cash-soft))" },
+          orange: { DEFAULT: "hsl(var(--pay-orange))", soft: "hsl(var(--pay-orange-soft))" },
+          mtn: { DEFAULT: "hsl(var(--pay-mtn))", soft: "hsl(var(--pay-mtn-soft))" },
+          wave: { DEFAULT: "hsl(var(--pay-wave))", soft: "hsl(var(--pay-wave-soft))" },
+          moov: { DEFAULT: "hsl(var(--pay-moov))", soft: "hsl(var(--pay-moov-soft))" },
+          mpesa: { DEFAULT: "hsl(var(--pay-mpesa))", soft: "hsl(var(--pay-mpesa-soft))" },
+          card: { DEFAULT: "hsl(var(--pay-card))", soft: "hsl(var(--pay-card-soft))" },
+          credit: { DEFAULT: "hsl(var(--pay-credit))", soft: "hsl(var(--pay-credit-soft))" },
+        },
+        chart: {
+          1: "hsl(var(--chart-1))",
+          2: "hsl(var(--chart-2))",
+          3: "hsl(var(--chart-3))",
+          muted: "hsl(var(--chart-muted))",
+          grid: "hsl(var(--chart-grid))",
         },
         muted: {
           DEFAULT: "hsl(var(--muted))",
@@ -60,6 +121,7 @@ export default {
           "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
+          muted: "hsl(var(--sidebar-muted))",
         },
       },
       borderRadius: {
@@ -68,11 +130,28 @@ export default {
         sm: "calc(var(--radius) - 4px)",
         xl: "calc(var(--radius) + 4px)",
         "2xl": "calc(var(--radius) + 8px)",
-        "3xl": "calc(var(--radius) + 16px)",
+        "3xl": "calc(var(--radius) + 14px)",
       },
       fontSize: {
         micro: "10px",
         fine: "11px",
+        // Échelle Sahel Pro : xs→display (les tailles Tailwind standard restent valides)
+        display: ["2.25rem", { lineHeight: "1.05", letterSpacing: "-0.02em", fontWeight: "800" }],
+        "amount-lg": ["2rem", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "800" }],
+      },
+      zIndex: {
+        sticky: "20",
+        sidebar: "40",
+        overlay: "50",
+        toast: "100",
+      },
+      transitionDuration: {
+        fast: "120ms",
+        base: "160ms",
+        slow: "200ms",
+      },
+      transitionTimingFunction: {
+        out: "cubic-bezier(0.2, 0.8, 0.2, 1)",
       },
       spacing: {
         'touch': '56px',
@@ -97,7 +176,7 @@ export default {
         'scroll-lg': '400px',
       },
       fontFamily: {
-        sans: ["'Plus Jakarta Sans'", "system-ui", "sans-serif"],
+        sans: ["'Plus Jakarta Sans'", "system-ui", "-apple-system", "'Segoe UI'", "Roboto", "sans-serif"],
       },
       boxShadow: {
         soft: "var(--shadow-soft)",

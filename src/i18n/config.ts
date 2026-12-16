@@ -28,6 +28,8 @@ import frBilling from "./locales/fr/billing.json";
 import enBilling from "./locales/en/billing.json";
 import frStoreComparison from "./locales/fr/storeComparison.json";
 import enStoreComparison from "./locales/en/storeComparison.json";
+import frUi from "./locales/fr/ui.json";
+import enUi from "./locales/en/ui.json";
 
 /**
  * Phase 1 (premier parcours traduit) — docs/production/I18N_MIGRATION_PLAN.md
@@ -40,8 +42,8 @@ import enStoreComparison from "./locales/en/storeComparison.json";
  */
 i18n.use(initReactI18next).init({
   resources: {
-    fr: { common: frCommon, auth: frAuth, dashboard: frDashboard, pos: frPos, pricing: frPricing, reports: frReports, products: frProducts, categories: frCategories, customers: frCustomers, suppliers: frSuppliers, cashClosing: frCashClosing, billing: frBilling, storeComparison: frStoreComparison },
-    en: { common: enCommon, auth: enAuth, dashboard: enDashboard, pos: enPos, pricing: enPricing, reports: enReports, products: enProducts, categories: enCategories, customers: enCustomers, suppliers: enSuppliers, cashClosing: enCashClosing, billing: enBilling, storeComparison: enStoreComparison },
+    fr: { common: frCommon, auth: frAuth, dashboard: frDashboard, pos: frPos, pricing: frPricing, reports: frReports, products: frProducts, categories: frCategories, customers: frCustomers, suppliers: frSuppliers, cashClosing: frCashClosing, billing: frBilling, storeComparison: frStoreComparison, ui: frUi },
+    en: { common: enCommon, auth: enAuth, dashboard: enDashboard, pos: enPos, pricing: enPricing, reports: enReports, products: enProducts, categories: enCategories, customers: enCustomers, suppliers: enSuppliers, cashClosing: enCashClosing, billing: enBilling, storeComparison: enStoreComparison, ui: enUi },
   },
   lng: "fr",
   fallbackLng: "fr",

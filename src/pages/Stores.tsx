@@ -131,22 +131,22 @@ interface CategoryConfig {
 }
 
 const STORE_CATEGORIES: CategoryConfig[] = [
-  { value: "epicerie", label: "Épicerie", icon: Salad, color: "text-green-600" },
-  { value: "alimentation_generale", label: "Alimentation générale", icon: ShoppingBag, color: "text-emerald-600" },
-  { value: "supermarche", label: "Supermarché", icon: Building2, color: "text-blue-600" },
-  { value: "boutique_vetements", label: "Boutique vêtements", icon: Shirt, color: "text-pink-600" },
-  { value: "boutique_chaussures", label: "Boutique chaussures", icon: Footprints, color: "text-orange-600" },
-  { value: "restaurant", label: "Restaurant", icon: UtensilsCrossed, color: "text-red-600" },
-  { value: "boulangerie_patisserie", label: "Boulangerie / Pâtisserie", icon: Croissant, color: "text-amber-600" },
-  { value: "pharmacie", label: "Pharmacie", icon: Pill, color: "text-teal-600" },
-  { value: "cosmetiques_beaute", label: "Cosmétiques & Beauté", icon: Sparkles, color: "text-purple-600" },
-  { value: "electronique", label: "Électronique", icon: Smartphone, color: "text-indigo-600" },
-  { value: "quincaillerie", label: "Quincaillerie", icon: Wrench, color: "text-slate-600" },
-  { value: "materiel_construction", label: "Matériel de construction", icon: HardHat, color: "text-yellow-700" },
-  { value: "station_service", label: "Station-service", icon: Fuel, color: "text-cyan-600" },
-  { value: "point_vente_telecom", label: "Point de vente telecom", icon: Phone, color: "text-violet-600" },
-  { value: "salon_coiffure", label: "Salon de coiffure", icon: Scissors, color: "text-fuchsia-600" },
-  { value: "autre", label: "Autre", icon: Package, color: "text-gray-600" },
+  { value: "epicerie", label: "Épicerie", icon: Salad, color: "text-success" },
+  { value: "alimentation_generale", label: "Alimentation générale", icon: ShoppingBag, color: "text-success" },
+  { value: "supermarche", label: "Supermarché", icon: Building2, color: "text-info" },
+  { value: "boutique_vetements", label: "Boutique vêtements", icon: Shirt, color: "text-highlight" },
+  { value: "boutique_chaussures", label: "Boutique chaussures", icon: Footprints, color: "text-warning" },
+  { value: "restaurant", label: "Restaurant", icon: UtensilsCrossed, color: "text-destructive" },
+  { value: "boulangerie_patisserie", label: "Boulangerie / Pâtisserie", icon: Croissant, color: "text-warning" },
+  { value: "pharmacie", label: "Pharmacie", icon: Pill, color: "text-success" },
+  { value: "cosmetiques_beaute", label: "Cosmétiques & Beauté", icon: Sparkles, color: "text-highlight" },
+  { value: "electronique", label: "Électronique", icon: Smartphone, color: "text-info" },
+  { value: "quincaillerie", label: "Quincaillerie", icon: Wrench, color: "text-muted-foreground" },
+  { value: "materiel_construction", label: "Matériel de construction", icon: HardHat, color: "text-warning" },
+  { value: "station_service", label: "Station-service", icon: Fuel, color: "text-info" },
+  { value: "point_vente_telecom", label: "Point de vente telecom", icon: Phone, color: "text-highlight" },
+  { value: "salon_coiffure", label: "Salon de coiffure", icon: Scissors, color: "text-highlight" },
+  { value: "autre", label: "Autre", icon: Package, color: "text-muted-foreground" },
 ];
 
 const getCategoryConfig = (value: StoreCategory | null): CategoryConfig => {

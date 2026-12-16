@@ -70,17 +70,17 @@ import { reportError } from "@/lib/sentry";
  type PaymentMethod = Database["public"]["Enums"]["payment_method"];
  
  const EXPENSE_CATEGORIES = [
-   { value: "loyer", label: "Loyer", icon: Home, color: "bg-blue-100 text-blue-800" },
-   { value: "electricite", label: "Électricité", icon: Zap, color: "bg-yellow-100 text-yellow-800" },
-   { value: "eau", label: "Eau", icon: Droplets, color: "bg-cyan-100 text-cyan-800" },
-   { value: "internet", label: "Internet", icon: Globe, color: "bg-purple-100 text-purple-800" },
-   { value: "telephone", label: "Téléphone", icon: Phone, color: "bg-indigo-100 text-indigo-800" },
-   { value: "achats", label: "Achats/Stock", icon: CartIcon, color: "bg-green-100 text-green-800" },
-   { value: "transport", label: "Transport", icon: Car, color: "bg-orange-100 text-orange-800" },
-   { value: "salaires", label: "Salaires", icon: Users, color: "bg-pink-100 text-pink-800" },
-   { value: "maintenance", label: "Maintenance", icon: Wrench, color: "bg-gray-100 text-gray-800" },
-   { value: "taxes", label: "Taxes/Impôts", icon: ClipboardList, color: "bg-red-100 text-red-800" },
-   { value: "autre", label: "Autre", icon: Package, color: "bg-slate-100 text-slate-800" },
+   { value: "loyer", label: "Loyer", icon: Home, color: "bg-info-soft text-info" },
+   { value: "electricite", label: "Électricité", icon: Zap, color: "bg-warning-soft text-warning" },
+   { value: "eau", label: "Eau", icon: Droplets, color: "bg-info-soft text-info" },
+   { value: "internet", label: "Internet", icon: Globe, color: "bg-highlight-soft text-highlight" },
+   { value: "telephone", label: "Téléphone", icon: Phone, color: "bg-info-soft text-info" },
+   { value: "achats", label: "Achats/Stock", icon: CartIcon, color: "bg-success-soft text-success" },
+   { value: "transport", label: "Transport", icon: Car, color: "bg-warning-soft text-warning" },
+   { value: "salaires", label: "Salaires", icon: Users, color: "bg-highlight-soft text-highlight" },
+   { value: "maintenance", label: "Maintenance", icon: Wrench, color: "bg-muted text-foreground" },
+   { value: "taxes", label: "Taxes/Impôts", icon: ClipboardList, color: "bg-destructive-soft text-destructive" },
+   { value: "autre", label: "Autre", icon: Package, color: "bg-muted text-foreground" },
  ];
  
  const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
@@ -298,7 +298,7 @@ const Expenses = () => {
      return EXPENSE_CATEGORIES.find((c) => c.value === categoryValue) || {
        value: categoryValue,
        label: categoryValue,
-       color: "bg-slate-100 text-slate-800",
+       color: "bg-muted text-foreground",
      };
    };
  

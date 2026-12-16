@@ -62,17 +62,17 @@ export function EnhancedDashboardStats() {
   const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(Math.round(n));
 
   const kpis = [
-    { label: "Montant ventes", value: stats?.total_sales_amount ?? 0, fmt: "num", icon: ShoppingCart, color: "text-green-600" },
+    { label: "Montant ventes", value: stats?.total_sales_amount ?? 0, fmt: "num", icon: ShoppingCart, color: "text-success" },
     { label: "Transactions", value: stats?.total_transactions ?? 0, fmt: "int", icon: TrendingUp, color: "text-primary" },
-    { label: "Produits vendus", value: stats?.total_products_sold ?? 0, fmt: "int", icon: Package, color: "text-blue-600" },
-    { label: "Panier moyen", value: stats?.avg_basket ?? 0, fmt: "num", icon: DollarSign, color: "text-purple-600" },
-    { label: "Produits/vente", value: stats?.avg_products_per_sale ?? 0, fmt: "dec", icon: Percent, color: "text-indigo-600" },
-    { label: "Ventes cash", value: stats?.cash_amount ?? 0, fmt: "num", icon: Banknote, color: "text-emerald-600", sub: `${stats?.cash_count ?? 0} transactions` },
-    { label: "Mobile money", value: stats?.mobile_money_amount ?? 0, fmt: "num", icon: Smartphone, color: "text-orange-600", sub: `${stats?.mobile_money_count ?? 0} transactions` },
-    { label: "Ventes crédit", value: stats?.credit_amount ?? 0, fmt: "num", icon: CreditCard, color: "text-red-600", sub: `${stats?.credit_count ?? 0} ventes` },
-    { label: "Marge brute", value: stats?.gross_margin ?? 0, fmt: "num", icon: DollarSign, color: "text-emerald-600" },
-    { label: "Clients servis", value: stats?.customers_served ?? 0, fmt: "int", icon: Users, color: "text-cyan-600" },
-    { label: "Stock faible", value: stats?.low_stock_count ?? 0, fmt: "int", icon: AlertTriangle, color: "text-amber-600" },
+    { label: "Produits vendus", value: stats?.total_products_sold ?? 0, fmt: "int", icon: Package, color: "text-info" },
+    { label: "Panier moyen", value: stats?.avg_basket ?? 0, fmt: "num", icon: DollarSign, color: "text-highlight" },
+    { label: "Produits/vente", value: stats?.avg_products_per_sale ?? 0, fmt: "dec", icon: Percent, color: "text-info" },
+    { label: "Ventes cash", value: stats?.cash_amount ?? 0, fmt: "num", icon: Banknote, color: "text-success", sub: `${stats?.cash_count ?? 0} transactions` },
+    { label: "Mobile money", value: stats?.mobile_money_amount ?? 0, fmt: "num", icon: Smartphone, color: "text-warning", sub: `${stats?.mobile_money_count ?? 0} transactions` },
+    { label: "Ventes crédit", value: stats?.credit_amount ?? 0, fmt: "num", icon: CreditCard, color: "text-destructive", sub: `${stats?.credit_count ?? 0} ventes` },
+    { label: "Marge brute", value: stats?.gross_margin ?? 0, fmt: "num", icon: DollarSign, color: "text-success" },
+    { label: "Clients servis", value: stats?.customers_served ?? 0, fmt: "int", icon: Users, color: "text-info" },
+    { label: "Stock faible", value: stats?.low_stock_count ?? 0, fmt: "int", icon: AlertTriangle, color: "text-warning" },
     { label: "Ruptures", value: stats?.out_of_stock_count ?? 0, fmt: "int", icon: AlertTriangle, color: "text-destructive" },
   ];
 

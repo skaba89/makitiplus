@@ -85,10 +85,10 @@ export const OfflineIndicator = () => {
             className={cn(
               "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium transition-all",
               isOnline
-                ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                ? "bg-success-soft text-success"
                 : severity === "old"
-                  ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
-                  : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                  ? "bg-destructive-soft text-destructive"
+                  : "bg-destructive-soft text-destructive"
             )}
           >
             {isOnline ? (
@@ -102,11 +102,11 @@ export const OfflineIndicator = () => {
             {!isOnline && severity !== "fresh" && (
               <AlertTriangle className={cn(
                 "h-3 w-3",
-                severity === "old" ? "text-red-500" : "text-yellow-500"
+                severity === "old" ? "text-destructive" : "text-warning"
               )} />
             )}
             {pendingCount > 0 && (
-              <span className="ml-1 bg-yellow-500 text-white rounded-full px-1.5 py-0.5 text-micro font-bold">
+              <span className="ml-1 bg-warning text-warning-foreground rounded-full px-1.5 py-0.5 text-micro font-bold">
                 {pendingCount}
               </span>
             )}
@@ -128,7 +128,7 @@ export const OfflineIndicator = () => {
         <Button
           variant="outline"
           size="sm"
-          className="h-7 px-2 text-xs gap-1 text-orange-600 border-orange-300 hover:bg-orange-50 dark:text-orange-400 dark:border-orange-700 dark:hover:bg-orange-950"
+          className="h-7 px-2 text-xs gap-1 text-warning border-warning/30 hover:bg-warning-soft"
           onClick={retryFailed}
           disabled={isSyncing}
         >
@@ -167,44 +167,44 @@ export const OfflineBanner = () => {
     <div role="alert" aria-live="assertive" className={cn(
       "border-b px-4 py-2 flex items-center justify-center gap-2 text-sm",
       severity === "old"
-        ? "bg-orange-500/10 border-orange-500/20"
-        : "bg-yellow-500/10 border-yellow-500/20"
+        ? "bg-warning/10 border-warning/20"
+        : "bg-warning/10 border-warning/20"
     )}>
       <CloudOff className={cn(
         "h-4 w-4",
         severity === "old"
-          ? "text-orange-600 dark:text-orange-400"
-          : "text-yellow-600 dark:text-yellow-400"
+          ? "text-warning"
+          : "text-warning"
       )} />
       <span className={cn(
         "font-medium",
         severity === "old"
-          ? "text-orange-700 dark:text-orange-300"
-          : "text-yellow-700 dark:text-yellow-300"
+          ? "text-warning"
+          : "text-warning"
       )}>
         Mode hors-ligne
       </span>
       {pendingCount > 0 && (
         <span className={cn(
           severity === "old"
-            ? "text-orange-600 dark:text-orange-400"
-            : "text-yellow-600 dark:text-yellow-400"
+            ? "text-warning"
+            : "text-warning"
         )}>
           — {pendingCount} modification(s) en attente
         </span>
       )}
       {failedCount > 0 && (
-        <span className="text-red-600 dark:text-red-400 font-medium ml-1">
+        <span className="text-destructive font-medium ml-1">
           — {failedCount} échouée(s)
         </span>
       )}
       {severity === "old" && ageText && (
-        <span className="text-orange-600 dark:text-orange-400 font-medium ml-1">
+        <span className="text-warning font-medium ml-1">
           — ⚠ {ageText}
         </span>
       )}
       {severity === "stale" && ageText && (
-        <span className="text-yellow-600 dark:text-yellow-400 ml-1">
+        <span className="text-warning ml-1">
           — {ageText}
         </span>
       )}

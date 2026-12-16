@@ -67,7 +67,7 @@ export default function DiagnosticStores() {
       <div className="min-h-screen flex items-center justify-center">
         <Card className="max-w-md">
           <CardContent className="pt-6 text-center">
-            <AlertTriangle className="h-12 w-12 text-yellow-500 mx-auto mb-4" />
+            <AlertTriangle className="h-12 w-12 text-warning mx-auto mb-4" />
             <h2 className="text-xl font-bold mb-2">Connexion requise</h2>
             <p className="text-muted-foreground mb-4">
               Tu dois être connecté pour accéder au diagnostic des stores.
@@ -82,7 +82,7 @@ export default function DiagnosticStores() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4">
+    <div className="min-h-screen bg-muted py-8 px-4">
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -146,16 +146,16 @@ export default function DiagnosticStores() {
 
         {/* Erreurs éventuelles */}
         {(data?.orgsError || data?.storesError) && (
-          <Card className="mb-6 border-red-500">
+          <Card className="mb-6 border-destructive">
             <CardHeader>
-              <CardTitle className="text-lg text-red-700">Erreurs RLS détectées</CardTitle>
+              <CardTitle className="text-lg text-destructive">Erreurs RLS détectées</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {data?.orgsError && (
-                <p className="text-sm text-red-700">organizations: {data.orgsError}</p>
+                <p className="text-sm text-destructive">organizations: {data.orgsError}</p>
               )}
               {data?.storesError && (
-                <p className="text-sm text-red-700">stores: {data.storesError}</p>
+                <p className="text-sm text-destructive">stores: {data.storesError}</p>
               )}
             </CardContent>
           </Card>
@@ -258,14 +258,14 @@ export default function DiagnosticStores() {
         </Card>
 
         {/* Diagnostic conclusion */}
-        <Card className={`border-2 ${data?.stores?.length && data?.stores?.length > 0 ? "border-green-500" : "border-red-500"}`}>
+        <Card className={`border-2 ${data?.stores?.length && data?.stores?.length > 0 ? "border-success" : "border-destructive"}`}>
           <CardHeader>
             <CardTitle className="text-lg">Conclusion du diagnostic</CardTitle>
           </CardHeader>
           <CardContent>
             {data?.stores?.length === 0 ? (
               <div className="space-y-2">
-                <p className="text-red-700 font-medium">❌ Aucun store visible par l'utilisateur</p>
+                <p className="text-destructive font-medium">❌ Aucun store visible par l'utilisateur</p>
                 <p className="text-sm text-muted-foreground">
                   Causes possibles :
                 </p>
@@ -277,7 +277,7 @@ export default function DiagnosticStores() {
                 <p className="text-sm mt-3">
                   <strong>Action :</strong> exécute ce script SQL dans Supabase SQL Editor pour vérifier :
                 </p>
-                <pre className="bg-slate-900 text-slate-100 p-3 rounded text-xs mt-2 overflow-x-auto">
+                <pre className="bg-foreground text-background p-3 rounded text-xs mt-2 overflow-x-auto">
 {`SELECT s.id, s.name, s.organization_id, o.name as org_name
 FROM public.stores s
 LEFT JOIN public.organizations o ON o.id = s.organization_id;
@@ -286,7 +286,7 @@ LEFT JOIN public.organizations o ON o.id = s.organization_id;
               </div>
             ) : (
               <div className="space-y-2">
-                <p className="text-green-700 font-medium">
+                <p className="text-success font-medium">
                   ✅ {data?.stores?.length} store(s) visible(s) par l'utilisateur
                 </p>
                 <p className="text-sm text-muted-foreground">

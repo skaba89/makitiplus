@@ -178,14 +178,14 @@ function PlanCard({ plan, highlight, isCurrent, onSelect }: PlanCardProps) {
   ];
 
   return (
-    <Card className={`relative flex flex-col min-w-0 rounded-2xl ${isPopular ? "border-primary shadow-lg" : ""} ${isEnterprise ? "border-amber-400" : ""}`}>
+    <Card className={`relative flex flex-col min-w-0 rounded-2xl ${isPopular ? "border-primary shadow-lg" : ""} ${isEnterprise ? "border-warning" : ""}`}>
       {isPopular && (
         <Badge className="absolute -top-3 left-1/2 -translate-x-1/2" variant="default">
           {t("popular")}
         </Badge>
       )}
       {isEnterprise && (
-        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-800 text-white">
+        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-warning text-warning-foreground">
           {t("premium")}
         </Badge>
       )}
@@ -220,7 +220,7 @@ function PlanCard({ plan, highlight, isCurrent, onSelect }: PlanCardProps) {
           {features.map((feature) => (
             <li key={feature.label} className="flex items-start gap-2 text-sm leading-relaxed">
               {feature.included ? (
-                <Check className="h-4 w-4 text-green-500 shrink-0" />
+                <Check className="h-4 w-4 text-success shrink-0" />
               ) : (
                 <X className="h-4 w-4 text-muted-foreground/40 shrink-0" />
               )}

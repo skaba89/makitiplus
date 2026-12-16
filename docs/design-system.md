@@ -1,0 +1,107 @@
+# Design system MakitiPlus — « Sahel Pro »
+
+Interface sobre, dense et rapide, avec une chaleur africaine dans les détails
+(neutres sable, accent terre cuite), jamais dans le folklore.
+
+**Principes**
+
+1. **La vitesse d'abord** : une vente en 3 taps (scanner → Encaisser → Valider).
+2. **Lisible en plein soleil** : contraste AA minimum, AAA sur les montants ; mode « plein soleil » optionnel.
+3. **Confiance financière** : chiffres tabulaires, montants alignés à droite, statuts toujours libellés.
+4. **Un seul système** : chaque écran est construit avec les primitives de `src/components/shared/`.
+
+## Tokens
+
+Définis dans `src/index.css` (triplets HSL), exposés par `tailwind.config.ts`.
+On n'écrit **jamais** de couleur de palette Tailwind (`bg-green-500`, `text-red-600`…)
+ni de hex dans un `.tsx` : on utilise un token sémantique.
+
+| Rôle | Classe | Usage |
+|---|---|---|
+| Fond de page | `bg-background` | Sable 50 (clair), vert nuit (sombre) |
+| Surface | `bg-card`, `border-border` | Cartes, tableaux, panneaux |
+| Texte | `text-foreground`, `text-muted-foreground` | Le second reste ≥ 4,5:1 |
+| Marque | `bg-primary`, `text-primary`, `ring-ring` | Action principale, sélection. Surchargé par le branding boutique |
+| Marque douce | `bg-secondary text-secondary-foreground` | Puces actives, états sélectionnés calmes |
+| Survol | `bg-accent` | Survol des listes et menus |
+| Mise en avant | `bg-highlight`, `bg-highlight-soft text-highlight` | Terre cuite, **avec parcimonie** (onboarding, nouveauté) |
+| Succès / alerte / danger / info | `bg-success`, `bg-warning-soft text-warning`, `text-destructive`, `bg-info-soft text-info` | Toujours accompagnés d'un libellé |
+| Paiements | `bg-pay-<moyen>`, `bg-pay-<moyen>-soft text-pay-<moyen>`, `text-pay-foreground` | `cash`, `orange`, `mtn`, `wave`, `moov`, `mpesa`, `card`, `credit` |
+| Graphiques | `chart-1…3`, `chart-muted`, `chart-grid` | 3 séries max par graphique |
+| Échelles | `brand-50…950`, `sand-50…950` | Illustrations et cas particuliers uniquement |
+
+**Forme** — rayon de base 10 px (`rounded-lg`), `rounded-md` 8, `rounded-sm` 6, `rounded-xl` 14 ;
+bordures 1 px plutôt qu'ombres ; `shadow-soft` seulement pour les éléments flottants.
+Grille d'espacement de 4 px (classes Tailwind standard).
+
+**Typographie** — Plus Jakarta Sans variable, auto-hébergée (`public/fonts`, 27 Ko,
+compatible CSP `font-src 'self'`). Tailles : `text-xs` 12 · `text-sm` 14 · `text-base` 16 ·
+`text-xl` 20 · `text-amount-lg` 32 · `text-display` 36. Tous les montants et quantités en
+`tabular-nums` (géré par `<Money>` et `DataTable`).
+
+**Mouvement** — `duration-fast` 120 ms, `duration-base` 160 ms, `duration-slow` 200 ms,
+`ease-out`. `prefers-reduced-motion` coupe toutes les animations (règle globale).
+
+**Z-index** — `z-sticky` 20, `z-sidebar` 40, `z-overlay` 50, `z-toast` 100.
+
+### Modes
+
+- **Clair / sombre** : classe `.dark` sur `<html>` (réglage « Mode d'affichage »).
+- **Plein soleil** : classe `.hc` (Paramètres › Style › Avancé). Réglage propre à l'appareil
+  (`localStorage`), appliqué avant le premier rendu (`src/lib/contrastMode.ts`).
+- **Branding boutique** : `ThemeContext` pose en inline `--primary`, `--secondary`, `--accent`,
+  `--success` **seulement si la boutique a personnalisé la couleur**. Les valeurs par défaut
+  historiques (dont l'orange `16 80% 50%` posé par la base) laissent les tokens Sahel Pro
+  s'appliquer. Sur la sidebar (toujours sombre), la couleur de marque est éclaircie
+  (`sidebarAccentFor`) pour rester lisible.
+
+## Primitives (`@/components/shared`)
+
+| Composant | Quand l'utiliser |
+|---|---|
+| `PageHeader` | En-tête de chaque page : titre, description, actions (la principale en dernier), fil d'Ariane |
+| `StatCard` / `KpiCard` | Indicateur : valeur, variation vs période (`inverse` pour dépenses/ruptures), sparkline |
+| `Money` / `MoneyText` | **Tout montant affiché.** Devise plus petite et atténuée, `compact` pour 1,2 M, `tone="auto"` pour les soldes |
+| `StatusBadge` | Statut métier (payé, en retard, épuisé, en file d'attente…) — libellé obligatoire |
+| `PaymentMethodBadge` / `PaymentMethodMark` | Moyen de paiement : pastille de couleur + libellé |
+| `EmptyState` | Liste vide : ce qui manque + l'action qui le résout |
+| `DataTable` | Toute liste métier : tri, recherche, pagination (locale ou serveur), densité, cartes sur mobile |
+| `FilterBar` | Recherche + filtres au-dessus d'une liste (inclus dans `DataTable`) |
+| `ConfirmDialog` | Action irréversible ; le bouton nomme l'action (« Supprimer le produit ») |
+| `SectionCard` | Bloc de contenu titré d'une page |
+
+### Moyens de paiement
+
+Ordre d'affichage (`PAYMENT_METHOD_ORDER`) adapté à la Guinée : Espèces, Orange Money,
+MTN MoMo, Wave, Moov, M-Pesa, Carte, puis **Crédit en dernier** (il engage la boutique et
+exige un client). Le filtre par pays (`src/utils/currencies.ts`) décide lesquels s'affichent.
+
+**Logos officiels** : MakitiPlus ne redessine aucune marque. Pour afficher un logo
+d'opérateur, déposer le fichier du kit marchand dans `public/payment-logos/` et le déclarer
+dans `PAYMENT_LOGOS` (`src/components/shared/payment-methods.ts`). À défaut, un
+monogramme coloré (OM, MTN, W…) est affiché, toujours avec le libellé.
+
+## Règles
+
+- Pas de couleur codée en dur dans `src/` : la règle ESLint `no-restricted-syntax`
+  (`eslint.config.js`) refuse les classes de palette (`bg-red-500`, `hover:text-emerald-600`…)
+  et les hex dans les classes (`bg-[#047857]`). Correspondance utilisée pour la migration :
+
+  | Ancienne famille | Token |
+  |---|---|
+  | green, emerald, teal, lime | `success` (ou `primary` pour la marque) |
+  | red, rose | `destructive` |
+  | amber, yellow, orange | `warning` |
+  | blue, sky, indigo, cyan | `info` |
+  | purple, violet, fuchsia, pink | `highlight` |
+  | gray, slate, zinc, stone | `muted`, `muted-foreground`, `foreground`, `border` |
+
+  Teintes 50–200 en fond → `-soft` ; texte sur fond plein → `-foreground` ; plus de
+  variantes `dark:` : les tokens changent eux-mêmes en mode sombre et plein soleil.
+- Exceptions légitimes, hors classes : couleurs de catégories choisies par l'utilisateur
+  (`src/constants/colors.ts`), vert WhatsApp, et documents imprimés / PDF (pas de
+  variables CSS hors du DOM de l'app) qui utilisent l'émeraude `#047857`.
+- Cibles tactiles ≥ 48 px sur les écrans de vente ; focus visible partout.
+- Icônes : lucide-react uniquement, 16 / 20 / 24 px.
+- Aucun texte en dur dans les nouvelles primitives : namespace i18n `ui`.
+- Hors ligne : bannière calme (ton `warning`), jamais alarmante.

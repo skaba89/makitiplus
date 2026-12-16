@@ -371,8 +371,8 @@ export default function Billing() {
 
           {/* Subscription Status Warnings */}
           {subscription?.status === "trialing" && (
-            <div className="flex items-center gap-2 p-3 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200">
-              <Clock className="h-5 w-5 text-blue-500 shrink-0" />
+            <div className="flex items-center gap-2 p-3 bg-info-soft rounded-lg border border-info/30">
+              <Clock className="h-5 w-5 text-info shrink-0" />
               <div className="text-sm">
                 <p className="font-medium">{t("currentPlan.trialWarningTitle")}</p>
                 <p className="text-muted-foreground">
@@ -389,8 +389,8 @@ export default function Billing() {
           )}
 
           {subscription?.status === "grace_period" && (
-            <div className="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200">
-              <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
+            <div className="flex items-center gap-2 p-3 bg-warning-soft rounded-lg border border-warning/30">
+              <AlertTriangle className="h-5 w-5 text-warning shrink-0" />
               <div className="text-sm">
                 <p className="font-medium">{t("currentPlan.graceWarningTitle")}</p>
                 <p className="text-muted-foreground">
@@ -405,7 +405,7 @@ export default function Billing() {
           )}
 
           {subscription?.status === "read_only" && (
-            <div className="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-950/20 rounded-lg border border-red-200">
+            <div className="flex items-center gap-2 p-3 bg-destructive-soft rounded-lg border border-destructive/30">
               <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
               <div className="text-sm">
                 <p className="font-medium">{t("currentPlan.readOnlyWarningTitle")}</p>
@@ -418,8 +418,8 @@ export default function Billing() {
 
           {/* Enterprise plan active indicator */}
           {planId === "enterprise" && subscription?.status === "active" && (
-            <div className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200">
-              <CheckCircle className="h-5 w-5 text-green-500 shrink-0" />
+            <div className="flex items-center gap-2 p-3 bg-success-soft rounded-lg border border-success/30">
+              <CheckCircle className="h-5 w-5 text-success shrink-0" />
               <div className="text-sm">
                 <p className="font-medium">{t("currentPlan.enterpriseActiveTitle")}</p>
                 <p className="text-muted-foreground">
@@ -449,34 +449,34 @@ export default function Billing() {
       {/* ─── Tenant Admin: Payment Info Card ─────────────────────── */}
       {/* Admin can see how to pay, but CANNOT change the plan directly */}
       {isTenantAdmin && !isPlatformSuperAdmin && (
-        <Card className="border-blue-200 bg-blue-50/50 dark:bg-blue-950/20">
+        <Card className="border-info/30 bg-info-soft">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-blue-700 dark:text-blue-400">
+            <CardTitle className="flex items-center gap-2 text-info">
               <Phone className="h-5 w-5" />
               {t("tenantAdminPayment.cardTitle")}
             </CardTitle>
-            <CardDescription className="text-blue-600/70 dark:text-blue-400/70">
+            <CardDescription className="text-info/70">
               {t("tenantAdminPayment.description")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="space-y-2">
               <div className="flex items-center gap-2 p-2 rounded bg-background">
-                <Phone className="h-4 w-4 text-green-600 shrink-0" />
+                <Phone className="h-4 w-4 text-success shrink-0" />
                 <div>
                   <span className="font-medium">{t("tenantAdminPayment.mobileMoneyLabel")}</span>
                   <p className="text-xs text-muted-foreground">{t("tenantAdminPayment.mobileMoneyDescription")}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2 p-2 rounded bg-background">
-                <Banknote className="h-4 w-4 text-amber-600 shrink-0" />
+                <Banknote className="h-4 w-4 text-warning shrink-0" />
                 <div>
                   <span className="font-medium">{t("tenantAdminPayment.cashLabel")}</span>
                   <p className="text-xs text-muted-foreground">{t("tenantAdminPayment.cashDescription")}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2 p-2 rounded bg-background">
-                <CreditCard className="h-4 w-4 text-blue-600 shrink-0" />
+                <CreditCard className="h-4 w-4 text-info shrink-0" />
                 <div>
                   <span className="font-medium">{t("tenantAdminPayment.bankTransferLabel")}</span>
                   <p className="text-xs text-muted-foreground">{t("tenantAdminPayment.bankTransferDescription")}</p>
@@ -508,21 +508,21 @@ export default function Billing() {
       {/* ─── Super Admin: Manual Plan Change Card ────────────────── */}
       {/* Only super_admin can see and use manual plan change controls */}
       {isPlatformSuperAdmin && (
-        <Card className="border-purple-200 bg-purple-50/50 dark:bg-purple-950/20">
+        <Card className="border-highlight/30 bg-highlight-soft">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-purple-700 dark:text-purple-400">
+            <CardTitle className="flex items-center gap-2 text-highlight">
               <Shield className="h-5 w-5" />
               {t("superAdmin.cardTitle")}
             </CardTitle>
-            <CardDescription className="text-purple-600/70 dark:text-purple-400/70">
+            <CardDescription className="text-highlight/70">
               {t("superAdmin.description")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {/* Sélecteur d'organisation cible (super_admin) */}
-            <div className="space-y-3 p-4 bg-background border-2 border-purple-200 rounded-lg">
+            <div className="space-y-3 p-4 bg-background border-2 border-highlight/30 rounded-lg">
               <div className="flex items-center gap-2">
-                <Building2 className="h-4 w-4 text-purple-600" />
+                <Building2 className="h-4 w-4 text-highlight" />
                 <label className="text-sm font-medium">{t("superAdmin.targetOrgLabel")}</label>
               </div>
               <Select value={effectiveTargetOrgId ?? undefined} onValueChange={setTargetOrgId}>
@@ -533,7 +533,7 @@ export default function Billing() {
                   {allOrgs.map((org) => (
                     <SelectItem key={org.id} value={org.id}>
                       <span className="flex items-center gap-2">
-                        <Store className="h-3 w-3 text-purple-500" />
+                        <Store className="h-3 w-3 text-highlight" />
                         <span className="font-medium">{org.name}</span>
                         <Badge variant="outline" className="text-xs ml-1 capitalize">
                           {org.plan_id}
@@ -551,7 +551,7 @@ export default function Billing() {
                 const selectedOrg = allOrgs.find((o) => o.id === effectiveTargetOrgId);
                 if (!selectedOrg) return null;
                 return (
-                  <div className="mt-2 p-3 bg-purple-50/50 dark:bg-purple-950/20 rounded-md border border-purple-100">
+                  <div className="mt-2 p-3 bg-highlight-soft rounded-md border border-highlight/30">
                     <div className="flex flex-wrap items-center gap-3 text-sm">
                       <span className="font-medium">{selectedOrg.name}</span>
                       <Badge variant="outline" className="capitalize">{selectedOrg.plan_id}</Badge>
@@ -590,7 +590,7 @@ export default function Billing() {
               </div>
               <Dialog open={changeDialogOpen} onOpenChange={setChangeDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button variant="outline" className="border-purple-300 hover:bg-purple-100">
+                  <Button variant="outline" className="border-highlight/30 hover:bg-highlight-soft">
                     <CreditCard className="h-4 w-4 mr-2" />
                     {t("superAdmin.changePlanButton")}
                   </Button>
@@ -665,7 +665,7 @@ export default function Billing() {
                   </div>
                   <DialogFooter>
                     <Button variant="outline" onClick={() => setChangeDialogOpen(false)}>{t("superAdmin.cancelButton")}</Button>
-                    <Button onClick={handleManualPlanChange} disabled={!selectedPlan || isChangingPlan} className="bg-purple-600 hover:bg-purple-700">
+                    <Button onClick={handleManualPlanChange} disabled={!selectedPlan || isChangingPlan} className="bg-highlight hover:bg-highlight/90">
                       {isChangingPlan ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle className="h-4 w-4 mr-2" />}
                       {t("superAdmin.confirmButton")}
                     </Button>
@@ -858,13 +858,13 @@ function UsageBar({ label, limitType }: { label: string; limitType: LimitType })
     <div className="space-y-1">
       <div className="flex justify-between text-sm">
         <span>{label}</span>
-        <span className={isAtLimit ? "text-destructive font-medium" : isNearLimit ? "text-amber-500" : "text-muted-foreground"}>
+        <span className={isAtLimit ? "text-destructive font-medium" : isNearLimit ? "text-warning" : "text-muted-foreground"}>
           {formatLimit(limitCheck.current_count, limitCheck.limit_value)}
         </span>
       </div>
       <Progress
         value={percentage}
-        className={`h-2 ${isAtLimit ? "[&>div]:bg-destructive" : isNearLimit ? "[&>div]:bg-amber-500" : ""}`}
+        className={`h-2 ${isAtLimit ? "[&>div]:bg-destructive" : isNearLimit ? "[&>div]:bg-warning" : ""}`}
       />
     </div>
   );
@@ -892,7 +892,7 @@ function PlanFeatureRow({
           <td key={plan.id} className="text-center py-2 px-2">
             {typeof value === "boolean" ? (
               value ? (
-                <CheckCircle className="h-4 w-4 text-green-500 mx-auto" />
+                <CheckCircle className="h-4 w-4 text-success mx-auto" />
               ) : (
                 <span className="text-muted-foreground/40">—</span>
               )

@@ -1,4 +1,4 @@
-import { readableThemeForeground } from "@/lib/themeContrast";
+import { isCustomThemeColor, readableThemeForeground, sidebarAccentFor } from "@/lib/themeContrast";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
 import { createContext, useContext, useLayoutEffect, useRef, useState, ReactNode, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -162,34 +162,54 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
     if (!settings) return;
 
-    const primary = settings.primary_color || DEFAULT_COLORS.primary;
-    const secondary = settings.secondary_color || DEFAULT_COLORS.secondary;
-    const accent = settings.accent_color || DEFAULT_COLORS.accent;
-    const success = settings.success_color || DEFAULT_COLORS.success;
+    // Seules les couleurs réellement personnalisées sont posées en inline :
+    // les valeurs par défaut laissent les tokens Sahel Pro gérer clair/sombre/plein soleil.
+    const custom = {
+      primary: isCustomThemeColor("primary", settings.primary_color) ? settings.primary_color : null,
+      secondary: isCustomThemeColor("secondary", settings.secondary_color) ? settings.secondary_color : null,
+      accent: isCustomThemeColor("accent", settings.accent_color) ? settings.accent_color : null,
+      success: isCustomThemeColor("success", settings.success_color) ? settings.success_color : null,
+    };
+    const setPair = (name: string, value: string | null) => {
+      if (value) {
+        root.style.setProperty(`--${name}`, value);
+        root.style.setProperty(`--${name}-foreground`, readableThemeForeground(value));
+      } else {
+        root.style.removeProperty(`--${name}`);
+        root.style.removeProperty(`--${name}-foreground`);
+      }
+    };
+    setPair("primary", custom.primary);
+    setPair("secondary", custom.secondary);
+    setPair("accent", custom.accent);
+    setPair("success", custom.success);
+    if (custom.primary) {
+      const sidebarPrimary = sidebarAccentFor(custom.primary);
+      root.style.setProperty("--ring", custom.primary);
+      root.style.setProperty("--sidebar-primary", sidebarPrimary);
+      root.style.setProperty("--sidebar-primary-foreground", readableThemeForeground(sidebarPrimary));
+    } else {
+      root.style.removeProperty("--ring");
+      root.style.removeProperty("--sidebar-primary");
+      root.style.removeProperty("--sidebar-primary-foreground");
+    }
+    const primary = custom.primary || DEFAULT_COLORS.primary;
+    const secondary = custom.secondary || DEFAULT_COLORS.secondary;
 
-    // Apply light mode variables
-    root.style.setProperty("--primary", primary);
-    root.style.setProperty("--primary-foreground", readableThemeForeground(primary));
-    root.style.setProperty("--secondary", secondary);
-    root.style.setProperty("--secondary-foreground", readableThemeForeground(secondary));
-    root.style.setProperty("--accent", accent);
-    root.style.setProperty("--accent-foreground", readableThemeForeground(accent));
-    root.style.setProperty("--success", success);
-    root.style.setProperty("--success-foreground", readableThemeForeground(success));
-    root.style.setProperty("--ring", primary);
-    root.style.setProperty("--sidebar-primary", primary);
-    root.style.setProperty("--sidebar-primary-foreground", readableThemeForeground(primary));
-
-    // Update gradients
-    const primaryHsl = primary;
-    root.style.setProperty(
-      "--gradient-hero",
-      `linear-gradient(135deg, hsl(${primaryHsl}) 0%, hsl(${secondary}) 100%)`
-    );
-    root.style.setProperty(
-      "--shadow-glow",
-      `0 0 40px -8px hsl(${primaryHsl} / 0.3)`
-    );
+    // Update gradients (uniquement pour une couleur de marque personnalisée)
+    if (custom.primary) {
+      root.style.setProperty(
+        "--gradient-hero",
+        `linear-gradient(135deg, hsl(${primary}) 0%, hsl(${secondary}) 100%)`
+      );
+      root.style.setProperty(
+        "--shadow-glow",
+        `0 0 0 4px hsl(${primary} / 0.15)`
+      );
+    } else {
+      root.style.removeProperty("--gradient-hero");
+      root.style.removeProperty("--shadow-glow");
+    }
 
     restoreHead.current?.();
     const previousTitle = document.title;

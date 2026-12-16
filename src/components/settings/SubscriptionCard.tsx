@@ -9,9 +9,9 @@ import { reportError } from "@/lib/sentry";
 import { useToast } from "@/hooks/use-toast";
 
 const PLAN_LABELS: Record<string, { label: string; color: string }> = {
-  starter: { label: "Starter", color: "bg-gray-100 text-gray-700" },
-  croissance: { label: "Croissance", color: "bg-blue-100 text-blue-700" },
-  enterprise: { label: "Enterprise", color: "bg-purple-100 text-purple-700" },
+  starter: { label: "Starter", color: "bg-muted text-foreground" },
+  croissance: { label: "Croissance", color: "bg-info-soft text-info" },
+  enterprise: { label: "Enterprise", color: "bg-highlight-soft text-highlight" },
 };
 
 export const SubscriptionCard = () => {

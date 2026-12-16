@@ -42,4 +42,36 @@ export default tseslint.config(
       "jsx-a11y/aria-role": "warn",
     },
   },
+  {
+    // Design system Sahel Pro : les couleurs passent par les tokens sémantiques
+    // (success, warning, destructive, info, highlight, muted, pay-*, chart-*),
+    // qui s'adaptent aux modes sombre et plein soleil. Voir docs/design-system.md.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/test/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "Literal[value=/(^|[^\\w-])(bg|text|border|ring|from|via|to|fill|stroke|divide|outline|placeholder|shadow|decoration|caret|accent)-(red|green|emerald|teal|lime|amber|yellow|orange|blue|sky|indigo|cyan|purple|violet|fuchsia|pink|rose|gray|slate|zinc|neutral|stone)-\\d{2,3}/]",
+          message:
+            "Couleur Tailwind codée en dur : utilisez un token sémantique (success, warning, destructive, info, highlight, muted…). Voir docs/design-system.md.",
+        },
+        {
+          selector:
+            "TemplateElement[value.raw=/(^|[^\\w-])(bg|text|border|ring|from|via|to|fill|stroke|divide|outline|placeholder|shadow|decoration|caret|accent)-(red|green|emerald|teal|lime|amber|yellow|orange|blue|sky|indigo|cyan|purple|violet|fuchsia|pink|rose|gray|slate|zinc|neutral|stone)-\\d{2,3}/]",
+          message:
+            "Couleur Tailwind codée en dur : utilisez un token sémantique (success, warning, destructive, info, highlight, muted…). Voir docs/design-system.md.",
+        },
+        {
+          selector: "Literal[value=/-\\[#[0-9a-fA-F]{3,8}\\]/]",
+          message: "Couleur hexadécimale dans une classe : utilisez un token sémantique. Voir docs/design-system.md.",
+        },
+        {
+          selector: "TemplateElement[value.raw=/-\\[#[0-9a-fA-F]{3,8}\\]/]",
+          message: "Couleur hexadécimale dans une classe : utilisez un token sémantique. Voir docs/design-system.md.",
+        },
+      ],
+    },
+  },
 );

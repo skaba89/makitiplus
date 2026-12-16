@@ -169,7 +169,7 @@ export const ReceiveOrderForm = ({
         </div>
       )}
       {useIdempotentReceipt && pendingReceipt && (
-        <div role="status" className="rounded-md border border-amber-500/50 p-3 text-sm">
+        <div role="status" className="rounded-md border border-warning/50 p-3 text-sm">
           Réception en attente de confirmation ({pendingReceipt.receipt_id}).
           Les quantités sont verrouillées. Réessayez avec la même demande.
         </div>

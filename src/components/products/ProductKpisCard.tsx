@@ -115,8 +115,8 @@ export function ProductKpisCard() {
             {topProducts.length > 0 && (
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <Trophy className="h-4 w-4 text-amber-500" />
-                  <h4 className="text-sm font-semibold text-amber-600">Top 5 — {PERIOD_LABELS[period]}</h4>
+                  <Trophy className="h-4 w-4 text-warning" />
+                  <h4 className="text-sm font-semibold text-warning">Top 5 — {PERIOD_LABELS[period]}</h4>
                 </div>
                 <div className="overflow-x-auto">
                   <Table>
@@ -134,7 +134,7 @@ export function ProductKpisCard() {
                     <TableBody>
                       {topProducts.map((p, idx) => (
                         <TableRow key={p.product_id}>
-                          <TableCell className="font-bold text-amber-500">{idx + 1}</TableCell>
+                          <TableCell className="font-bold text-warning">{idx + 1}</TableCell>
                           <TableCell className="font-medium">{p.product_name}</TableCell>
                           <TableCell className="hidden sm:table-cell text-xs text-muted-foreground">{p.category_name}</TableCell>
                           <TableCell className="text-center font-bold">{p.quantity_sold}</TableCell>
@@ -151,8 +151,8 @@ export function ProductKpisCard() {
             {badProducts.length > 0 && (
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <ThumbsDown className="h-4 w-4 text-red-500" />
-                  <h4 className="text-sm font-semibold text-red-600">Bottom 5 — {PERIOD_LABELS[period]}</h4>
+                  <ThumbsDown className="h-4 w-4 text-destructive" />
+                  <h4 className="text-sm font-semibold text-destructive">Bottom 5 — {PERIOD_LABELS[period]}</h4>
                 </div>
                 <div className="overflow-x-auto">
                   <Table>
@@ -169,7 +169,7 @@ export function ProductKpisCard() {
                     <TableBody>
                       {badProducts.map((p, idx) => (
                         <TableRow key={p.product_id}>
-                          <TableCell className="font-bold text-red-400">{idx + 1}</TableCell>
+                          <TableCell className="font-bold text-destructive">{idx + 1}</TableCell>
                           <TableCell className="font-medium">{p.product_name}</TableCell>
                           <TableCell className="hidden sm:table-cell text-xs text-muted-foreground">{p.category_name}</TableCell>
                           <TableCell className="text-center">{p.quantity_sold > 0 ? <span className="font-bold">{p.quantity_sold}</span> : <Badge variant="destructive" className="text-xs">0 vente</Badge>}</TableCell>

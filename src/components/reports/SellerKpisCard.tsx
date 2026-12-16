@@ -102,11 +102,11 @@ export function SellerKpisCard() {
                     <TableCell className="text-center font-bold">{s.total_sales}</TableCell>
                     <TableCell className="text-center">
                       <span className="flex items-center justify-center gap-1">
-                        <Package className="h-3 w-3 text-blue-500" />
+                        <Package className="h-3 w-3 text-info" />
                         {s.total_products_sold}
                       </span>
                     </TableCell>
-                    <TableCell className="text-right font-semibold text-green-600">{fmt(s.total_amount)}</TableCell>
+                    <TableCell className="text-right font-semibold text-success">{fmt(s.total_amount)}</TableCell>
                     <TableCell className="text-right">{fmt(s.avg_basket)}</TableCell>
                     <TableCell className="text-right">{s.avg_products_per_sale.toFixed(1)}</TableCell>
                     <TableCell className="hidden md:table-cell text-xs text-muted-foreground">{s.top_product_name}</TableCell>

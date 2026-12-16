@@ -169,7 +169,7 @@ export const StockAdjustDialog = ({
           {supplier && (
             <div className="mt-2 pt-2 border-t border-border/50">
               <div className="flex items-center gap-2 text-sm">
-                <Truck className="h-4 w-4 text-blue-600" />
+                <Truck className="h-4 w-4 text-info" />
                 <span className="text-muted-foreground">Fournisseur :</span>
                 <span className="font-medium">{supplier.name}</span>
               </div>
@@ -178,7 +178,7 @@ export const StockAdjustDialog = ({
                   <Phone className="h-3 w-3 text-muted-foreground" />
                   <a
                     href={`tel:${supplier.phone}`}
-                    className="text-blue-600 hover:underline"
+                    className="text-info hover:underline"
                   >
                     {supplier.phone}
                   </a>

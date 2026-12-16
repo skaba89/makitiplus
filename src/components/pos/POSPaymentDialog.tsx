@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { PaymentMethodMark } from "@/components/shared/PaymentMethodBadge";
+import { sortPaymentMethods } from "@/components/shared/payment-methods";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -129,13 +131,16 @@ export const POSPaymentDialog = ({
   ];
 
   // Toujours afficher espèces, carte, crédit + paiements mobiles spécifiques au pays
-  const paymentMethods = allPaymentMethods.filter(
+  const filteredPaymentMethods = allPaymentMethods.filter(
     (method) =>
       method.value === "cash" ||
       method.value === "card" ||
       method.value === "credit" ||
       availablePaymentMethods.includes(method.value)
   );
+  // Ordre d'affichage Sahel Pro (espèces, Orange Money, MTN…, crédit en dernier).
+  const paymentOrder = sortPaymentMethods(filteredPaymentMethods.map((method) => method.value));
+  const paymentMethods = paymentOrder.map((value) => filteredPaymentMethods.find((method) => method.value === value)!);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -166,7 +171,7 @@ export const POSPaymentDialog = ({
                     value={method.value}
                     className="flex flex-col gap-1 min-h-12 h-auto whitespace-normal py-2 px-2"
                   >
-                    {method.icon}
+                    <PaymentMethodMark method={method.value} size="md" />
                     <span className="text-xs text-center [overflow-wrap:anywhere]">{method.label}</span>
                   </TabsTrigger>
                 ))}
