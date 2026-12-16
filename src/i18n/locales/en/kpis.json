@@ -1,0 +1,57 @@
+{
+  "periods": {
+    "day": "Today",
+    "week": "This week",
+    "month": "This month",
+    "quarter": "This quarter",
+    "year": "This year"
+  },
+  "period": "Period",
+  "loading": "Loading…",
+  "unavailable": "Data unavailable",
+  "noSalesPeriod": "No sales in this period",
+  "enhanced": {
+    "title": "Detailed KPIs",
+    "salesAmount": "Sales amount",
+    "transactions": "Transactions",
+    "productsSold": "Products sold",
+    "avgBasket": "Average basket",
+    "productsPerSale": "Products/sale",
+    "cashSales": "Cash sales",
+    "mobileMoney": "Mobile Money",
+    "creditSales": "Credit sales",
+    "grossMargin": "Gross margin",
+    "customersServed": "Customers served",
+    "lowStock": "Low stock",
+    "outOfStock": "Out of stock",
+    "transactionCount": "{{count}} transactions",
+    "saleCount": "{{count}} sales"
+  },
+  "products": {
+    "title": "Best and worst selling products",
+    "description": "Top 5 and bottom 5 by quantity sold",
+    "top": "Top 5 — {{period}}",
+    "bottom": "Bottom 5 — {{period}}",
+    "product": "Product",
+    "category": "Category",
+    "qty": "Qty",
+    "revenueShare": "% revenue",
+    "marginPct": "Margin %",
+    "stock": "Stock",
+    "revenue": "Revenue",
+    "noSale": "0 sales"
+  },
+  "sellers": {
+    "title": "Seller performance — {{period}}",
+    "seller": "Seller",
+    "role": "Role",
+    "sales": "Sales",
+    "productsSold": "Products sold",
+    "totalAmount": "Total amount",
+    "avgBasket": "Average basket",
+    "productsPerSale": "Prod./sale",
+    "topProduct": "Top product",
+    "topCategory": "Top category",
+    "lastSale": "Last sale"
+  }
+}

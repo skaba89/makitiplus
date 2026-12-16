@@ -467,7 +467,7 @@ const Expenses = () => {
                  </CardDescription>
                </div>
                <Select value={filterCategory} onValueChange={handleFilterChange}>
-                 <SelectTrigger className="w-full sm:w-48">
+                 <SelectTrigger className="w-full sm:w-48" aria-label="Filtrer par catégorie">
                    <SelectValue placeholder="Filtrer par catégorie" />
                  </SelectTrigger>
                  <SelectContent>

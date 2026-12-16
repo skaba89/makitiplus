@@ -37,5 +37,8 @@
   "choosePlan": "Choisir {{planName}}",
   "footerIncludes": "Tous les plans incluent : POS, gestion stock, clients à crédit, reçus PDF, mode offline basique",
   "customPlan": "Besoin d'un plan personnalisé ?",
-  "contactUs": "Contactez-nous"
+  "contactUs": "Contactez-nous",
+  "loading": "Chargement des offres…",
+  "unavailableTitle": "Les offres ne peuvent pas être affichées pour le moment.",
+  "unavailableBody": "Vérifiez votre connexion puis rechargez la page."
 }

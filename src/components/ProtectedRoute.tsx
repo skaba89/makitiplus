@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/shared/BrandMark";
 import { ReactNode, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -65,9 +66,7 @@ const IncompleteSessionRedirect = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="flex flex-col items-center gap-4">
-        <div className="w-16 h-16 rounded-2xl bg-hero-gradient flex items-center justify-center">
-          <span className="text-3xl font-bold text-primary-foreground">M</span>
-        </div>
+        <BrandMark className="h-16 w-16" />
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <p className="text-muted-foreground">Redirection vers la connexion...</p>
       </div>
@@ -82,9 +81,7 @@ export const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) 
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-hero-gradient flex items-center justify-center">
-            <span className="text-3xl font-bold text-primary-foreground">M</span>
-          </div>
+          <BrandMark className="h-16 w-16" />
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
           <p className="text-muted-foreground">Chargement...</p>
         </div>

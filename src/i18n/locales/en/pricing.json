@@ -37,5 +37,8 @@
   "choosePlan": "Choose {{planName}}",
   "footerIncludes": "All plans include: POS, stock management, credit customers, PDF receipts, basic offline mode",
   "customPlan": "Need a custom plan?",
-  "contactUs": "Contact us"
+  "contactUs": "Contact us",
+  "loading": "Loading plans…",
+  "unavailableTitle": "Plans cannot be displayed right now.",
+  "unavailableBody": "Check your connection, then reload the page."
 }

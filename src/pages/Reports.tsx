@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PeriodSegmented } from "@/components/shared/PeriodSegmented";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -41,7 +41,6 @@ import {
   ShoppingCart,
   Package,
   Wallet,
-  Calendar,
   ArrowUpRight,
   ArrowDownRight,
   TrendingUp,
@@ -652,17 +651,13 @@ const Reports = () => {
               ratesLoading={ratesLoading}
               onRefreshRates={refreshRates}
             />
-            <Tabs value={period} onValueChange={(v) => setPeriod(v as typeof period)}>
-              <TabsList className="flex flex-wrap h-auto gap-1">
-                <TabsTrigger value="day" className="gap-1.5">
-                  <Calendar className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{t("periods.todayFull")}</span>
-                  <span className="sm:hidden">{t("periods.todayShort")}</span>
-                </TabsTrigger>
-                <TabsTrigger value="week" className="text-xs sm:text-sm">{t("periods.week")}</TabsTrigger>
-                <TabsTrigger value="month" className="text-xs sm:text-sm">{t("periods.month")}</TabsTrigger>
-              </TabsList>
-            </Tabs>
+            {/* Sélecteur de période, pas des onglets : il n'y a pas de panneau associé. */}
+            <PeriodSegmented
+              value={period}
+              onChange={setPeriod}
+              label={t("periods.label")}
+              options={{ day: t("periods.todayFull"), week: t("periods.week"), month: t("periods.month") }}
+            />
 
             <FeatureGate feature="exports">
             <DropdownMenu>

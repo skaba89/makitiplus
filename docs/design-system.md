@@ -157,3 +157,22 @@ monogramme coloré (OM, MTN, W…) est affiché, toujours avec le libellé.
 - **Titre de page** : classe `.page-title`, même rendu que `<PageHeader>`. Elle est appliquée à toutes les pages de l'application ; les pages publiques sont traitées en phase 6.
 - **Chiffres clés** : `StatCard` sur Clients, Fournisseurs, Commandes fournisseurs et Dépenses. Sur mobile, 2 colonnes ; si le nombre de cartes est impair, la dernière prend toute la largeur.
 - **Mobile** : onglets, codes longs et boutons d'action passent à la ligne au lieu de déborder.
+
+## Marque et écrans publics (phase 6)
+
+- **Marque** : `<BrandMark>` (SVG inline : M arrondi sur fond `primary`, pastille « + » en `highlight`) et `<BrandLogo>` (marque + nom « MakitiPlus » en texte réel, variante `onDark` pour le panneau de connexion). Elle remplace partout le « M » en dur : accueil, connexion, chargement des routes protégées, onboarding, désinscription. La barre latérale garde l'initiale ou le logo de la boutique.
+- **Icônes PWA** : les PNG de `public/` ne changent pas dans cette phase. Une proposition d'icône tirée de `BrandMark` est fournie à part, pour validation.
+- **Accueil** : fond à halos `primary` et `highlight`, aperçu illustratif avec la répartition fictive des paiements du jour (espèces, Orange Money, MTN MoMo en couleurs `--pay-*`), bandeau d'appel en `bg-sidebar`.
+- **Connexion** : panneau de marque sur les tokens `sidebar-*` (plus de `text-white`), carte en `rounded-2xl`, icônes décoratives en `aria-hidden`. L'écran de réinitialisation suit la même structure.
+- **Tarifs** : squelettes pendant le chargement, état « offres indisponibles » au lieu d'une grille vide, offre populaire en `ring-primary`, offre premium en `highlight`.
+- **Onboarding** : `<h1>` à chaque étape, étapes dans une liste ordonnée avec `aria-current="step"`, prix dans la devise locale (`formatConvertedPrice`, comme la page Tarifs) au lieu d'euros codés en dur.
+- **`cn()`** : tailwind-merge connaît les tailles `text-micro`, `text-fine`, `text-display` et `text-amount-lg`, qu'il supprimait auparavant quand une couleur de texte les suivait.
+
+## Accessibilité, traductions et performance (phase 7)
+
+- **Audit** : axe-core (WCAG 2.1 A et AA) sur toutes les pages, à 390 et 1440 px. Corrigé : contrôles sans nom (fermeture des toasts, filtres, conversion de devise, copie d'e-mail, interrupteur NFC, actualisation), libellés associés aux listes déroulantes (`htmlFor` + `id`), barres de progression nommées, deux contrastes insuffisants, faux onglets de période des rapports remplacés par `PeriodSegmented`.
+- **Tableaux** : le conteneur défilant de `<Table>` est focalisable (`tabIndex={0}`, anneau de focus), pour qu'un utilisateur au clavier puisse le faire défiler.
+- **Reste connu** : `aria-hidden-focus` et `list` viennent du viewport des toasts Radix (éléments de garde du focus dans un `<ol>`), comportement de la bibliothèque.
+- **Règle** : un bouton qui n'affiche qu'une icône à certaines largeurs doit porter un `aria-label`. Les icônes décoratives sont en `aria-hidden="true"`.
+- **Traductions** : espaces de noms `kpis` (cartes KPI détaillées, produits, vendeurs, périodes) et `onboarding`. Le texte riche passe par `<Trans>`, jamais par du HTML injecté. Les nombres et dates suivent la langue active.
+- **Performance** : `manualChunks` est une fonction. Les petits utilitaires partagés (`clsx`, `tailwind-merge`, `class-variance-authority`) ont leur groupe `utils`, et les assistants internes de Vite vont avec le cœur React. La page d'accueil ne précharge plus `charts` (≈ 410 ko) ni `pdf` (≈ 390 ko).

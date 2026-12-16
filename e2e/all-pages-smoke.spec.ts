@@ -6,7 +6,10 @@ import { openAdminPage } from "./fixtures/admin-ui";
 // horizontalement, et qu'elle expose un titre <h1>.
 test.use({ serviceWorkers: "block" });
 
-const PUBLIC_PAGES = ["/", "/auth", "/pricing", "/legal/cgu", "/legal/confidentialite", "/route-inexistante"];
+const PUBLIC_PAGES = [
+  "/", "/auth", "/pricing", "/legal/cgu", "/legal/confidentialite", "/route-inexistante",
+  "/auth?reset_token=jeton-de-test", "/unsubscribe/jeton-de-test-0000000000000000000000000",
+];
 
 const APP_PAGES = [
   "/dashboard", "/dashboard/pos", "/dashboard/products", "/dashboard/categories", "/dashboard/customers",
@@ -14,7 +17,7 @@ const APP_PAGES = [
   "/dashboard/cash-closing", "/dashboard/returns", "/dashboard/reports", "/dashboard/seller-activity",
   "/dashboard/commercial-alerts", "/dashboard/store-comparison", "/dashboard/stores", "/dashboard/users",
   "/dashboard/settings", "/dashboard/billing", "/dashboard/offline-sales", "/dashboard/offline-supervision",
-  "/dashboard/sync-conflicts", "/dashboard/ai-assistant", "/diagnostic", "/diagnostic-stores",
+  "/dashboard/sync-conflicts", "/dashboard/ai-assistant", "/diagnostic", "/diagnostic-stores", "/onboarding",
 ];
 
 /** La caisse est un écran plein cadre sans titre de page. */

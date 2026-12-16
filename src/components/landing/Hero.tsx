@@ -1,6 +1,7 @@
 import { ArrowRight, Check, WifiOff, ShoppingCart, Package, BarChart3 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { BrandMark } from "@/components/shared/BrandMark";
 import { CONTACT_MAILTO } from "./content";
 
 const points = [
@@ -9,9 +10,17 @@ const points = [
   "Français et anglais, montants en franc guinéen",
 ];
 
+/** Répartition fictive, affichée dans l'aperçu illustratif. */
+const paymentMix = [
+  { label: "Espèces", share: 52, bar: "bg-pay-cash" },
+  { label: "Orange Money", share: 31, bar: "bg-pay-orange" },
+  { label: "MTN MoMo", share: 17, bar: "bg-pay-mtn" },
+];
+
 export const Hero = () => (
-  <section className="border-b border-border bg-gradient-to-br from-background via-background to-secondary/60">
-    <div className="container-app grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-14 items-center py-16 sm:py-24 lg:py-28">
+  <section className="relative overflow-hidden border-b border-border bg-background">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_10%,hsl(var(--primary)/0.10),transparent_55%),radial-gradient(ellipse_at_10%_95%,hsl(var(--highlight)/0.08),transparent_45%)]" />
+    <div className="container-app relative grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-14 items-center py-16 sm:py-24 lg:py-28">
       <div>
         <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary mb-6">
           Caisse et gestion commerciale, depuis Conakry
@@ -45,9 +54,9 @@ export const Hero = () => (
       </div>
 
       <figure className="min-w-0 space-y-4">
-        <div className="rounded-2xl border bg-card shadow-medium overflow-hidden">
+        <div className="rounded-2xl border bg-card shadow-medium overflow-hidden ring-1 ring-foreground/[0.03]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
-            <span className="flex items-center gap-2 font-bold"><span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">M</span> MakitiPlus</span>
+            <span className="flex items-center gap-2 font-bold"><BrandMark className="h-8 w-8" /> MakitiPlus</span>
             <span className="rounded-full bg-secondary px-3 py-1 text-xs text-secondary-foreground">Aperçu illustratif</span>
           </div>
           <div className="bg-muted/30 p-3 sm:p-5 space-y-4">
@@ -68,6 +77,23 @@ export const Hero = () => (
                   <p className="text-sm sm:text-base font-bold tabular-nums [overflow-wrap:anywhere]">{value}</p>
                 </div>
               ))}
+            </div>
+            <div className="rounded-xl border bg-card p-4">
+              <p className="font-semibold text-sm">Paiements du jour</p>
+              <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                {paymentMix.map((m) => (
+                  <span key={m.label} className={m.bar} style={{ width: `${m.share}%` }} />
+                ))}
+              </div>
+              <ul className="mt-3 grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-3">
+                {paymentMix.map((m) => (
+                  <li key={m.label} className="flex min-w-0 items-center gap-1.5">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${m.bar}`} aria-hidden="true" />
+                    <span className="truncate text-muted-foreground">{m.label}</span>
+                    <span className="ml-auto font-semibold tabular-nums sm:ml-0">{m.share} %</span>
+                  </li>
+                ))}
+              </ul>
             </div>
             <div className="rounded-xl border bg-card p-4">
               <p className="font-semibold text-sm">Évolution des ventes</p>

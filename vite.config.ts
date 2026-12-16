@@ -26,6 +26,31 @@ function resolveDeploymentSha(): string {
 
 const deploymentSha = resolveDeploymentSha();
 
+/**
+ * Découpage des dépendances (voir manualChunks). Un nom finissant par « - » ou « / »
+ * désigne un préfixe (d3-array, @supabase/auth-js…).
+ */
+const CHUNK_GROUPS: [string, string[]][] = Object.entries({
+  vendor: ["react", "react-dom", "react-router-dom", "react-router", "@remix-run/router", "scheduler"],
+  // Petits utilitaires partagés : assignés explicitement, sinon Rollup les
+  // range avec le premier groupe lourd qui les importe (clsx avec recharts).
+  utils: ["clsx", "tailwind-merge", "class-variance-authority"],
+  supabase: ["@supabase/"],
+  query: ["@tanstack/"],
+  charts: ["recharts", "recharts-scale", "react-smooth", "victory-vendor", "d3-", "internmap", "decimal.js-light"],
+  pdf: ["jspdf", "fflate", "fast-png", "iobuffer"],
+  qrcode: ["qrcode"],
+  scanner: ["html5-qrcode"],
+  barcode: ["jsbarcode"],
+  ui: ["@radix-ui/"],
+  cmdk: ["cmdk"],
+  forms: ["react-hook-form", "@hookform/resolvers", "zod"],
+  state: ["zustand"],
+  icons: ["lucide-react"],
+  date: ["date-fns", "react-day-picker"],
+  motion: ["embla-carousel-react", "vaul"],
+});
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
@@ -47,50 +72,24 @@ export default defineConfig(({ mode }) => ({
       external: (id) =>
         id === "html2canvas" || id === "canvg" || id === "dompurify",
       output: {
-        manualChunks: {
-          vendor: ["react", "react-dom", "react-router-dom"],
-          supabase: ["@supabase/supabase-js"],
-          query: ["@tanstack/react-query"],
-          charts: ["recharts"],
-          pdf: ["jspdf"],
-          qrcode: ["qrcode"],
-          scanner: ["html5-qrcode"],
-          barcode: ["jsbarcode"],
-          ui: [
-            "@radix-ui/react-dialog",
-            "@radix-ui/react-dropdown-menu",
-            "@radix-ui/react-select",
-            "@radix-ui/react-tabs",
-            "@radix-ui/react-tooltip",
-            "@radix-ui/react-popover",
-            "@radix-ui/react-checkbox",
-            "@radix-ui/react-switch",
-            "@radix-ui/react-alert-dialog",
-            "@radix-ui/react-avatar",
-            "@radix-ui/react-label",
-            "@radix-ui/react-separator",
-            "@radix-ui/react-slot",
-            "@radix-ui/react-scroll-area",
-            "@radix-ui/react-collapsible",
-            "@radix-ui/react-accordion",
-            "@radix-ui/react-progress",
-            "@radix-ui/react-radio-group",
-            "@radix-ui/react-toggle",
-            "@radix-ui/react-toggle-group",
-            "@radix-ui/react-toast",
-            "@radix-ui/react-aspect-ratio",
-            "@radix-ui/react-hover-card",
-            "@radix-ui/react-context-menu",
-            "@radix-ui/react-menubar",
-            "@radix-ui/react-navigation-menu",
-            "@radix-ui/react-slider",
-          ],
-          cmdk: ["cmdk"],
-          forms: ["react-hook-form", "@hookform/resolvers", "zod"],
-          state: ["zustand"],
-          icons: ["lucide-react"],
-          date: ["date-fns", "react-day-picker"],
-          motion: ["embla-carousel-react", "vaul"],
+        // Rollup range dans un groupe les dépendances non assignées de ses
+        // paquets : clsx partait avec recharts, l'assistant de préchargement de
+        // Vite avec jspdf, et le point d'entrée importait `charts` et `pdf`
+        // (~800 ko) dès la page d'accueil. On assigne donc ces modules partagés.
+        manualChunks: (id: string) => {
+          // Assistants internes (préchargement de Vite, interop CommonJS) : avec
+          // le cœur React, sinon Rollup les range dans un groupe lourd.
+          if (id.startsWith("\0vite/") || id.startsWith("\0commonjsHelpers")) return "vendor";
+          // Dernier node_modules du chemin : une copie imbriquée
+          // (x/node_modules/y) appartient à son propre paquet.
+          const matches = [...id.matchAll(/[\\/]node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)/g)];
+          const match = matches.at(-1);
+          if (!match) return undefined;
+          const pkg = match[1].replace(/\\/g, "/");
+          for (const [chunk, packages] of CHUNK_GROUPS) {
+            if (packages.some((name) => (/[-/]$/.test(name) ? pkg.startsWith(name) : pkg === name))) return chunk;
+          }
+          return undefined;
         },
       },
     },

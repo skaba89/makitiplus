@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/shared/BrandMark";
 import { useAuth } from "@/contexts/AuthContext";
 import { CONTACT_MAILTO, navLinks } from "./content";
 
@@ -23,9 +24,8 @@ export const Header = () => {
     <header className="fixed top-0 inset-x-0 z-50 bg-background/95 backdrop-blur-md border-b border-border safe-top">
       <div className="container-app">
         <div className="flex items-center justify-between h-16 sm:h-20">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0" aria-label="MakitiPlus, accueil">
-            <span className="w-10 h-10 rounded-xl bg-primary text-primary-foreground grid place-items-center text-lg font-bold" aria-hidden="true">M</span>
-            <span className="text-xl font-bold tracking-tight">Makiti<span className="text-primary">Plus</span></span>
+          <Link to="/" className="flex items-center shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="MakitiPlus, accueil">
+            <BrandLogo />
           </Link>
 
           <nav aria-label="Navigation principale" className="hidden xl:flex items-center gap-5">
