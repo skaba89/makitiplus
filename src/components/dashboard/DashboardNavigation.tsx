@@ -90,7 +90,7 @@ export function DashboardNavigation({
             type="button"
             aria-label={clearSearchLabel}
             onClick={() => onSearchChange("")}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-sidebar-foreground/70 hover:bg-sidebar-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-primary"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-sidebar-foreground/70 hover:bg-sidebar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-primary"
           >
             <X aria-hidden="true" className="h-4 w-4" />
           </button>
