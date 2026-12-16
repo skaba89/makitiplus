@@ -257,7 +257,7 @@ const POS = () => {
       {!isOnline && <OfflineBanner />}
       {productsError && <DataErrorNotice onRetry={() => { void refetchProducts(); }} />}
       {Boolean(categoriesError) && <DataErrorNotice onRetry={() => { void refetchCategories(); }} />}
-      <div className="h-[calc(100dvh-10rem)] sm:h-[calc(100dvh-9rem)] md:h-[calc(100dvh-8rem)] lg:h-[calc(100dvh-2.5rem)] flex flex-col lg:flex-row gap-3 lg:gap-4">
+      <div className="h-[calc(100dvh-10rem)] sm:h-[calc(100dvh-9rem)] md:h-[calc(100dvh-8rem)] lg:h-[calc(100dvh-7.5rem)] flex flex-col lg:flex-row gap-3 lg:gap-4">
         {/* Products Section */}
         <div className="flex-1 flex flex-col min-h-0 min-w-0">
           {/* Search and Categories */}
