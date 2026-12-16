@@ -83,12 +83,12 @@ interface SellerActivity {
 // ─── Action icons & colors ────────────────────────────────────
 
 const ACTION_CONFIG: Record<string, { icon: typeof ShoppingCart; color: string; label: string }> = {
-  login: { icon: LogIn, color: "text-green-600", label: "Connexion" },
-  logout: { icon: LogOut, color: "text-red-500", label: "Déconnexion" },
-  sale_created: { icon: ShoppingCart, color: "text-blue-600", label: "Vente créée" },
-  product_created: { icon: Package, color: "text-purple-600", label: "Produit créé" },
-  stock_adjusted: { icon: TrendingUp, color: "text-amber-600", label: "Stock ajusté" },
-  default: { icon: BarChart3, color: "text-gray-500", label: "Activité" },
+  login: { icon: LogIn, color: "text-success", label: "Connexion" },
+  logout: { icon: LogOut, color: "text-destructive", label: "Déconnexion" },
+  sale_created: { icon: ShoppingCart, color: "text-info", label: "Vente créée" },
+  product_created: { icon: Package, color: "text-highlight", label: "Produit créé" },
+  stock_adjusted: { icon: TrendingUp, color: "text-warning", label: "Stock ajusté" },
+  default: { icon: BarChart3, color: "text-muted-foreground", label: "Activité" },
 };
 
 const ROLE_STYLES: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
@@ -261,7 +261,7 @@ export default function SellerActivity() {
           <Card>
             <CardContent className="pt-6">
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-blue-600" />
+                <Users className="h-4 w-4 text-info" />
                 <div className="text-2xl font-bold">{stats.totalSellers}</div>
               </div>
               <p className="text-xs text-muted-foreground">Membres</p>
@@ -270,7 +270,7 @@ export default function SellerActivity() {
           <Card>
             <CardContent className="pt-6">
               <div className="flex items-center gap-2">
-                <ShoppingCart className="h-4 w-4 text-green-600" />
+                <ShoppingCart className="h-4 w-4 text-success" />
                 <div className="text-2xl font-bold">{stats.totalSales}</div>
               </div>
               <p className="text-xs text-muted-foreground">Ventes totales</p>
@@ -279,7 +279,7 @@ export default function SellerActivity() {
           <Card>
             <CardContent className="pt-6">
               <div className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-amber-600" />
+                <TrendingUp className="h-4 w-4 text-warning" />
                 <div className="text-lg font-bold">{formatDisplayPrice(stats.totalRevenue, { showOriginal: isConverted })}</div>
               </div>
               <p className="text-xs text-muted-foreground">Chiffre d'affaires</p>
@@ -288,7 +288,7 @@ export default function SellerActivity() {
           <Card>
             <CardContent className="pt-6">
               <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-emerald-600" />
+                <Clock className="h-4 w-4 text-success" />
                 <div className="text-2xl font-bold">{stats.activeNow}</div>
               </div>
               <p className="text-xs text-muted-foreground">En ligne maintenant</p>
@@ -363,7 +363,7 @@ export default function SellerActivity() {
                               >
                                 <TableCell>
                                   <div className="flex items-center gap-2">
-                                    <div className={`h-2 w-2 rounded-full ${isOnline ? "bg-green-500" : "bg-gray-300"}`} />
+                                    <div className={`h-2 w-2 rounded-full ${isOnline ? "bg-success" : "bg-muted"}`} />
                                     <div>
                                       <p className="font-medium">{seller.seller_name}</p>
                                       {seller.last_logout_at && (
@@ -387,7 +387,7 @@ export default function SellerActivity() {
                                 </TableCell>
                                 <TableCell className="hidden sm:table-cell">
                                   {isOnline ? (
-                                    <Badge variant="default" className="text-xs bg-green-600">En ligne</Badge>
+                                    <Badge variant="default" className="text-xs bg-success">En ligne</Badge>
                                   ) : seller.is_active ? (
                                     <Badge variant="secondary" className="text-xs">Hors ligne</Badge>
                                   ) : (
@@ -430,13 +430,13 @@ export default function SellerActivity() {
                     </CardTitle>
                     <div className="text-sm text-muted-foreground space-y-1">
                       <p>
-                        <LogIn className="h-3 w-3 inline mr-1 text-green-600" />
+                        <LogIn className="h-3 w-3 inline mr-1 text-success" />
                         Connexion: {selectedSeller.last_login_at
                           ? format(new Date(selectedSeller.last_login_at), "dd/MM/yyyy HH:mm")
                           : "—"}
                       </p>
                       <p>
-                        <LogOut className="h-3 w-3 inline mr-1 text-red-500" />
+                        <LogOut className="h-3 w-3 inline mr-1 text-destructive" />
                         Déconnexion: {selectedSeller.last_logout_at
                           ? format(new Date(selectedSeller.last_logout_at), "dd/MM/yyyy HH:mm")
                           : "—"}

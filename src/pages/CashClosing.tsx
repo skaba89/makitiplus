@@ -378,8 +378,8 @@ export default function CashClosing() {
       <td style="padding:8px;text-align:right;">${formatPrice(v as number)}</td></tr>`).join("");
     const html = `<!DOCTYPE html><html><head><meta charset="utf-8">
       <title>${t("print.title")}</title>
-      <style>body{font-family:Arial,sans-serif;margin:20px}h1{color:#F97316}
-      table{width:100%;border-collapse:collapse;margin:15px 0}th{background:#F97316;color:#fff;padding:8px}
+      <style>body{font-family:Arial,sans-serif;margin:20px}h1{color:#047857}
+      table{width:100%;border-collapse:collapse;margin:15px 0}th{background:#047857;color:#fff;padding:8px}
       td{border:1px solid #ddd}.total{font-size:18px;font-weight:bold;text-align:right;margin:8px 0}
       .ecart{font-size:16px;margin:10px 0;padding:10px;border-radius:5px}</style></head><body>
       <h1>${t("print.title")}</h1>

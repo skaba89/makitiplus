@@ -296,25 +296,25 @@ export default function OrganizationManagement() {
           </Card>
           <Card>
             <CardContent className="pt-6">
-              <div className="text-2xl font-bold text-green-600">{stats.active}</div>
+              <div className="text-2xl font-bold text-success">{stats.active}</div>
               <p className="text-xs text-muted-foreground">Abonnés actifs</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6">
-              <div className="text-2xl font-bold text-blue-600">{stats.trialing}</div>
+              <div className="text-2xl font-bold text-info">{stats.trialing}</div>
               <p className="text-xs text-muted-foreground">En période d'essai</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6">
-              <div className="text-2xl font-bold text-amber-600">{stats.grace}</div>
+              <div className="text-2xl font-bold text-warning">{stats.grace}</div>
               <p className="text-xs text-muted-foreground">Période de grâce</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6">
-              <div className="text-2xl font-bold text-red-600">{stats.expired}</div>
+              <div className="text-2xl font-bold text-destructive">{stats.expired}</div>
               <p className="text-xs text-muted-foreground">Expirés / Lecture seule</p>
             </CardContent>
           </Card>

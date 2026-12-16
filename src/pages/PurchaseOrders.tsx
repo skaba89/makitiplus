@@ -127,12 +127,12 @@ interface PurchaseOrder {
 }
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: typeof Clock }> = {
-  draft: { label: "Brouillon", color: "bg-gray-100 text-gray-800", icon: FileText },
-  sent: { label: "Envoyée", color: "bg-blue-100 text-blue-800", icon: Send },
-  confirmed: { label: "Confirmée", color: "bg-cyan-100 text-cyan-800", icon: CheckCircle },
-  partial: { label: "Partielle", color: "bg-amber-100 text-amber-800", icon: Package },
-  received: { label: "Reçue", color: "bg-green-100 text-green-800", icon: CheckCircle },
-  cancelled: { label: "Annulée", color: "bg-red-100 text-red-800", icon: XCircle },
+  draft: { label: "Brouillon", color: "bg-muted text-foreground", icon: FileText },
+  sent: { label: "Envoyée", color: "bg-info-soft text-info", icon: Send },
+  confirmed: { label: "Confirmée", color: "bg-info-soft text-info", icon: CheckCircle },
+  partial: { label: "Partielle", color: "bg-warning-soft text-warning", icon: Package },
+  received: { label: "Reçue", color: "bg-success-soft text-success", icon: CheckCircle },
+  cancelled: { label: "Annulée", color: "bg-destructive-soft text-destructive", icon: XCircle },
 };
 
 const PurchaseOrders = () => {
@@ -430,11 +430,11 @@ const PurchaseOrders = () => {
         <title>Bon de commande ${order.order_number}</title>
         <style>
           body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
-          h1 { color: #F97316; }
+          h1 { color: #047857; }
           .header { display: flex; justify-content: space-between; margin-bottom: 20px; }
           .supplier { margin-bottom: 20px; }
           table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-          th { background: #F97316; color: white; padding: 8px; border: 1px solid #ddd; text-align: left; }
+          th { background: #047857; color: white; padding: 8px; border: 1px solid #ddd; text-align: left; }
           .total { text-align: right; font-size: 18px; font-weight: bold; margin-top: 10px; }
           .notes { margin-top: 20px; padding: 10px; background: #f5f5f5; border-radius: 5px; }
         </style>
@@ -687,8 +687,8 @@ ${profile?.business_name || "MakitiPlus"}`;
             <Card className="card-elevated min-w-0">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-amber-500/10">
-                    <Clock className="h-5 w-5 text-amber-600" />
+                  <div className="p-2 rounded-lg bg-warning/10">
+                    <Clock className="h-5 w-5 text-warning" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">En attente</p>
@@ -700,8 +700,8 @@ ${profile?.business_name || "MakitiPlus"}`;
             <Card className="card-elevated min-w-0">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-green-500/10">
-                    <Truck className="h-5 w-5 text-green-600" />
+                  <div className="p-2 rounded-lg bg-success/10">
+                    <Truck className="h-5 w-5 text-success" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Valeur totale</p>
@@ -810,7 +810,7 @@ ${profile?.business_name || "MakitiPlus"}`;
                                     }}
                                     aria-label="Envoyer la commande"
                                   >
-                                    <Send className="h-4 w-4 text-blue-500" />
+                                    <Send className="h-4 w-4 text-info" />
                                   </Button>
                                 )}
                                 {canModify && ["sent", "confirmed"].includes(order.status) && (
@@ -823,7 +823,7 @@ ${profile?.business_name || "MakitiPlus"}`;
                                     }}
                                     aria-label="Réceptionner"
                                   >
-                                    <CheckCircle className="h-4 w-4 text-green-500" />
+                                    <CheckCircle className="h-4 w-4 text-success" />
                                   </Button>
                                 )}
                                 {canModify && ["draft"].includes(order.status) && (

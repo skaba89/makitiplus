@@ -76,7 +76,7 @@ export const generateCashClosingPDF = async (data: CashClosingPdfData) => {
   // ─── En-tête ─────────────────────────────────────────
   doc.setFontSize(18);
   setPdfFont(doc, "bold");
-  doc.setTextColor(249, 115, 22); // orange (cohérent avec le reçu HTML #F97316)
+  doc.setTextColor(4, 120, 87); // émeraude de marque (cohérent avec les impressions HTML #047857)
   doc.text(labels.title, margin, y);
   doc.setTextColor(0);
   y += 8;
@@ -110,7 +110,7 @@ export const generateCashClosingPDF = async (data: CashClosingPdfData) => {
     const col1X = margin;
     const col2X = pageWidth - margin;
 
-    doc.setFillColor(249, 115, 22);
+    doc.setFillColor(4, 120, 87);
     doc.rect(margin, y - 5, pageWidth - margin * 2, 7, "F");
     doc.setTextColor(255, 255, 255);
     setPdfFont(doc, "bold");

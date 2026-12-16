@@ -197,7 +197,7 @@ export const ReceiptActionsDialog = ({
               variant="outline"
               className={online ? "border-primary/50 text-primary" : "border-accent/50 text-accent-foreground"}
             >
-              {online ? <><CircleCheck className="h-3 w-3 mr-1 text-green-500" /> En ligne</> : <><WifiOff className="h-3 w-3 mr-1" /> Hors ligne</>}
+              {online ? <><CircleCheck className="h-3 w-3 mr-1 text-success" /> En ligne</> : <><WifiOff className="h-3 w-3 mr-1" /> Hors ligne</>}
             </Badge>
             {pending > 0 && (
               <span className="text-muted-foreground">

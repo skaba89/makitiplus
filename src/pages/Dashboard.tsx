@@ -496,15 +496,15 @@ ${t("whatsapp.footer")}`;
           >
             <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">{t("suppliers.title")}</CardTitle>
-              <div className="p-2 rounded-lg bg-blue-500/10">
-                <Truck className="h-4 w-4 text-blue-600" />
+              <div className="p-2 rounded-lg bg-info/10">
+                <Truck className="h-4 w-4 text-info" />
               </div>
             </CardHeader>
             <CardContent>
               <div className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{suppliersCount || 0}</div>
               <div className="flex items-center gap-1 mt-1">
-                <ArrowUpRight className="h-4 w-4 text-blue-600" />
-                <span className="text-sm text-blue-600 group-hover:underline">
+                <ArrowUpRight className="h-4 w-4 text-info" />
+                <span className="text-sm text-info group-hover:underline">
                   {t("suppliers.seeSuppliers")}
                 </span>
               </div>
@@ -523,8 +523,8 @@ ${t("whatsapp.footer")}`;
           >
             <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">{t("customerCredits.title")}</CardTitle>
-              <div className="p-2 rounded-lg bg-amber-500/10">
-                <Wallet className="h-4 w-4 text-amber-600" />
+              <div className="p-2 rounded-lg bg-warning/10">
+                <Wallet className="h-4 w-4 text-warning" />
               </div>
             </CardHeader>
             <CardContent>
@@ -603,9 +603,9 @@ ${t("whatsapp.footer")}`;
 
         {/* Expiry Alerts — produits périmés ou proches de la péremption */}
         {expiryAlertProducts.length > 0 && (
-          <Card className="card-elevated border-orange-500/40">
+          <Card className="card-elevated border-warning/40">
             <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-orange-600 dark:text-orange-400">
+              <CardTitle className="flex items-center gap-2 text-warning">
                 <AlertTriangle className="h-5 w-5" />
                 {t("expiryAlerts.title", { count: expiryAlertProducts.length })}
               </CardTitle>
@@ -622,12 +622,12 @@ ${t("whatsapp.footer")}`;
                     <button
                       key={p.id}
                       onClick={() => navigate("/dashboard/products")}
-                      className="flex items-center gap-3 p-3 bg-orange-500/5 rounded-lg hover:bg-orange-500/10 transition-colors text-left w-full"
+                      className="flex items-center gap-3 p-3 bg-warning/5 rounded-lg hover:bg-warning/10 transition-colors text-left w-full"
                     >
                       <CategoryIcon iconName={p.categories?.icon} className="h-5 w-5" />
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-sm truncate">{p.name}</p>
-                        <p className="text-xs text-orange-600 dark:text-orange-400">
+                        <p className="text-xs text-warning">
                           {isExpired
                             ? t("expiryAlerts.expiredSince", { days: Math.abs(p.expiryDays) })
                             : isToday
@@ -639,7 +639,7 @@ ${t("whatsapp.footer")}`;
                         </p>
                       </div>
                       <Badge
-                        className={isExpired ? "bg-destructive text-destructive-foreground text-xs" : "bg-orange-500 text-white text-xs"}
+                        className={isExpired ? "bg-destructive text-destructive-foreground text-xs" : "bg-warning text-warning-foreground text-xs"}
                       >
                         {new Date(p.expiry_date!).toLocaleDateString("fr-FR")}
                       </Badge>
@@ -664,8 +664,8 @@ ${t("whatsapp.footer")}`;
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/admin-analytics"); } }}
               >
                 <CardContent className="flex flex-col items-center justify-center py-8">
-                  <div className="p-4 rounded-2xl bg-purple-500/10 mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
-                    <BarChart3 className="h-8 w-8 text-purple-600" />
+                  <div className="p-4 rounded-2xl bg-highlight/10 mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
+                    <BarChart3 className="h-8 w-8 text-highlight" />
                   </div>
                   <span className="font-medium">{t("quickActions.multiStoreAnalytics")}</span>
                 </CardContent>
@@ -714,8 +714,8 @@ ${t("whatsapp.footer")}`;
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/dashboard/suppliers"); } }}
               >
                 <CardContent className="flex flex-col items-center justify-center py-8">
-                  <div className="p-4 rounded-2xl bg-blue-500/10 mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
-                    <Truck className="h-8 w-8 text-blue-600" />
+                  <div className="p-4 rounded-2xl bg-info/10 mb-4 group-hover:scale-110 transition-transform motion-reduce:transform-none motion-reduce:transition-none">
+                    <Truck className="h-8 w-8 text-info" />
                   </div>
                   <span className="font-medium">{t("quickActions.suppliers")}</span>
                 </CardContent>

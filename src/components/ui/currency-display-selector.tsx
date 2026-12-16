@@ -162,7 +162,7 @@ export function CurrencyDisplaySelector({
           </div>
 
           {isConverted && (
-            <div className="rounded-md bg-amber-50 border border-amber-200 p-2 text-xs text-amber-800 dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-200">
+            <div className="rounded-md bg-warning-soft border border-warning/30 p-2 text-xs text-warning">
               ⚠️ Les prix affichés sont <strong>convertis</strong> depuis {orgCurrencyCode} vers {displayCurrencyCode}.
               Les montants saisis dans les formulaires restent en {orgCurrencyCode}.
             </div>

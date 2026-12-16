@@ -95,7 +95,7 @@ const StoreComparison = lazyWithRecovery(() => import("./pages/StoreComparison")
 /** Minimal loading spinner for lazy-loaded routes */
 const PageLoader = () => (
   <div className="flex items-center justify-center min-h-[60vh]">
-    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-900" />
+    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-input" />
   </div>
 );
 
@@ -141,8 +141,8 @@ const PageErrorFallback = ({ error }: { error?: Error }) => {
         Une erreur inattendue s'est produite. Essayez de recharger la page.
       </p>
       {showPwaRepair && (
-        <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 dark:bg-amber-950/30 dark:border-amber-800 max-w-md">
-          <p className="text-sm text-amber-800 dark:text-amber-200 mb-2">
+        <div className="mb-4 p-3 rounded-lg bg-warning-soft border border-warning/30 max-w-md">
+          <p className="text-sm text-warning mb-2">
             Une ancienne version de l'application est peut-être en cache.
             Cliquez sur "Réparer l'application" pour vider le cache technique.
             <strong> Vos ventes hors-ligne ne seront pas supprimées.</strong>

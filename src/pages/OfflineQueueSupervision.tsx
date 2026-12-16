@@ -131,13 +131,13 @@ function ScopedSupervision({ orgId, en }: { orgId: string; en: boolean }) {
             ? "Consolidated server view, per store. Devices publish a snapshot of their local queue every 30 seconds while signed in."
             : "Vue serveur consolidée, par magasin. Chaque appareil publie un instantané de sa file locale toutes les 30 secondes lorsqu'il est connecté."}</p>
         </div>
-        {silentStores.length > 0 && <div role="alert" className="border border-orange-500 rounded p-3">
+        {silentStores.length > 0 && <div role="alert" className="border border-warning rounded p-3">
           <AlertTriangle className="inline h-4 w-4 mr-2" />
           {en
             ? `${silentStores.length} store(s) have not received any device report for more than 24 hours.`
             : `${silentStores.length} magasin(s) n'ont reçu aucun rapport d'appareil depuis plus de 24 h.`}
         </div>}
-        {overdueStores.length > 0 && <div role="alert" className="rounded border border-orange-500 p-3">
+        {overdueStores.length > 0 && <div role="alert" className="rounded border border-warning p-3">
           <p className="font-semibold">{en
             ? `${overdueStores.length} store(s) have mutations pending for more than 24 hours`
             : `${overdueStores.length} magasin(s) ont des opérations en attente depuis plus de 24 h`}</p>

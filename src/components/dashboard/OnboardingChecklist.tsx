@@ -193,12 +193,12 @@ export function OnboardingChecklist() {
             key={item.id}
             className={`flex items-center gap-3 p-2.5 rounded-lg transition-colors ${
               item.completed
-                ? "bg-green-500/5"
+                ? "bg-success/5"
                 : "hover:bg-muted/50"
             }`}
           >
             {item.completed ? (
-              <CheckCircle2 className="h-5 w-5 text-green-600 shrink-0" />
+              <CheckCircle2 className="h-5 w-5 text-success shrink-0" />
             ) : (
               <Circle className="h-5 w-5 text-muted-foreground/40 shrink-0" />
             )}

@@ -137,7 +137,7 @@ const roleLabels: Record<AppRole, string> = {
 };
 
 const roleColors: Record<AppRole, string> = {
-  super_admin: "bg-purple-600 text-white",
+  super_admin: "bg-highlight text-highlight-foreground",
   admin: "bg-primary text-primary-foreground",
   manager: "bg-accent text-accent-foreground",
   vendeur: "bg-secondary text-secondary-foreground",
@@ -757,7 +757,7 @@ const Users = () => {
                                     <span className="text-xs text-muted-foreground">(vous)</span>
                                   )}
                                   {u.is_test_account && (
-                                    <Badge variant="outline" className="border-yellow-500 text-yellow-700 text-micro">
+                                    <Badge variant="outline" className="border-warning text-warning text-micro">
                                       <Hourglass className="h-2.5 w-2.5 mr-1" />
                                       Test
                                       {u.test_expires_at && daysUntilExpiry(u.test_expires_at) !== null && (

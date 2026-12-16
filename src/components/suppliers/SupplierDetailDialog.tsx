@@ -152,14 +152,14 @@ export const SupplierDetailDialog = ({
             </Card>
             <Card>
               <CardContent className="pt-4 pb-4 text-center">
-                <DollarSign className="h-5 w-5 mx-auto mb-1 text-green-600" />
+                <DollarSign className="h-5 w-5 mx-auto mb-1 text-success" />
                 <p className="text-lg font-bold">{totalStock}</p>
                 <p className="text-xs text-muted-foreground">Stock total</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-4 pb-4 text-center">
-                <DollarSign className="h-5 w-5 mx-auto mb-1 text-blue-600" />
+                <DollarSign className="h-5 w-5 mx-auto mb-1 text-info" />
                 <p className="text-lg font-bold">{formatPrice(totalStockValue)}</p>
                 <p className="text-xs text-muted-foreground">Valeur stock</p>
               </CardContent>

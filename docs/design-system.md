@@ -83,7 +83,24 @@ monogramme coloré (OM, MTN, W…) est affiché, toujours avec le libellé.
 
 ## Règles
 
-- Pas de couleur codée en dur dans `src/` (règle ESLint, voir phase 1b).
+- Pas de couleur codée en dur dans `src/` : la règle ESLint `no-restricted-syntax`
+  (`eslint.config.js`) refuse les classes de palette (`bg-red-500`, `hover:text-emerald-600`…)
+  et les hex dans les classes (`bg-[#047857]`). Correspondance utilisée pour la migration :
+
+  | Ancienne famille | Token |
+  |---|---|
+  | green, emerald, teal, lime | `success` (ou `primary` pour la marque) |
+  | red, rose | `destructive` |
+  | amber, yellow, orange | `warning` |
+  | blue, sky, indigo, cyan | `info` |
+  | purple, violet, fuchsia, pink | `highlight` |
+  | gray, slate, zinc, stone | `muted`, `muted-foreground`, `foreground`, `border` |
+
+  Teintes 50–200 en fond → `-soft` ; texte sur fond plein → `-foreground` ; plus de
+  variantes `dark:` : les tokens changent eux-mêmes en mode sombre et plein soleil.
+- Exceptions légitimes, hors classes : couleurs de catégories choisies par l'utilisateur
+  (`src/constants/colors.ts`), vert WhatsApp, et documents imprimés / PDF (pas de
+  variables CSS hors du DOM de l'app) qui utilisent l'émeraude `#047857`.
 - Cibles tactiles ≥ 48 px sur les écrans de vente ; focus visible partout.
 - Icônes : lucide-react uniquement, 16 / 20 / 24 px.
 - Aucun texte en dur dans les nouvelles primitives : namespace i18n `ui`.

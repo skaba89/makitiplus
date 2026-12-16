@@ -318,7 +318,7 @@ export const BarcodeLabelPrinter = ({
                 (_, i) => (
                   <div
                     key={i}
-                    className="border border-dashed border-gray-300 flex flex-col items-center justify-center px-0.5"
+                    className="border border-dashed border-border flex flex-col items-center justify-center px-0.5"
                     style={{ fontSize: "5px" }}
                   >
                     <span className="font-bold truncate w-full text-center leading-tight">

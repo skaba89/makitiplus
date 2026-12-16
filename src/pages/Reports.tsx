@@ -460,17 +460,17 @@ const Reports = () => {
             </Card>
 
             {/* Total remises */}
-            <Card className={`card-elevated ${totalDiscount > 0 ? "border-orange-500/30" : ""}`}>
+            <Card className={`card-elevated ${totalDiscount > 0 ? "border-warning/30" : ""}`}>
               <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   {t("profitability.discounts.title")}
                 </CardTitle>
-                <div className="shrink-0 p-2 rounded-lg bg-orange-500/10">
-                  <Tag className="h-4 w-4 text-orange-600" />
+                <div className="shrink-0 p-2 rounded-lg bg-warning/10">
+                  <Tag className="h-4 w-4 text-warning" />
                 </div>
               </CardHeader>
               <CardContent>
-                <div className={`text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${totalDiscount > 0 ? "text-orange-600" : ""}`}>
+                <div className={`text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] ${totalDiscount > 0 ? "text-warning" : ""}`}>
                   {formatDisplayPrice(totalDiscount, { showOriginal: isConverted })}
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
@@ -741,8 +741,8 @@ const Reports = () => {
         <FeatureGate feature="supplier_management">
         <div className="space-y-6">
           <div className="flex items-center gap-3">
-            <div className="shrink-0 p-2 rounded-lg bg-blue-500/10">
-              <Truck className="h-5 w-5 text-blue-600" />
+            <div className="shrink-0 p-2 rounded-lg bg-info/10">
+              <Truck className="h-5 w-5 text-info" />
             </div>
             <div>
               <h2 className="text-lg font-semibold">{t("supplierAnalytics.title")}</h2>
@@ -844,9 +844,9 @@ const Reports = () => {
 
           {/* Orphan Products Alert */}
           {orphanProducts && orphanProducts.count > 0 && (
-            <Card className="border-amber-300/50 bg-amber-50/50 dark:bg-amber-950/20">
+            <Card className="border-warning/50 bg-warning-soft">
               <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium text-amber-700 dark:text-amber-400 flex items-center gap-2">
+                <CardTitle className="text-sm font-medium text-warning flex items-center gap-2">
                   <Package className="h-4 w-4" />
                   {t("orphanProducts.title")}
                 </CardTitle>

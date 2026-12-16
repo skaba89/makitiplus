@@ -64,7 +64,16 @@ import { FeatureGate } from "@/components/saas/PlanLimitGuard";
 import { format, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 
-const COLORS = ["#E57E4D", "#F59E0B", "#10B981", "#3B82F6", "#8B5CF6", "#EC4899", "#14B8A6", "#F97316"];
+const COLORS = [
+  "hsl(var(--chart-1))",
+  "hsl(var(--chart-2))",
+  "hsl(var(--chart-3))",
+  "hsl(var(--warning))",
+  "hsl(var(--highlight))",
+  "hsl(var(--info))",
+  "hsl(var(--success))",
+  "hsl(var(--chart-muted))",
+];
 
 type Period = "day" | "week" | "month" | "quarter" | "year";
 
@@ -575,7 +584,7 @@ const AdminAnalytics = () => {
             </p>
             {rates && (
               <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                <span className="inline-block w-2 h-2 rounded-full bg-green-500"></span>
+                <span className="inline-block w-2 h-2 rounded-full bg-success"></span>
                 Montants convertis en € (EUR pivot) pour comparer les magasins de devises différentes
               </p>
             )}
@@ -691,22 +700,22 @@ const AdminAnalytics = () => {
             } : (globalKpis || null);
 
             return [
-            { label: selectedStoreId !== "all" ? "Organisation" : "Organisations", value: selectedStoreId !== "all" ? "1" : (kpis?.total_orgs ?? "—"), icon: Store, color: "text-blue-600" },
-            { label: "Magasins", value: kpis?.total_stores ?? globalStats.totalStores, icon: Store, color: "text-blue-600" },
+            { label: selectedStoreId !== "all" ? "Organisation" : "Organisations", value: selectedStoreId !== "all" ? "1" : (kpis?.total_orgs ?? "—"), icon: Store, color: "text-info" },
+            { label: "Magasins", value: kpis?.total_stores ?? globalStats.totalStores, icon: Store, color: "text-info" },
             { label: "Transactions", value: kpis?.total_transactions ?? globalStats.totalTransactions, icon: TrendingUp, color: "text-primary" },
-            { label: "Ventes (€)", value: ratesLoading ? "..." : formatPivotPrice(kpis?.total_sales ?? globalStats.totalSales), icon: ShoppingCart, color: "text-green-600" },
+            { label: "Ventes (€)", value: ratesLoading ? "..." : formatPivotPrice(kpis?.total_sales ?? globalStats.totalSales), icon: ShoppingCart, color: "text-success" },
             {
               label: "Croissance",
               value: kpis && kpis.sales_growth_pct ? `${Number(kpis.sales_growth_pct) >= 0 ? "+" : ""}${Number(kpis.sales_growth_pct).toFixed(1)}%` : "—",
               icon: kpis && kpis.sales_growth_pct >= 0 ? TrendingUp : TrendingDown,
-              color: kpis && kpis.sales_growth_pct >= 0 ? "text-green-600" : "text-destructive",
+              color: kpis && kpis.sales_growth_pct >= 0 ? "text-success" : "text-destructive",
             },
-            { label: "Dépenses (€)", value: ratesLoading ? "..." : formatPivotPrice(kpis?.total_expenses ?? globalStats.totalExpenses), icon: Wallet, color: "text-orange-600" },
-            { label: "Bénéfice net (€)", value: ratesLoading ? "..." : formatPivotPrice(kpis?.net_revenue ?? (globalStats.totalSales - globalStats.totalExpenses)), icon: DollarSign, color: kpis && kpis.net_revenue >= 0 ? "text-green-600" : "text-destructive" },
-            { label: "Panier moyen (€)", value: ratesLoading ? "..." : formatPivotPrice(kpis?.avg_basket ?? 0), icon: ShoppingCart, color: "text-purple-600" },
-            { label: "Marge brute (€)", value: ratesLoading ? "..." : formatPivotPrice(kpis?.gross_margin ?? 0), icon: DollarSign, color: "text-emerald-600" },
-            { label: "Marge %", value: kpis ? `${Number(kpis.gross_margin_pct).toFixed(1)}%` : "—", icon: Percent, color: "text-emerald-600" },
-            { label: "Clients", value: kpis?.total_customers ?? globalStats.totalCustomers, icon: Users, color: "text-indigo-600" },
+            { label: "Dépenses (€)", value: ratesLoading ? "..." : formatPivotPrice(kpis?.total_expenses ?? globalStats.totalExpenses), icon: Wallet, color: "text-warning" },
+            { label: "Bénéfice net (€)", value: ratesLoading ? "..." : formatPivotPrice(kpis?.net_revenue ?? (globalStats.totalSales - globalStats.totalExpenses)), icon: DollarSign, color: kpis && kpis.net_revenue >= 0 ? "text-success" : "text-destructive" },
+            { label: "Panier moyen (€)", value: ratesLoading ? "..." : formatPivotPrice(kpis?.avg_basket ?? 0), icon: ShoppingCart, color: "text-highlight" },
+            { label: "Marge brute (€)", value: ratesLoading ? "..." : formatPivotPrice(kpis?.gross_margin ?? 0), icon: DollarSign, color: "text-success" },
+            { label: "Marge %", value: kpis ? `${Number(kpis.gross_margin_pct).toFixed(1)}%` : "—", icon: Percent, color: "text-success" },
+            { label: "Clients", value: kpis?.total_customers ?? globalStats.totalCustomers, icon: Users, color: "text-info" },
             { label: "Alertes stock", value: kpis?.low_stock_count ?? globalStats.totalLowStock, icon: AlertTriangle, color: "text-destructive" },
             ].map((kpi) => (
               <Card key={kpi.label} className="card-elevated">
@@ -838,11 +847,11 @@ const AdminAnalytics = () => {
                           <TableRow key={store.organization_id} className="cursor-pointer hover:bg-muted/50" onClick={() => setSelectedStoreId(store.organization_id)}>
                             <TableCell>
                               {idx === 0 ? (
-                                <Badge className="bg-yellow-500 text-white"><Trophy className="h-3 w-3 mr-1" />1</Badge>
+                                <Badge className="bg-warning text-warning-foreground"><Trophy className="h-3 w-3 mr-1" />1</Badge>
                               ) : idx === 1 ? (
-                                <Badge className="bg-gray-400 text-white">2</Badge>
+                                <Badge className="bg-muted-foreground text-background">2</Badge>
                               ) : idx === 2 ? (
-                                <Badge className="bg-amber-700 text-white">3</Badge>
+                                <Badge className="bg-highlight text-highlight-foreground">3</Badge>
                               ) : (
                                 <span className="text-muted-foreground">{idx + 1}</span>
                               )}
@@ -852,12 +861,12 @@ const AdminAnalytics = () => {
                               <Badge variant="outline">{storeCategoryLabels[store.store_category] || store.store_category}</Badge>
                             </TableCell>
                             <TableCell>{store.city || "—"}</TableCell>
-                            <TableCell className="text-right font-semibold text-green-600">{formatPivotPrice(Number(store.total_sales), getCurrencyFromCountry(store.country))}</TableCell>
+                            <TableCell className="text-right font-semibold text-success">{formatPivotPrice(Number(store.total_sales), getCurrencyFromCountry(store.country))}</TableCell>
                             <TableCell className="text-right">{store.transaction_count}</TableCell>
                             <TableCell className="text-right">{formatPivotPrice(Number(store.avg_basket), getCurrencyFromCountry(store.country))}</TableCell>
-                            <TableCell className="text-right text-orange-600">{formatPivotPrice(Number(store.total_expenses), getCurrencyFromCountry(store.country))}</TableCell>
+                            <TableCell className="text-right text-warning">{formatPivotPrice(Number(store.total_expenses), getCurrencyFromCountry(store.country))}</TableCell>
                             <TableCell className="text-right font-semibold">
-                              <span className={Number(store.net_revenue) >= 0 ? "text-green-600" : "text-destructive"}>
+                              <span className={Number(store.net_revenue) >= 0 ? "text-success" : "text-destructive"}>
                                 {Number(store.net_revenue) >= 0 ? "+" : ""}{formatPivotPrice(Number(store.net_revenue), getCurrencyFromCountry(store.country))}
                               </span>
                             </TableCell>
@@ -866,7 +875,7 @@ const AdminAnalytics = () => {
                               {store.low_stock_count > 0 ? (
                                 <Badge variant="destructive">{store.low_stock_count}</Badge>
                               ) : (
-                                <Badge variant="outline" className="text-green-600 border-green-600">OK</Badge>
+                                <Badge variant="outline" className="text-success border-success">OK</Badge>
                               )}
                             </TableCell>
                           </TableRow>
@@ -882,9 +891,9 @@ const AdminAnalytics = () => {
           {/* TAB: Top / Bad Articles */}
           <TabsContent value="articles" className="space-y-4">
             {/* Top Articles */}
-            <Card className="card-elevated border-green-500/30">
+            <Card className="card-elevated border-success/30">
               <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2 text-green-700">
+                <CardTitle className="text-lg flex items-center gap-2 text-success">
                   <Trophy className="h-5 w-5" />
                   Top Articles — Meilleures ventes
                 </CardTitle>
@@ -896,7 +905,7 @@ const AdminAnalytics = () => {
               <CardContent>
                 {loadingArticles ? (
                   <div className="flex items-center justify-center py-8">
-                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-green-600" />
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-success" />
                   </div>
                 ) : topArticles.length === 0 ? (
                   <div className="text-center py-8 text-muted-foreground">
@@ -923,7 +932,7 @@ const AdminAnalytics = () => {
                           <TableRow key={`${article.product_id}-${idx}`}>
                             <TableCell>
                               {idx < 3 ? (
-                                <Badge className={idx === 0 ? "bg-yellow-500 text-white" : idx === 1 ? "bg-gray-400 text-white" : "bg-amber-700 text-white"}>
+                                <Badge className={idx === 0 ? "bg-warning text-warning-foreground" : idx === 1 ? "bg-muted-foreground text-background" : "bg-highlight text-highlight-foreground"}>
                                   {idx + 1}
                                 </Badge>
                               ) : (
@@ -934,9 +943,9 @@ const AdminAnalytics = () => {
                             <TableCell><Badge variant="outline">{article.category_name}</Badge></TableCell>
                             {selectedStoreId === "all" && <TableCell className="text-sm text-muted-foreground">{article.store_name}</TableCell>}
                             <TableCell className="text-right font-semibold">{article.quantity_sold}</TableCell>
-                            <TableCell className="text-right font-semibold text-green-600">{formatPrice(Number(article.total_revenue))}</TableCell>
+                            <TableCell className="text-right font-semibold text-success">{formatPrice(Number(article.total_revenue))}</TableCell>
                             <TableCell className="text-right">
-                              <span className={Number(article.margin) >= 0 ? "text-green-600" : "text-destructive"}>
+                              <span className={Number(article.margin) >= 0 ? "text-success" : "text-destructive"}>
                                 {formatPrice(Number(article.margin))}
                               </span>
                             </TableCell>
@@ -1014,9 +1023,9 @@ const AdminAnalytics = () => {
                                 {isZeroSales ? (
                                   <Badge variant="destructive">Aucune vente</Badge>
                                 ) : hasHighStock ? (
-                                  <Badge className="bg-orange-500 text-white">Surstock</Badge>
+                                  <Badge className="bg-warning text-warning-foreground">Surstock</Badge>
                                 ) : (
-                                  <Badge variant="outline" className="text-orange-600 border-orange-600">Faible</Badge>
+                                  <Badge variant="outline" className="text-warning border-warning">Faible</Badge>
                                 )}
                               </TableCell>
                             </TableRow>
@@ -1107,7 +1116,7 @@ const AdminAnalytics = () => {
                   <Card>
                     <CardContent className="p-4">
                       <div className="flex items-center gap-2 mb-1">
-                        <UserCog className="h-4 w-4 text-purple-600" />
+                        <UserCog className="h-4 w-4 text-highlight" />
                         <span className="text-xs text-muted-foreground">Total admins</span>
                       </div>
                       <p className="text-xl font-bold">
@@ -1118,7 +1127,7 @@ const AdminAnalytics = () => {
                   <Card>
                     <CardContent className="p-4">
                       <div className="flex items-center gap-2 mb-1">
-                        <Users className="h-4 w-4 text-blue-600" />
+                        <Users className="h-4 w-4 text-info" />
                         <span className="text-xs text-muted-foreground">Total vendeurs</span>
                       </div>
                       <p className="text-xl font-bold">
@@ -1129,7 +1138,7 @@ const AdminAnalytics = () => {
                   <Card>
                     <CardContent className="p-4">
                       <div className="flex items-center gap-2 mb-1">
-                        <Users className="h-4 w-4 text-green-600" />
+                        <Users className="h-4 w-4 text-success" />
                         <span className="text-xs text-muted-foreground">Total managers</span>
                       </div>
                       <p className="text-xl font-bold">
@@ -1140,7 +1149,7 @@ const AdminAnalytics = () => {
                   <Card>
                     <CardContent className="p-4">
                       <div className="flex items-center gap-2 mb-1">
-                        <Users className="h-4 w-4 text-orange-600" />
+                        <Users className="h-4 w-4 text-warning" />
                         <span className="text-xs text-muted-foreground">Total users</span>
                       </div>
                       <p className="text-xl font-bold">
@@ -1195,7 +1204,7 @@ const AdminAnalytics = () => {
                             </TableCell>
                             <TableCell>{s.org_name}</TableCell>
                             <TableCell className="text-center font-bold">{s.total_sales}</TableCell>
-                            <TableCell className="text-right font-semibold text-green-600">
+                            <TableCell className="text-right font-semibold text-success">
                               {formatPivotPrice(s.total_revenue)}
                             </TableCell>
                             <TableCell className="text-right">
@@ -1270,7 +1279,7 @@ const AdminAnalytics = () => {
                                   {movementTypeLabels[mov.movement_type] || mov.movement_type}
                                 </Badge>
                               </TableCell>
-                              <TableCell className={`text-right font-semibold ${isPositive ? "text-green-600" : "text-destructive"}`}>
+                              <TableCell className={`text-right font-semibold ${isPositive ? "text-success" : "text-destructive"}`}>
                                 {isPositive ? "+" : ""}{mov.quantity}
                               </TableCell>
                               <TableCell className="text-right text-muted-foreground">{mov.previous_quantity}</TableCell>
@@ -1301,9 +1310,9 @@ const AdminAnalytics = () => {
                   const Icon = iconMap[type] || Activity;
                   const colorMap: Record<string, string> = {
                     sale: "text-destructive",
-                    restock: "text-green-600",
-                    adjustment: "text-orange-600",
-                    return: "text-blue-600",
+                    restock: "text-success",
+                    adjustment: "text-warning",
+                    return: "text-info",
                   };
                   return (
                     <Card key={type} className="card-elevated">
@@ -1345,7 +1354,7 @@ const AdminAnalytics = () => {
                             formatter={(value: number) => formatPrice(value)}
                             labelFormatter={(label) => format(new Date(label), "dd MMMM yyyy", { locale: fr })}
                           />
-                          <Line type="monotone" dataKey="total" stroke="#10B981" strokeWidth={2} dot={{ r: 4 }} name="CA" />
+                          <Line type="monotone" dataKey="total" stroke="hsl(var(--chart-1))" strokeWidth={2} dot={{ r: 4 }} name="CA" />
                         </LineChart>
                       </ResponsiveContainer>
                     </div>
@@ -1409,8 +1418,8 @@ const AdminAnalytics = () => {
                         <XAxis type="number" tick={{ fontSize: 11 }} tickFormatter={(v) => v >= 1000000 ? `${(v/1000000).toFixed(1)}M` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : v} />
                         <YAxis type="category" dataKey="store_name" tick={{ fontSize: 11 }} width={120} />
                         <Tooltip formatter={(value: number) => formatPrice(value)} />
-                        <Bar dataKey="total_sales" fill="#10B981" name="Ventes" />
-                        <Bar dataKey="total_expenses" fill="#F59E0B" name="Dépenses" />
+                        <Bar dataKey="total_sales" fill="hsl(var(--chart-1))" name="Ventes" />
+                        <Bar dataKey="total_expenses" fill="hsl(var(--chart-2))" name="Dépenses" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -1434,7 +1443,7 @@ const AdminAnalytics = () => {
                         <Tooltip formatter={(value: number) => formatPrice(value)} />
                         <Bar dataKey="net_revenue" name="Résultat net">
                           {(storesSummary || []).slice(0, 10).map((entry, idx) => (
-                            <Cell key={idx} fill={Number(entry.net_revenue) >= 0 ? "#10B981" : "#EF4444"} />
+                            <Cell key={idx} fill={Number(entry.net_revenue) >= 0 ? "hsl(var(--success))" : "hsl(var(--destructive))"} />
                           ))}
                         </Bar>
                       </BarChart>

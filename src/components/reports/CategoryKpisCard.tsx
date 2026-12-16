@@ -104,13 +104,13 @@ export function CategoryKpisCard() {
                     </TableCell>
                     <TableCell className="text-center">
                       <span className="flex items-center justify-center gap-1 font-bold">
-                        <Package className="h-3 w-3 text-blue-500" />
+                        <Package className="h-3 w-3 text-info" />
                         {c.quantity_sold}
                       </span>
                     </TableCell>
-                    <TableCell className="text-right font-semibold text-green-600">{fmt(c.revenue)}</TableCell>
+                    <TableCell className="text-right font-semibold text-success">{fmt(c.revenue)}</TableCell>
                     <TableCell className="text-right"><Badge variant="secondary" className="text-xs">{c.revenue_pct.toFixed(1)}%</Badge></TableCell>
-                    <TableCell className="text-right hidden md:table-cell text-emerald-600">{fmt(c.margin)}</TableCell>
+                    <TableCell className="text-right hidden md:table-cell text-success">{fmt(c.margin)}</TableCell>
                     <TableCell className="text-right hidden md:table-cell">
                       <Badge variant={c.margin_pct >= 30 ? "default" : c.margin_pct >= 10 ? "secondary" : "outline"} className="text-xs">
                         {c.margin_pct.toFixed(0)}%

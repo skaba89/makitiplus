@@ -311,9 +311,9 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       <OfflineBanner />
       {/* Demo Mode Banner */}
       {isDemo && (
-        <div className="fixed top-0 left-0 right-0 z-[60] bg-amber-500 text-white text-center py-1.5 text-sm font-medium">
+        <div className="fixed top-0 left-0 right-0 z-[60] bg-warning text-warning-foreground text-center py-1.5 text-sm font-medium">
           Mode démo — les modifications ne sont pas enregistrées.{" "}
-          <a href="/auth" className="underline font-bold hover:text-amber-900">Créer mon compte</a>
+          <a href="/auth" className="underline font-bold hover:text-warning/80">Créer mon compte</a>
         </div>
       )}
 
@@ -342,7 +342,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             )}
           </div>
           <span className="font-bold truncate max-w-[36vw]" title={displayName}>{displayName}</span>
-          {isDemo && <Badge variant="outline" className="ml-1.5 text-xs border-amber-500 text-amber-600 bg-amber-50 dark:bg-amber-950/30">Démo</Badge>}
+          {isDemo && <Badge variant="outline" className="ml-1.5 text-xs border-warning text-warning bg-warning-soft">Démo</Badge>}
         </div>
 
         <div className="flex items-center gap-2">
@@ -396,7 +396,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             </div>
             <div className="min-w-0">
               <span className="block font-bold text-sm text-sidebar-foreground truncate" title={displayName}>{displayName}</span>
-              {isDemo && <Badge variant="outline" className="ml-1.5 text-xs border-amber-500 text-amber-600 bg-amber-50 dark:bg-amber-950/30">Démo</Badge>}
+              {isDemo && <Badge variant="outline" className="ml-1.5 text-xs border-warning text-warning bg-warning-soft">Démo</Badge>}
               <p className="text-xs text-sidebar-foreground/80 truncate">{isSuperAdmin && selectedOrgName ? selectedOrgName : profile?.business_name}</p>
             </div>
           </div>

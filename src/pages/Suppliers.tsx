@@ -374,8 +374,8 @@ const Suppliers = () => {
           <Card className="card-elevated min-w-0">
             <CardContent className="pt-6">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-green-500/10">
-                  <Package className="h-5 w-5 text-green-600" />
+                <div className="p-2 rounded-lg bg-success/10">
+                  <Package className="h-5 w-5 text-success" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">
@@ -389,8 +389,8 @@ const Suppliers = () => {
           <Card className="card-elevated min-w-0">
             <CardContent className="pt-6">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-blue-500/10">
-                  <MapPin className="h-5 w-5 text-blue-600" />
+                <div className="p-2 rounded-lg bg-info/10">
+                  <MapPin className="h-5 w-5 text-info" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">
@@ -478,7 +478,7 @@ const Suppliers = () => {
                         </TableCell>
                         <TableCell>
                           {supplier.is_active ? (
-                            <Badge className="bg-green-100 text-green-800">
+                            <Badge className="bg-success-soft text-success">
                               {t("table.statusActive")}
                             </Badge>
                           ) : (
@@ -518,7 +518,7 @@ const Suppliers = () => {
                                   }
                                 >
                                   {supplier.is_active ? (
-                                    <ToggleRight className="h-4 w-4 text-green-600" />
+                                    <ToggleRight className="h-4 w-4 text-success" />
                                   ) : (
                                     <ToggleLeft className="h-4 w-4 text-muted-foreground" />
                                   )}
