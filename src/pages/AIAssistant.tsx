@@ -224,7 +224,7 @@ const AIAssistant = () => {
                             <button
                               key={suggestion}
                               onClick={() => sendMessage(suggestion)}
-                              className="text-xs px-3 py-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                              className="text-xs px-3 py-1.5 rounded-full border border-primary/30 bg-card font-medium text-foreground hover:bg-primary/10 transition-colors"
                             >
                               {suggestion}
                             </button>

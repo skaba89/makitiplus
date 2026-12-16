@@ -862,9 +862,9 @@ ${mySummary.notes ? t("whatsapp.notesLine", { notes: mySummary.notes }) : ""}
                 <Input id="filter-to" type="date" value={filterToDate} onChange={(e) => setFilterToDate(e.target.value)} />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">{t("history.filterStatus")}</Label>
+                <Label htmlFor="filter-status" className="text-xs">{t("history.filterStatus")}</Label>
                 <Select value={filterStatus || "all"} onValueChange={(v) => setFilterStatus(v === "all" ? "" : v)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="filter-status"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">{t("history.filterAllStatuses")}</SelectItem>
                     <SelectItem value="open">{t("history.statusOpen")}</SelectItem>
@@ -876,9 +876,9 @@ ${mySummary.notes ? t("whatsapp.notesLine", { notes: mySummary.notes }) : ""}
               </div>
               {isReviewer && (orgProfiles?.length ?? 0) > 0 && (
                 <div className="space-y-1">
-                  <Label className="text-xs">{t("history.filterSeller")}</Label>
+                  <Label htmlFor="filter-seller" className="text-xs">{t("history.filterSeller")}</Label>
                   <Select value={filterUserId || "all"} onValueChange={(v) => setFilterUserId(v === "all" ? "" : v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="filter-seller"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">{t("history.filterAllSellers")}</SelectItem>
                       {orgProfiles?.map((p) => (
@@ -890,9 +890,9 @@ ${mySummary.notes ? t("whatsapp.notesLine", { notes: mySummary.notes }) : ""}
               )}
               {stores.length > 0 && (
                 <div className="space-y-1">
-                  <Label className="text-xs">{t("history.filterStore")}</Label>
+                  <Label htmlFor="filter-store" className="text-xs">{t("history.filterStore")}</Label>
                   <Select value={filterStoreId || "all"} onValueChange={(v) => setFilterStoreId(v === "all" ? "" : v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="filter-store"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">{t("history.filterAllStores")}</SelectItem>
                       {stores.map((st) => (
