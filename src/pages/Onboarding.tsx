@@ -19,6 +19,9 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import { Check, X, ArrowRight, ArrowLeft, Loader2, Sparkles, Rocket, Crown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useCurrency } from "@/hooks/useCurrency";
+import { BrandLogo } from "@/components/shared/BrandMark";
+import { cn } from "@/lib/utils";
 import { reportError } from "@/lib/sentry";
 
 const STEPS = ["welcome", "plan", "confirm"] as const;
@@ -57,6 +60,9 @@ export default function Onboarding() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { checkout: stripeCheckout, isLoading: isStripeLoading } = useStripeCheckout();
+  // Affichage seulement : même conversion de devise que la page Tarifs
+  // (prix stockés dans plan.currency, affichés dans la devise locale).
+  const { formatConvertedPrice } = useCurrency();
 
   const [step, setStep] = useState<Step>("welcome");
   const [selectedPlan, setSelectedPlan] = useState<string>("croissance");
@@ -101,42 +107,43 @@ export default function Onboarding() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/30 flex items-center justify-center p-4">
+    <main className="min-h-[100svh] bg-background flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-4xl">
+        <div className="mb-6 flex justify-center">
+          <BrandLogo />
+        </div>
         {/* Progress indicator */}
-        <div className="flex items-center justify-center gap-2 mb-8">
+        <ol aria-label="Étapes" className="flex items-center justify-center gap-2 mb-8">
           {STEPS.map((s, i) => (
-            <div key={s} className="flex items-center gap-2">
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
-                  STEPS.indexOf(step) >= i
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
-                }`}
+            <li key={s} className="flex items-center gap-2" aria-current={step === s ? "step" : undefined}>
+              <span
+                className={cn(
+                  "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold tabular-nums transition-colors",
+                  STEPS.indexOf(step) >= i ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                )}
               >
-                {i + 1}
-              </div>
+                <span className="sr-only">Étape </span>{i + 1}
+              </span>
               {i < STEPS.length - 1 && (
-                <div
-                  className={`w-12 h-0.5 transition-colors ${
-                    STEPS.indexOf(step) > i ? "bg-primary" : "bg-muted"
-                  }`}
+                <span
+                  aria-hidden="true"
+                  className={cn("w-12 h-0.5 rounded-full transition-colors", STEPS.indexOf(step) > i ? "bg-primary" : "bg-muted")}
                 />
               )}
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
 
         {/* Step 1: Welcome */}
         {step === "welcome" && (
           <Card className="max-w-lg mx-auto text-center">
             <CardHeader>
               <div className="mx-auto p-4 rounded-full bg-primary/10 mb-4">
-                <Sparkles className="h-10 w-10 text-primary" />
+                <Sparkles aria-hidden="true" className="h-10 w-10 text-primary" />
               </div>
-              <CardTitle className="text-2xl">
+              <h1 className="page-title">
                 Bienvenue sur MakitiPlus !
-              </CardTitle>
+              </h1>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">
@@ -145,15 +152,15 @@ export default function Onboarding() {
                 commerces en Afrique.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-                <div className="p-3 rounded-lg bg-muted/50">
+                <div className="p-3 rounded-lg border border-border bg-muted/40">
                   <p className="font-medium text-sm">POS rapide</p>
                   <p className="text-xs text-muted-foreground">Encaissez en quelques secondes</p>
                 </div>
-                <div className="p-3 rounded-lg bg-muted/50">
+                <div className="p-3 rounded-lg border border-border bg-muted/40">
                   <p className="font-medium text-sm">Gestion stock</p>
                   <p className="text-xs text-muted-foreground">Suivez votre inventaire en temps réel</p>
                 </div>
-                <div className="p-3 rounded-lg bg-muted/50">
+                <div className="p-3 rounded-lg border border-border bg-muted/40">
                   <p className="font-medium text-sm">Mode offline</p>
                   <p className="text-xs text-muted-foreground">Fonctionne sans internet</p>
                 </div>
@@ -175,7 +182,7 @@ export default function Onboarding() {
         {step === "plan" && (
           <div className="space-y-6">
             <div className="text-center">
-              <h2 className="text-2xl font-bold">Choisissez votre plan</h2>
+              <h1 className="page-title">Choisissez votre plan</h1>
               <p className="text-muted-foreground mt-1">
                 Sélectionnez le plan adapté à votre activité
               </p>
@@ -207,15 +214,14 @@ export default function Onboarding() {
                   return (
                     <Card
                       key={plan.id}
-                      className={`relative flex flex-col cursor-pointer transition-all ${
-                        isSelected
-                          ? "border-primary ring-2 ring-primary/20 shadow-lg"
-                          : "hover:border-primary/50"
-                      } ${isPopular ? "border-warning/30" : ""}`}
+                      className={cn(
+                        "relative flex flex-col cursor-pointer rounded-2xl transition-colors duration-base",
+                        isSelected ? "border-primary ring-1 ring-primary shadow-medium" : "hover:border-primary/50",
+                      )}
                       onClick={() => setSelectedPlan(plan.id)}
                     >
                       {isPopular && (
-                        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-warning">
+                        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1">
                           Populaire
                         </Badge>
                       )}
@@ -237,11 +243,11 @@ export default function Onboarding() {
                             <span className="text-3xl font-bold">Gratuit</span>
                           ) : (
                             <div>
-                              <span className="text-3xl font-bold">{plan.price_monthly.toFixed(2).replace('.00', '')}€</span>
+                              <span className="text-3xl font-bold tabular-nums [overflow-wrap:anywhere]">{formatConvertedPrice(plan.price_monthly, plan.currency)}</span>
                               <span className="text-muted-foreground">/mois</span>
                               {plan.price_yearly && (
                                 <p className="text-xs text-muted-foreground mt-1">
-                                  {plan.price_yearly.toFixed(2).replace('.00', '')}€/an — économisez 2 mois
+                                  {formatConvertedPrice(plan.price_yearly, plan.currency)}/an — économisez 2 mois
                                 </p>
                               )}
                             </div>
@@ -253,11 +259,11 @@ export default function Onboarding() {
                           {features.map((feature) => (
                             <li key={feature.label} className="flex items-center gap-2 text-xs">
                               {feature.included ? (
-                                <Check className="h-3.5 w-3.5 text-success shrink-0" />
+                                <Check aria-hidden="true" className="h-3.5 w-3.5 text-success shrink-0" />
                               ) : (
-                                <X className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
+                                <X aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
                               )}
-                              <span className={feature.included ? "" : "text-muted-foreground/50"}>
+                              <span className={feature.included ? "" : "text-muted-foreground"}>
                                 {feature.label}
                               </span>
                             </li>
@@ -269,7 +275,7 @@ export default function Onboarding() {
                         <Button
                           className="w-full"
                           variant={isSelected ? "default" : "outline"}
-                          size="sm"
+                          aria-pressed={isSelected}
                         >
                           {isSelected ? "Sélectionné" : "Choisir"}
                         </Button>
@@ -280,7 +286,7 @@ export default function Onboarding() {
               </div>
             )}
 
-            <div className="flex justify-between">
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
               <Button variant="outline" onClick={() => setStep("welcome")} className="gap-2">
                 <ArrowLeft className="h-4 w-4" />
                 Retour
@@ -311,11 +317,11 @@ export default function Onboarding() {
           <Card className="max-w-lg mx-auto text-center">
             <CardHeader>
               <div className="mx-auto p-4 rounded-full bg-success-soft mb-4">
-                <Check className="h-10 w-10 text-success" />
+                <Check aria-hidden="true" className="h-10 w-10 text-success" />
               </div>
-              <CardTitle className="text-2xl">
+              <h1 className="page-title">
                 Tout est prêt !
-              </CardTitle>
+              </h1>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">
@@ -336,6 +342,6 @@ export default function Onboarding() {
           </Card>
         )}
       </div>
-    </div>
+    </main>
   );
 }

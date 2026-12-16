@@ -66,11 +66,12 @@ export const Faq = () => (
 );
 
 export const CTA = () => (
-  <div className="bg-foreground text-background">
-    <div className="container-app py-16 sm:py-20 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+  <div className="relative overflow-hidden bg-sidebar text-sidebar-foreground">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_90%_0%,hsl(var(--primary)/0.45),transparent_55%)]" />
+    <div className="container-app relative py-16 sm:py-20 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
       <div>
         <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-balance">Votre prochain chapitre commence avec MakitiPlus</h2>
-        <p className="mt-4 max-w-xl">Découvrez le produit avec notre équipe et échangez sur les besoins de votre commerce.</p>
+        <p className="mt-4 max-w-xl text-sidebar-foreground/80">Découvrez le produit avec notre équipe et échangez sur les besoins de votre commerce.</p>
         <p className="mt-3">
           Écrivez à{" "}
           <a className="underline underline-offset-4 font-semibold" href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>

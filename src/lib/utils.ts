@@ -1,7 +1,14 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
+
+// Tailles de texte propres à Sahel Pro (tailwind.config.ts > fontSize).
+// Sans cette déclaration, tailwind-merge prend `text-micro` pour une couleur
+// et le supprime dès qu'une classe `text-<couleur>` le suit dans cn().
+const twMerge = extendTailwindMerge({
+  extend: { classGroups: { "font-size": [{ text: ["micro", "fine", "display", "amount-lg"] }] } },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

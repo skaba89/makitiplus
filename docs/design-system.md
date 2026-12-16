@@ -157,3 +157,13 @@ monogramme coloré (OM, MTN, W…) est affiché, toujours avec le libellé.
 - **Titre de page** : classe `.page-title`, même rendu que `<PageHeader>`. Elle est appliquée à toutes les pages de l'application ; les pages publiques sont traitées en phase 6.
 - **Chiffres clés** : `StatCard` sur Clients, Fournisseurs, Commandes fournisseurs et Dépenses. Sur mobile, 2 colonnes ; si le nombre de cartes est impair, la dernière prend toute la largeur.
 - **Mobile** : onglets, codes longs et boutons d'action passent à la ligne au lieu de déborder.
+
+## Marque et écrans publics (phase 6)
+
+- **Marque** : `<BrandMark>` (SVG inline : M arrondi sur fond `primary`, pastille « + » en `highlight`) et `<BrandLogo>` (marque + nom « MakitiPlus » en texte réel, variante `onDark` pour le panneau de connexion). Elle remplace partout le « M » en dur : accueil, connexion, chargement des routes protégées, onboarding, désinscription. La barre latérale garde l'initiale ou le logo de la boutique.
+- **Icônes PWA** : les PNG de `public/` ne changent pas dans cette phase. Une proposition d'icône tirée de `BrandMark` est fournie à part, pour validation.
+- **Accueil** : fond à halos `primary` et `highlight`, aperçu illustratif avec la répartition fictive des paiements du jour (espèces, Orange Money, MTN MoMo en couleurs `--pay-*`), bandeau d'appel en `bg-sidebar`.
+- **Connexion** : panneau de marque sur les tokens `sidebar-*` (plus de `text-white`), carte en `rounded-2xl`, icônes décoratives en `aria-hidden`. L'écran de réinitialisation suit la même structure.
+- **Tarifs** : squelettes pendant le chargement, état « offres indisponibles » au lieu d'une grille vide, offre populaire en `ring-primary`, offre premium en `highlight`.
+- **Onboarding** : `<h1>` à chaque étape, étapes dans une liste ordonnée avec `aria-current="step"`, prix dans la devise locale (`formatConvertedPrice`, comme la page Tarifs) au lieu d'euros codés en dur.
+- **`cn()`** : tailwind-merge connaît les tailles `text-micro`, `text-fine`, `text-display` et `text-amount-lg`, qu'il supprimait auparavant quand une couleur de texte les suivait.

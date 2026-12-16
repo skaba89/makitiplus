@@ -17,3 +17,4 @@ export { FilterBar, type FilterBarProps } from "./FilterBar";
 export { ConfirmDialog, type ConfirmDialogProps } from "./ConfirmDialog";
 export { SectionCard, type SectionCardProps } from "./SectionCard";
 export { PeriodSegmented, type PeriodSegmentedProps } from "./PeriodSegmented";
+export { BrandMark, BrandLogo, type BrandMarkProps, type BrandLogoProps } from "./BrandMark";

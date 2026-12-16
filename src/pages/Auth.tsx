@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, Store, User, Phone, Mail, Lock, Shield, KeyRound, CheckCircle2, Eye, EyeOff, Package, ReceiptText, BarChart3 } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { BrandLogo } from "@/components/shared/BrandMark";
 import { PasswordStrengthMeter } from "@/components/users/PasswordStrengthMeter";
 import { checkPassword } from "@/lib/passwordPolicy";
 import { reportError } from "@/lib/sentry";
@@ -281,23 +282,26 @@ const Auth = () => {
   // Render redemption screen when arriving via SMS magic link
   if (resetToken) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-secondary/20 to-background flex items-center justify-center p-4">
+      <main className="min-h-[100svh] bg-background flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <div className="w-16 h-16 rounded-2xl bg-hero-gradient flex items-center justify-center mx-auto mb-4">
-              <KeyRound className="h-8 w-8 text-primary-foreground" />
+          <div className="mb-8 flex justify-center">
+            <BrandLogo />
+          </div>
+          <div className="text-center mb-6">
+            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+              <KeyRound aria-hidden="true" className="h-7 w-7 text-primary" />
             </div>
-            <h1 className="text-2xl font-bold">{t("reset.title")}</h1>
+            <h1 className="page-title">{t("reset.title")}</h1>
             <p className="text-muted-foreground mt-2">
               {t("reset.subtitle")}
             </p>
           </div>
 
-          <Card className="card-elevated">
+          <Card className="rounded-2xl shadow-[0_24px_70px_-38px_hsl(var(--brand-900)/0.38)]">
             <CardContent className="pt-6">
               {resetDone ? (
                 <div className="text-center space-y-4">
-                  <CheckCircle2 className="h-12 w-12 text-primary mx-auto" />
+                  <CheckCircle2 aria-hidden="true" className="h-12 w-12 text-success mx-auto" />
                   <div>
                     <h2 className="font-semibold text-lg">{t("reset.doneTitle")}</h2>
                     <p className="text-sm text-muted-foreground mt-1">
@@ -313,7 +317,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="reset-pwd">{t("reset.newPasswordLabel")}</Label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Lock aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="reset-pwd"
                         type="password"
@@ -330,7 +334,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="reset-pwd2">{t("reset.confirmPasswordLabel")}</Label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Lock aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="reset-pwd2"
                         type="password"
@@ -344,7 +348,7 @@ const Auth = () => {
                   </div>
                   <Button type="submit" className="w-full" size="lg" disabled={resetSubmitting}>
                     {resetSubmitting ? (
-                      <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t("reset.submitting")}</>
+                      <><Loader2 aria-hidden="true" className="mr-2 h-4 w-4 animate-spin" /> {t("reset.submitting")}</>
                     ) : (
                       <>{t("reset.submitButton")}</>
                     )}
@@ -367,51 +371,47 @@ const Auth = () => {
             {t("reset.footerNotice")}
           </p>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
     <main className="min-h-[100svh] bg-background text-foreground lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(25rem,0.92fr)]">
-      <aside aria-labelledby="auth-brand-headline" className="relative hidden min-h-[100svh] flex-col justify-between overflow-hidden bg-sidebar px-10 py-10 text-white lg:flex xl:px-16 xl:py-12">
+      <aside aria-labelledby="auth-brand-headline" className="relative hidden min-h-[100svh] flex-col justify-between overflow-hidden bg-sidebar px-10 py-10 text-sidebar-foreground lg:flex xl:px-16 xl:py-12">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_12%,hsl(var(--primary)/0.42),transparent_44%),radial-gradient(ellipse_at_90%_88%,hsl(var(--highlight)/0.16),transparent_36%)]" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-48 top-1/4 h-[36rem] w-[36rem] rounded-full border border-white/[0.07]" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-28 top-[31%] h-[26rem] w-[26rem] rounded-full border border-white/[0.06]" />
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-primary-foreground shadow-lg shadow-black/15">M</div>
-          <div>
-            <span className="block text-lg font-semibold tracking-tight">MakitiPlus</span>
-            <span className="block text-[11px] uppercase tracking-[0.18em] text-white/55">DSIG Consulting</span>
-          </div>
+        <div className="relative z-10">
+          <BrandLogo onDark tagline="DSIG Consulting" markClassName="h-12 w-12" />
         </div>
         <div className="relative z-10 my-14 max-w-2xl space-y-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium tracking-wide text-white/80">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium tracking-wide text-sidebar-foreground/80">
             <span className="h-1.5 w-1.5 rounded-full bg-sidebar-primary" />
             {t("workspaceLabel")}
           </div>
           <div className="space-y-4">
             <h1 id="auth-brand-headline" className="max-w-xl text-4xl font-semibold leading-[1.12] tracking-tight xl:text-[3.4rem]">{t("heroHeadline")}</h1>
-            <p className="max-w-lg text-base leading-7 text-white/70 xl:text-lg">{t("heroDescription")}</p>
+            <p className="max-w-lg text-base leading-7 text-sidebar-foreground/70 xl:text-lg">{t("heroDescription")}</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
             <div className="rounded-2xl border border-white/10 bg-white/[0.055] p-4">
               <ReceiptText aria-hidden="true" className="mb-3 h-5 w-5 text-sidebar-primary" />
               <p className="text-sm font-semibold">{t("featureSales")}</p>
-              <p className="mt-1 text-xs leading-5 text-white/60">{t("featureSalesDescription")}</p>
+              <p className="mt-1 text-xs leading-5 text-sidebar-foreground/60">{t("featureSalesDescription")}</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.055] p-4">
               <Package aria-hidden="true" className="mb-3 h-5 w-5 text-sidebar-primary" />
               <p className="text-sm font-semibold">{t("featureStock")}</p>
-              <p className="mt-1 text-xs leading-5 text-white/60">{t("featureStockDescription")}</p>
+              <p className="mt-1 text-xs leading-5 text-sidebar-foreground/60">{t("featureStockDescription")}</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.055] p-4">
               <BarChart3 aria-hidden="true" className="mb-3 h-5 w-5 text-sidebar-primary" />
               <p className="text-sm font-semibold">{t("featureReports")}</p>
-              <p className="mt-1 text-xs leading-5 text-white/60">{t("featureReportsDescription")}</p>
+              <p className="mt-1 text-xs leading-5 text-sidebar-foreground/60">{t("featureReportsDescription")}</p>
             </div>
           </div>
         </div>
-        <div className="relative z-10 flex items-center justify-between gap-4 border-t border-white/10 pt-5 text-xs text-white/55">
+        <div className="relative z-10 flex items-center justify-between gap-4 border-t border-white/10 pt-5 text-xs text-sidebar-foreground/55">
           <span>DataSphere Innovation Guinée</span>
           <span className="text-right">Conakry · Guinée</span>
         </div>
@@ -419,17 +419,13 @@ const Auth = () => {
       <section className="relative flex min-h-[100svh] min-w-0 items-center justify-center px-4 py-8 sm:px-8 sm:py-12 lg:px-12 xl:px-16">
       <div className="w-full max-w-[30rem]">
         <div className="mb-8 flex flex-col items-start gap-3 lg:hidden">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-xl font-bold text-primary-foreground shadow-md shadow-primary/15">M</div>
-            <div>
-              <h1 className="text-lg font-semibold tracking-tight text-foreground">MakitiPlus</h1>
-              <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">DSIG Consulting</p>
-            </div>
-          </div>
+          <h1>
+            <BrandLogo tagline="DSIG Consulting" markClassName="h-11 w-11" />
+          </h1>
           <span className="rounded-full border border-border bg-card px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">{t("workspaceLabel")}</span>
         </div>
 
-        <Card className="overflow-hidden rounded-3xl border border-border bg-card shadow-[0_24px_70px_-38px_hsl(var(--brand-900)/0.38)]">
+        <Card className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_24px_70px_-38px_hsl(var(--brand-900)/0.38)]">
           <CardHeader className="px-6 pb-3 pt-7 text-left sm:px-8 sm:pt-8">
             <CardTitle className="text-2xl font-semibold tracking-tight text-foreground">{t("welcome")}</CardTitle>
             <CardDescription className="mt-1 text-sm leading-6 text-muted-foreground">
@@ -452,7 +448,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label className="text-sm font-medium text-foreground" htmlFor="login-email">{t("fields.email")}</Label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Mail aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="login-email"
                         autoComplete="username"
@@ -471,7 +467,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label className="text-sm font-medium text-foreground" htmlFor="login-password">{t("fields.password")}</Label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Lock aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="login-password"
                         autoComplete="current-password"
@@ -501,7 +497,7 @@ const Auth = () => {
                   >
                     {isLoading ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <Loader2 aria-hidden="true" className="mr-2 h-4 w-4 animate-spin" />
                         {t("buttons.loggingIn")}
                       </>
                     ) : (
@@ -516,7 +512,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signup-email">{t("fields.email")}</Label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Mail aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="signup-email"
                         autoComplete="email"
@@ -533,7 +529,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signup-password">{t("fields.password")}</Label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Lock aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="signup-password"
                         autoComplete="new-password"
@@ -550,7 +546,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="business-name">{t("fields.businessName")}</Label>
                     <div className="relative">
-                      <Store className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Store aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="business-name"
                         type="text"
@@ -566,7 +562,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="owner-name">{t("fields.ownerName")}</Label>
                     <div className="relative">
-                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <User aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="owner-name"
                         type="text"
@@ -582,7 +578,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="phone">{t("fields.phone")}</Label>
                     <div className="relative">
-                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Phone aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="phone"
                         autoComplete="tel"
@@ -596,7 +592,7 @@ const Auth = () => {
                   </div>
 
                   <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 flex items-start gap-2">
-                    <Shield className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                    <Shield aria-hidden="true" className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                     <p className="text-xs text-muted-foreground">
                       {t("superAdminNoticePrefix")}<strong className="text-foreground">{t("superAdminNoticeStrong")}</strong>{t("superAdminNoticeSuffix")}
                     </p>
@@ -610,7 +606,7 @@ const Auth = () => {
                   >
                     {isLoading ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <Loader2 aria-hidden="true" className="mr-2 h-4 w-4 animate-spin" />
                         {t("buttons.signingUp")}
                       </>
                     ) : (
