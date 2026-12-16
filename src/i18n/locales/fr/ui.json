@@ -69,5 +69,25 @@
   "contrast": {
     "title": "Mode plein soleil",
     "description": "Contraste maximal pour lire l'écran en extérieur. Réglage propre à cet appareil."
+  },
+  "shell": {
+    "collapse": "Réduire le menu",
+    "expand": "Déplier le menu",
+    "search": "Rechercher…",
+    "searchShortcut": "Ctrl K",
+    "palette": {
+      "title": "Recherche rapide",
+      "placeholder": "Aller à une page ou lancer une action…",
+      "empty": "Aucun résultat.",
+      "actions": "Actions",
+      "pages": "Pages",
+      "newSale": "Nouvelle vente"
+    },
+    "newSale": "Nouvelle vente",
+    "sell": "Vendre",
+    "home": "Accueil",
+    "more": "Plus",
+    "moreTitle": "Tous les modules",
+    "mobileNav": "Navigation rapide"
   }
 }

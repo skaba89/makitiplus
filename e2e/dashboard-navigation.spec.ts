@@ -24,13 +24,13 @@ test("navigation categories remain legible across supported viewport widths", as
   }
 
   await expect(page.getByRole("link", { name: "Rapports" })).toBeVisible();
-  await page.getByRole("button", { name: "Masquer les modules de Finance" }).click();
+  await page.getByRole("button", { name: "Masquer les modules de Pilotage" }).click();
   await expect(page.getByRole("link", { name: "Rapports" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Afficher les modules de Finance" }).click();
+  await page.getByRole("button", { name: "Afficher les modules de Pilotage" }).click();
   await expect(page.getByRole("link", { name: "Rapports" })).toBeVisible();
 
   const search = page.getByRole("searchbox", { name: "Filtrer la navigation" });
-  await search.fill("equipe");
+  await search.fill("administration");
   await expect(page.getByRole("link", { name: "Utilisateurs" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Rapports" })).toHaveCount(0);
 });

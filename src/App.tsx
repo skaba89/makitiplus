@@ -92,10 +92,20 @@ const OrganizationManagement = lazyWithRecovery(() => import("./pages/Organizati
 const SellerActivity = lazyWithRecovery(() => import("./pages/SellerActivity"));
 const StoreComparison = lazyWithRecovery(() => import("./pages/StoreComparison"));
 
-/** Minimal loading spinner for lazy-loaded routes */
+/** Squelette de page pendant le chargement d'une route différée (évite le saut de mise en page). */
 const PageLoader = () => (
-  <div className="flex items-center justify-center min-h-[60vh]">
-    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-input" />
+  <div role="status" aria-live="polite" className="min-h-[60vh] space-y-6 p-4 sm:p-6 lg:p-8 motion-safe:animate-pulse">
+    <span className="sr-only">Chargement…</span>
+    <div className="space-y-2">
+      <div className="h-7 w-48 rounded-lg bg-muted" />
+      <div className="h-4 w-72 max-w-full rounded-md bg-muted/70" />
+    </div>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="h-24 rounded-xl border border-border bg-card" />
+      ))}
+    </div>
+    <div className="h-64 rounded-xl border border-border bg-card" />
   </div>
 );
 
