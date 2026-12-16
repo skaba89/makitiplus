@@ -65,7 +65,7 @@ import { OrgSelector } from "@/components/ui/org-selector";
 import { CurrencyDisplaySelector } from "@/components/ui/currency-display-selector";
 import { fetchAllRows } from "@/lib/batchedFetch";
 import { ReportsPageSkeleton } from "@/components/skeletons/PageSkeletons";
-import { CHART_COLORS } from "@/constants/colors";
+import { paymentChartColor } from "@/components/shared/payment-methods";
 import { FeatureGate } from "@/components/saas/PlanLimitGuard";
 import { ProductKpisCard } from "@/components/products/ProductKpisCard";
 import { parseReportStats } from "@/components/reports/reportStats";
@@ -77,7 +77,6 @@ import type { Database } from "@/integrations/supabase/types";
 type Sale = Database["public"]["Tables"]["sales"]["Row"];
 type Expense = Database["public"]["Tables"]["expenses"]["Row"];
 
-const COLORS = [...CHART_COLORS];
 
 /** Supplier with aggregated product stats */
 interface SupplierReport {
@@ -562,8 +561,8 @@ const Reports = () => {
                           `${paymentLabels[method] || method} ${(percent * 100).toFixed(0)}%`
                         }
                       >
-                        {paymentDistribution.map((_, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        {paymentDistribution.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={paymentChartColor(entry.method)} />
                         ))}
                       </Pie>
                     </PieChart>
@@ -589,8 +588,9 @@ const Reports = () => {
                 {reportsStats.topProducts.map((product: { name: string; quantity: number; revenue: number }, index: number) => (
                   <div key={product.name} className="flex items-center gap-4">
                     <div
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold text-primary-foreground"
-                      style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold tabular-nums ${
+                        index === 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"
+                      }`}
                     >
                       {index + 1}
                     </div>

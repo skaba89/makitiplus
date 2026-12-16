@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { PeriodSegmented } from "@/components/shared/PeriodSegmented";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { SectionCard } from "@/components/shared/SectionCard";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ShoppingCart, Package, TrendingUp, DollarSign,
   Banknote, Smartphone, CreditCard, AlertTriangle, Users, Percent
@@ -77,44 +78,36 @@ export function EnhancedDashboardStats() {
   ];
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5" />
-            KPIs détaillés
-          </CardTitle>
-          <div className="flex gap-1 flex-wrap">
-            {(Object.keys(PERIOD_LABELS) as Period[]).map((p) => (
-              <Button key={p} size="sm" variant={period === p ? "default" : "outline"} onClick={() => setPeriod(p)} className="text-xs">
-                {PERIOD_LABELS[p]}
-              </Button>
-            ))}
-          </div>
+    <SectionCard
+      title="KPIs détaillés"
+      icon={<TrendingUp className="h-4 w-4" />}
+      bodyClassName="pt-3 sm:pt-3 space-y-4"
+    >
+      <PeriodSegmented value={period} options={PERIOD_LABELS} onChange={setPeriod} />
+      {isLoading ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" role="status" aria-label="Chargement...">
+          {Array.from({ length: 8 }, (_, i) => (
+            <Skeleton key={i} className="h-[4.5rem] rounded-lg" />
+          ))}
         </div>
-      </CardHeader>
-      <CardContent>
-        {isLoading ? (
-          <p className="text-muted-foreground text-center py-4">Chargement...</p>
-        ) : !stats ? (
-          <p className="text-muted-foreground text-center py-4">Données non disponibles</p>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            {kpis.map((kpi) => (
-              <div key={kpi.label} className="p-3 rounded-lg border bg-muted/30">
-                <div className="flex items-center justify-between mb-1">
-                  <kpi.icon className={`h-4 w-4 ${kpi.color}`} />
-                </div>
-                <p className="text-lg font-bold">
-                  {kpi.fmt === "dec" ? kpi.value.toFixed(1) : fmt(kpi.value)}
-                </p>
-                <p className="text-xs text-muted-foreground">{kpi.label}</p>
-                {kpi.sub && <p className="text-[10px] text-muted-foreground mt-0.5">{kpi.sub}</p>}
+      ) : !stats ? (
+        <p className="text-muted-foreground text-center py-4">Données non disponibles</p>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {kpis.map((kpi) => (
+            <div key={kpi.label} className="min-w-0 rounded-lg border border-border p-3">
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <p className="truncate text-xs font-medium text-muted-foreground">{kpi.label}</p>
+                <kpi.icon className={`h-4 w-4 shrink-0 ${kpi.color}`} aria-hidden="true" />
               </div>
-            ))}
-          </div>
-        )}
-      </CardContent>
-    </Card>
+              <p className="text-lg font-bold tabular-nums [overflow-wrap:anywhere]">
+                {kpi.fmt === "dec" ? kpi.value.toFixed(1) : fmt(kpi.value)}
+              </p>
+              {kpi.sub && <p className="mt-0.5 text-micro text-muted-foreground">{kpi.sub}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+    </SectionCard>
   );
 }

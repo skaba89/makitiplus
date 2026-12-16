@@ -1,11 +1,11 @@
 import { useState } from "react";
+import { PeriodSegmented } from "@/components/shared/PeriodSegmented";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TrendingUp, Package } from "lucide-react";
 
@@ -56,20 +56,14 @@ export function SellerKpisCard() {
   const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(Math.round(n));
 
   return (
-    <Card>
+    <Card className="shadow-none">
       <CardHeader>
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 text-base font-bold leading-6">
             <TrendingUp className="h-5 w-5" />
             Performance vendeurs — {PERIOD_LABELS[period]}
           </CardTitle>
-          <div className="flex gap-1 flex-wrap">
-            {(Object.keys(PERIOD_LABELS) as Period[]).map((p) => (
-              <Button key={p} size="sm" variant={period === p ? "default" : "outline"} onClick={() => setPeriod(p)} className="text-xs">
-                {PERIOD_LABELS[p]}
-              </Button>
-            ))}
-          </div>
+          <PeriodSegmented value={period} options={PERIOD_LABELS} onChange={setPeriod} />
         </div>
       </CardHeader>
       <CardContent>

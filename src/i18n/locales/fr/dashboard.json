@@ -105,5 +105,11 @@
     "stockAlertsTitle": "*Alertes stock :*",
     "noStockAlerts": "✅ Aucune alerte de stock",
     "footer": "— MakitiPlus"
+  },
+  "sahel": {
+    "collectedToday": "Encaissé aujourd'hui",
+    "paymentsChartLabel": "Répartition des encaissements du jour par moyen de paiement",
+    "viewAll": "Voir tout",
+    "noTopProducts": "Pas encore de ventes sur les 30 derniers jours"
   }
 }
