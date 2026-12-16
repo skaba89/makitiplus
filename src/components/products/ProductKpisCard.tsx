@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { PeriodSegmented } from "@/components/shared/PeriodSegmented";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,13 +19,7 @@ import { Trophy, ThumbsDown, Package } from "lucide-react";
 
 type Period = "day" | "week" | "month" | "quarter" | "year";
 
-const PERIOD_LABELS: Record<Period, string> = {
-  day: "Aujourd'hui",
-  week: "Cette semaine",
-  month: "Ce mois",
-  quarter: "Ce trimestre",
-  year: "Cette année",
-};
+const PERIODS: Period[] = ["day", "week", "month", "quarter", "year"];
 
 interface ProductKpi {
   product_id: string;
@@ -45,6 +40,8 @@ export function ProductKpisCard() {
   const { user } = useAuth();
   const { effectiveOrgId } = useOrgSelector();
   const [period, setPeriod] = useState<Period>("month");
+  const { t } = useTranslation("kpis");
+  const periodLabels = Object.fromEntries(PERIODS.map((p) => [p, t(`periods.${p}`)])) as Record<Period, string>;
 
   const { data: productKpis = [], isLoading } = useQuery({
     queryKey: ["product-kpis", period, effectiveOrgId],
@@ -89,40 +86,40 @@ export function ProductKpisCard() {
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
             <CardTitle className="flex items-center gap-2 text-base font-bold leading-6">
-              <Package className="h-5 w-5" />
-              Produits les plus et moins vendus
+              <Package className="h-5 w-5" aria-hidden="true" />
+              {t("products.title")}
             </CardTitle>
             <CardDescription className="mt-1">
-              Top 5 et bottom 5 par quantité vendue
+              {t("products.description")}
             </CardDescription>
           </div>
-          <PeriodSegmented value={period} options={PERIOD_LABELS} onChange={setPeriod} />
+          <PeriodSegmented value={period} options={periodLabels} onChange={setPeriod} label={t("period")} />
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {isLoading ? (
-          <p className="text-muted-foreground text-center py-8">Chargement...</p>
+          <p role="status" className="text-muted-foreground text-center py-8">{t("loading")}</p>
         ) : productKpis.length === 0 ? (
-          <p className="text-muted-foreground text-center py-8">Aucune vente sur {PERIOD_LABELS[period].toLowerCase()}</p>
+          <p className="text-muted-foreground text-center py-8">{t("noSalesPeriod")}</p>
         ) : (
           <>
             {topProducts.length > 0 && (
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <Trophy className="h-4 w-4 text-warning" />
-                  <h4 className="text-sm font-semibold text-warning">Top 5 — {PERIOD_LABELS[period]}</h4>
+                  <Trophy className="h-4 w-4 text-warning" aria-hidden="true" />
+                  <h4 className="text-sm font-semibold text-warning">{t("products.top", { period: periodLabels[period] })}</h4>
                 </div>
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead className="w-8">#</TableHead>
-                        <TableHead>Produit</TableHead>
-                        <TableHead className="hidden sm:table-cell">Catégorie</TableHead>
-                        <TableHead className="text-center">Qté</TableHead>
-                        <TableHead className="text-right">% CA</TableHead>
-                        <TableHead className="text-right hidden md:table-cell">Marge %</TableHead>
-                        <TableHead className="text-center hidden lg:table-cell">Stock</TableHead>
+                        <TableHead>{t("products.product")}</TableHead>
+                        <TableHead className="hidden sm:table-cell">{t("products.category")}</TableHead>
+                        <TableHead className="text-center">{t("products.qty")}</TableHead>
+                        <TableHead className="text-right">{t("products.revenueShare")}</TableHead>
+                        <TableHead className="text-right hidden md:table-cell">{t("products.marginPct")}</TableHead>
+                        <TableHead className="text-center hidden lg:table-cell">{t("products.stock")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -145,19 +142,19 @@ export function ProductKpisCard() {
             {badProducts.length > 0 && (
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <ThumbsDown className="h-4 w-4 text-destructive" />
-                  <h4 className="text-sm font-semibold text-destructive">Bottom 5 — {PERIOD_LABELS[period]}</h4>
+                  <ThumbsDown className="h-4 w-4 text-destructive" aria-hidden="true" />
+                  <h4 className="text-sm font-semibold text-destructive">{t("products.bottom", { period: periodLabels[period] })}</h4>
                 </div>
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead className="w-8">#</TableHead>
-                        <TableHead>Produit</TableHead>
-                        <TableHead className="hidden sm:table-cell">Catégorie</TableHead>
-                        <TableHead className="text-center">Qté</TableHead>
-                        <TableHead className="text-right hidden md:table-cell">CA</TableHead>
-                        <TableHead className="text-center hidden lg:table-cell">Stock</TableHead>
+                        <TableHead>{t("products.product")}</TableHead>
+                        <TableHead className="hidden sm:table-cell">{t("products.category")}</TableHead>
+                        <TableHead className="text-center">{t("products.qty")}</TableHead>
+                        <TableHead className="text-right hidden md:table-cell">{t("products.revenue")}</TableHead>
+                        <TableHead className="text-center hidden lg:table-cell">{t("products.stock")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -166,7 +163,7 @@ export function ProductKpisCard() {
                           <TableCell className="font-bold text-destructive">{idx + 1}</TableCell>
                           <TableCell className="font-medium">{p.product_name}</TableCell>
                           <TableCell className="hidden sm:table-cell text-xs text-muted-foreground">{p.category_name}</TableCell>
-                          <TableCell className="text-center">{p.quantity_sold > 0 ? <span className="font-bold">{p.quantity_sold}</span> : <Badge variant="destructive" className="text-xs">0 vente</Badge>}</TableCell>
+                          <TableCell className="text-center">{p.quantity_sold > 0 ? <span className="font-bold">{p.quantity_sold}</span> : <Badge variant="destructive" className="text-xs">{t("products.noSale")}</Badge>}</TableCell>
                           <TableCell className="text-right hidden md:table-cell text-xs">{p.revenue > 0 ? `${p.revenue_pct_of_total.toFixed(1)}%` : "—"}</TableCell>
                           <TableCell className="text-center hidden lg:table-cell"><Badge variant={p.stock_quantity <= 0 ? "destructive" : p.stock_quantity <= 5 ? "secondary" : "outline"} className="text-xs">{p.stock_quantity}</Badge></TableCell>
                         </TableRow>

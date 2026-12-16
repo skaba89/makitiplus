@@ -19,7 +19,7 @@ import { reportError } from "@/lib/sentry";
  * L'échec de la persistance (offline, RLS) ne bloque jamais le changement
  * visuel immédiat -- seule la prochaine session repartirait en français.
  */
-export function LanguageSelector() {
+export function LanguageSelector({ id }: { id?: string } = {}) {
   const { i18n } = useTranslation();
   const { user, refreshProfile } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
@@ -47,7 +47,7 @@ export function LanguageSelector() {
 
   return (
     <Select value={i18n.language} onValueChange={handleChange} disabled={isSaving}>
-      <SelectTrigger>
+      <SelectTrigger id={id} aria-label={id ? undefined : "Langue / Language"}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

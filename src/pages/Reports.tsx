@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PeriodSegmented } from "@/components/shared/PeriodSegmented";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -41,7 +41,6 @@ import {
   ShoppingCart,
   Package,
   Wallet,
-  Calendar,
   ArrowUpRight,
   ArrowDownRight,
   TrendingUp,
@@ -312,7 +311,7 @@ const Reports = () => {
     return (
       <>
         {/* Stats Cards */}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 sm:gap-4">
           <Card className="card-elevated min-w-0">
             <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -404,7 +403,7 @@ const Reports = () => {
                 : t("profitability.noSales")}
             </Badge>
           </div>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 sm:gap-4">
             {/* Marge brute */}
             <Card className="card-elevated border-primary/30">
               <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
@@ -635,7 +634,7 @@ const Reports = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">
+            <h1 className="page-title">
               {t("title")}
             </h1>
             <p className="text-muted-foreground mt-1">
@@ -652,17 +651,13 @@ const Reports = () => {
               ratesLoading={ratesLoading}
               onRefreshRates={refreshRates}
             />
-            <Tabs value={period} onValueChange={(v) => setPeriod(v as typeof period)}>
-              <TabsList className="flex flex-wrap h-auto gap-1">
-                <TabsTrigger value="day" className="gap-1.5">
-                  <Calendar className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{t("periods.todayFull")}</span>
-                  <span className="sm:hidden">{t("periods.todayShort")}</span>
-                </TabsTrigger>
-                <TabsTrigger value="week" className="text-xs sm:text-sm">{t("periods.week")}</TabsTrigger>
-                <TabsTrigger value="month" className="text-xs sm:text-sm">{t("periods.month")}</TabsTrigger>
-              </TabsList>
-            </Tabs>
+            {/* Sélecteur de période, pas des onglets : il n'y a pas de panneau associé. */}
+            <PeriodSegmented
+              value={period}
+              onChange={setPeriod}
+              label={t("periods.label")}
+              options={{ day: t("periods.todayFull"), week: t("periods.week"), month: t("periods.month") }}
+            />
 
             <FeatureGate feature="exports">
             <DropdownMenu>

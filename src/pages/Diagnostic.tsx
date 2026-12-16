@@ -361,7 +361,7 @@ export default function Diagnostic() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
+          <h1 className="page-title mb-2">
             Diagnostic Production
           </h1>
           <p className="text-muted-foreground">
@@ -422,7 +422,7 @@ export default function Diagnostic() {
                 <li>Ouvrir le SQL Editor Supabase</li>
                 <li>
                   Coller le contenu de{" "}
-                  <code className="bg-destructive-soft px-1 rounded">
+                  <code className="bg-destructive-soft px-1 rounded break-all">
                     docs/audit/deployment/apply_p1_p2_p3_combined.sql
                   </code>
                 </li>

@@ -271,7 +271,7 @@ export default function OrganizationManagement() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
+            <h1 className="page-title flex items-center gap-2">
               <Building2 className="h-6 w-6" />
               Gestion des Organisations
             </h1>

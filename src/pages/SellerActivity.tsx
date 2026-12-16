@@ -232,7 +232,7 @@ export default function SellerActivity() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
+            <h1 className="page-title flex items-center gap-2">
               <BarChart3 className="h-6 w-6" />
               Activité Vendeurs
             </h1>
@@ -240,7 +240,7 @@ export default function SellerActivity() {
           </div>
           <div className="flex items-center gap-2">
             <Select value={periodFilter} onValueChange={setPeriodFilter}>
-              <SelectTrigger className="w-[160px]">
+              <SelectTrigger className="w-[160px]" aria-label="Période">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -250,8 +250,8 @@ export default function SellerActivity() {
                 <SelectItem value="3months">3 derniers mois</SelectItem>
               </SelectContent>
             </Select>
-            <Button variant="outline" size="sm" onClick={() => refetch()}>
-              <RefreshCw className="h-4 w-4" />
+            <Button variant="outline" size="sm" onClick={() => refetch()} aria-label="Actualiser">
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
         </div>

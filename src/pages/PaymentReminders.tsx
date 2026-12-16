@@ -377,7 +377,7 @@ export default function PaymentReminders() {
       <div className="space-y-4 sm:space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold">{t("title")}</h1>
+            <h1 className="page-title">{t("title")}</h1>
             <p className="text-muted-foreground">{t("intro")}</p>
           </div>
           <div className="flex gap-2">

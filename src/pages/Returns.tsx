@@ -108,7 +108,7 @@ export default function Returns() {
     <DashboardLayout>
       <div className="mx-auto max-w-3xl space-y-6 p-4">
         <div>
-          <h1 className="text-2xl font-bold">Retours et remboursements</h1>
+          <h1 className="page-title">Retours et remboursements</h1>
           <p className="text-sm text-muted-foreground">Le montant vient de l'historique de la vente. La caisse ou le crédit client est mis à jour selon le règlement d'origine.</p>
         </div>
         {!isOnline && <p role="status" className="text-sm text-destructive">Les retours exigent une connexion. Ils ne sont pas mis en file hors-ligne.</p>}

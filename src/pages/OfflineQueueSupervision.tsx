@@ -126,7 +126,7 @@ function ScopedSupervision({ orgId, en }: { orgId: string; en: boolean }) {
     <DashboardLayout>
       <div className="space-y-6 min-w-0">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{en ? "Offline sales — all devices" : "Ventes hors ligne — tous les appareils"}</h1>
+          <h1 className="page-title">{en ? "Offline sales — all devices" : "Ventes hors ligne — tous les appareils"}</h1>
           <p className="text-sm text-muted-foreground">{en
             ? "Consolidated server view, per store. Devices publish a snapshot of their local queue every 30 seconds while signed in."
             : "Vue serveur consolidée, par magasin. Chaque appareil publie un instantané de sa file locale toutes les 30 secondes lorsqu'il est connecté."}</p>
@@ -157,7 +157,7 @@ function ScopedSupervision({ orgId, en }: { orgId: string; en: boolean }) {
               </Button>
               <Button variant="outline" onClick={exportCsv} disabled={rows.length === 0}><Download className="h-4 w-4 mr-2" />CSV</Button>
             </div>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
               <table className="min-w-full text-sm">
                 <thead><tr className="border-b text-left">
                   <th className="p-2">{en ? "Store" : "Magasin"}</th>

@@ -9,6 +9,7 @@
  * - Gated by FeatureGate("supplier_management")
  */
 
+import { StatCard } from "@/components/shared/StatCard";
 import { useState } from "react";
 import { buildAtomicPurchaseOrderArgs } from "@/lib/purchaseOrderValidation";
 import { useTranslation } from "react-i18next";
@@ -641,7 +642,7 @@ ${profile?.business_name || "MakitiPlus"}`;
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">
+              <h1 className="page-title">
                 Commandes Fournisseurs
               </h1>
               <p className="text-muted-foreground mt-1">
@@ -670,46 +671,25 @@ ${profile?.business_name || "MakitiPlus"}`;
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
-            <Card className="card-elevated min-w-0">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <FileText className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Total commandes</p>
-                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{ordersError ? "—" : totalOrders}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="card-elevated min-w-0">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-warning/10">
-                    <Clock className="h-5 w-5 text-warning" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">En attente</p>
-                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{ordersError ? "—" : pendingOrders}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="card-elevated min-w-0">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-success/10">
-                    <Truck className="h-5 w-5 text-success" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Valeur totale</p>
-                    <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{ordersError ? "—" : formatDisplayPrice(totalValue, { showOriginal: isConverted })}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-2 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2 sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] sm:gap-4 sm:[&>*:last-child:nth-child(odd)]:col-span-1">
+            <StatCard
+              className="min-w-0"
+              label={"Total commandes"}
+              icon={<FileText className="h-4 w-4 text-primary" />}
+              value={<span className="block text-xl sm:text-[1.75rem] [overflow-wrap:anywhere]">{ordersError ? "—" : totalOrders}</span>}
+            />
+            <StatCard
+              className="min-w-0"
+              label={"En attente"}
+              icon={<Clock className="h-4 w-4 text-warning" />}
+              value={<span className="block text-xl sm:text-[1.75rem] [overflow-wrap:anywhere]">{ordersError ? "—" : pendingOrders}</span>}
+            />
+            <StatCard
+              className="min-w-0"
+              label={"Valeur totale"}
+              icon={<Truck className="h-4 w-4 text-success" />}
+              value={<span className="block text-xl sm:text-[1.75rem] [overflow-wrap:anywhere]">{ordersError ? "—" : formatDisplayPrice(totalValue, { showOriginal: isConverted })}</span>}
+            />
           </div>
 
           {/* Filters */}
@@ -724,7 +704,7 @@ ${profile?.business_name || "MakitiPlus"}`;
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full sm:w-40">
+              <SelectTrigger className="w-full sm:w-40" aria-label="Filtrer par statut">
                 <SelectValue placeholder="Statut" />
               </SelectTrigger>
               <SelectContent>

@@ -1,0 +1,63 @@
+{
+  "steps": "Étapes",
+  "step": "Étape",
+  "welcome": {
+    "title": "Bienvenue sur MakitiPlus !",
+    "body": "Votre compte a été créé avec succès. MakitiPlus est la caisse intelligente et offline-first conçue pour les boutiques et commerces en Afrique.",
+    "posTitle": "POS rapide",
+    "posText": "Encaissez en quelques secondes",
+    "stockTitle": "Gestion stock",
+    "stockText": "Suivez votre inventaire en temps réel",
+    "offlineTitle": "Mode offline",
+    "offlineText": "Fonctionne sans internet",
+    "next": "Choisissez maintenant le plan adapté à votre activité.",
+    "cta": "Choisir mon plan"
+  },
+  "plan": {
+    "title": "Choisissez votre plan",
+    "subtitle": "Sélectionnez le plan adapté à votre activité",
+    "popular": "Populaire",
+    "free": "Gratuit",
+    "perMonth": "/mois",
+    "perYear": "{{price}}/an — économisez 2 mois",
+    "selected": "Sélectionné",
+    "choose": "Choisir",
+    "back": "Retour",
+    "confirm": "Confirmer le plan",
+    "redirecting": "Redirection vers le paiement…",
+    "saving": "Enregistrement…",
+    "descriptions": {
+      "croissance": "Pour les boutiques qui grandissent — fournisseurs, rapports avancés, exports et multi-devises.",
+      "enterprise": "Pour les chaînes et grossistes — boutiques illimitées, API, support prioritaire et assistant IA."
+    },
+    "limits": {
+      "stores_one": "{{count}} boutique",
+      "stores_other": "{{count}} boutiques",
+      "storesUnlimited": "Boutiques illimitées",
+      "users_one": "{{count}} utilisateur",
+      "users_other": "{{count}} utilisateurs",
+      "usersUnlimited": "Utilisateurs illimités",
+      "products_one": "{{count}} produit",
+      "products_other": "{{count}} produits",
+      "productsUnlimited": "Produits illimités"
+    },
+    "features": {
+      "has_advanced_reports": "Rapports avancés",
+      "has_exports": "Exports PDF / Excel",
+      "has_supplier_management": "Gestion fournisseurs",
+      "has_custom_branding": "Branding personnalisé",
+      "has_multi_currency": "Multi-devises",
+      "has_api_access": "API externe",
+      "has_ai_assistant": "Assistant IA métier"
+    }
+  },
+  "confirm": {
+    "title": "Tout est prêt !",
+    "body": "Votre plan <strong>{{plan}}</strong> a été sélectionné. Vous allez être redirigé vers Stripe pour finaliser le paiement. Votre abonnement sera activé dès la confirmation du paiement.",
+    "cta": "Continuer vers le paiement"
+  },
+  "errors": {
+    "title": "Erreur",
+    "selectPlan": "Impossible de sélectionner ce plan. Veuillez réessayer."
+  }
+}

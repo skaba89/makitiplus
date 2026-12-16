@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { BrandLogo } from "@/components/shared/BrandMark";
 import { CONTACT_EMAIL, CONTACT_MAILTO, navLinks } from "./content";
 
 export const Footer = () => {
@@ -15,7 +16,7 @@ export const Footer = () => {
       <div className="container-app py-12">
         <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-8">
           <div>
-            <p className="text-xl font-bold">Makiti<span className="text-primary">Plus</span></p>
+            <BrandLogo markClassName="h-9 w-9" />
             <p className="text-muted-foreground mt-3">Caisse et gestion commerciale pour les commerces de Guinée.</p>
           </div>
           <nav aria-label="Produit">
