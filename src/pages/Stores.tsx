@@ -586,7 +586,7 @@ const Stores = () => {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight flex items-center gap-2">
+            <h1 className="page-title flex items-center gap-2">
               <Store className="h-6 w-6 lg:h-8 lg:w-8" />
               Magasins
             </h1>
@@ -866,7 +866,7 @@ const Stores = () => {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3 sm:gap-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 sm:gap-4">
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Total magasins</CardDescription>

@@ -55,7 +55,8 @@ export function EnhancedDashboardStats() {
         console.warn("[EnhancedStats] RPC failed:", error.message);
         return null;
       }
-      return (Array.isArray(data) ? data[0] : data) as EnhancedStats | null;
+      // React Query refuse `undefined` : un RPC vide = données indisponibles.
+      return ((Array.isArray(data) ? data[0] : data) ?? null) as EnhancedStats | null;
     },
     enabled: !!user,
   });

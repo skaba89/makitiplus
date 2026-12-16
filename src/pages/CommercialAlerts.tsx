@@ -84,13 +84,16 @@ export default function CommercialAlerts() {
       <div className="space-y-4">
         {isSuperAdmin && <OrgSelector />}
         {!effectiveOrgId ? (
-          <p className="text-sm text-muted-foreground">Sélectionnez une organisation pour calculer les alertes.</p>
+          <div className="space-y-2"><h1 className="page-title">Alertes commerciales</h1><p className="text-sm text-muted-foreground">Sélectionnez une organisation pour calculer les alertes.</p></div>
         ) : snapshotQuery.isLoading ? (
-          <p className="text-sm text-muted-foreground">Calcul des alertes…</p>
+          <div className="space-y-2"><h1 className="page-title">Alertes commerciales</h1><p className="text-sm text-muted-foreground" role="status">Calcul des alertes…</p></div>
         ) : snapshotQuery.isError ? (
-          <div className="space-y-3" role="alert">
-            <p className="text-sm">{extractErrorMessage(snapshotQuery.error)}</p>
-            <Button type="button" variant="outline" onClick={() => snapshotQuery.refetch()}>Réessayer</Button>
+          <div className="space-y-3">
+            <h1 className="page-title">Alertes commerciales</h1>
+            <div className="space-y-3" role="alert">
+              <p className="text-sm">{extractErrorMessage(snapshotQuery.error)}</p>
+              <Button type="button" variant="outline" onClick={() => snapshotQuery.refetch()}>Réessayer</Button>
+            </div>
           </div>
         ) : snapshotQuery.data ? (
           <CommercialAlertsPanel report={snapshotQuery.data.report} rejectedCount={snapshotQuery.data.rejectedCount} ai={ai} />

@@ -168,7 +168,7 @@ const Settings = () => {
       <div className="space-y-6 max-w-4xl mx-auto">
         {/* Header */}
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold">Paramètres</h1>
+          <h1 className="page-title">Paramètres</h1>
           <p className="text-muted-foreground">
             Configurez les informations de votre boutique
           </p>

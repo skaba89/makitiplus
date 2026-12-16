@@ -394,7 +394,7 @@ const Dashboard = () => {
         {hasLoadError && <DataErrorNotice onRetry={retryFailed} />}
         <div className="flex items-start justify-between flex-wrap gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">
+            <h1 className="page-title">
               {t("greeting", { name: profile?.owner_name?.split(" ")[0] || t("greetingFallbackName") })}
             </h1>
             <p className="text-sm text-muted-foreground mt-1">

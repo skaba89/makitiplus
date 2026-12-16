@@ -1,4 +1,5 @@
  import { useState } from "react";
+import { StatCard } from "@/components/shared/StatCard";
 import { useTranslation } from "react-i18next";
  import { useMutation, useQueryClient } from "@tanstack/react-query";
  import { supabase } from "@/integrations/supabase/client";
@@ -320,7 +321,7 @@ const Expenses = () => {
          {/* Header */}
          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
            <div>
-             <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold">Dépenses</h1>
+             <h1 className="page-title">Dépenses</h1>
              <p className="text-muted-foreground">
                Gérez les charges de votre boutique
              </p>
@@ -439,37 +440,20 @@ const Expenses = () => {
          </div>
  
          {/* Stats Cards */}
-         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-3 sm:gap-4">
-           <Card>
-             <CardHeader className="flex flex-row items-center justify-between pb-2">
-               <CardTitle className="text-sm font-medium">
-                 Dépenses du mois
-               </CardTitle>
-               <Calendar className="h-4 w-4 text-muted-foreground" />
-             </CardHeader>
-             <CardContent>
-               <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] text-destructive">
-                 {formatDisplayPrice(thisMonthExpenses, { showOriginal: isConverted })}
-               </div>
-             </CardContent>
-           </Card>
- 
-           <Card>
-             <CardHeader className="flex flex-row items-center justify-between pb-2">
-               <CardTitle className="text-sm font-medium">
-                 Nombre ce mois
-               </CardTitle>
-               <Receipt className="h-4 w-4 text-muted-foreground" />
-             </CardHeader>
-             <CardContent>
-               <div className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">
-                 {thisMonthCount}
-               </div>
-               <p className="text-xs text-muted-foreground">
-                 entrée(s) ce mois
-               </p>
-             </CardContent>
-           </Card>
+         <div className="grid grid-cols-2 gap-3 sm:gap-4">
+           <StatCard
+             className="min-w-0"
+             label="Dépenses du mois"
+             icon={<Calendar className="h-4 w-4" />}
+             value={<span className="block text-xl text-destructive sm:text-[1.75rem] [overflow-wrap:anywhere]">{formatDisplayPrice(thisMonthExpenses, { showOriginal: isConverted })}</span>}
+           />
+           <StatCard
+             className="min-w-0"
+             label="Nombre ce mois"
+             icon={<Receipt className="h-4 w-4" />}
+             value={<span className="block text-xl sm:text-[1.75rem]">{thisMonthCount}</span>}
+             hint="entrée(s) ce mois"
+           />
          </div>
  
          {/* Filter & List */}

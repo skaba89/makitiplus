@@ -126,7 +126,7 @@ function ScopedSupervision({ orgId, en }: { orgId: string; en: boolean }) {
     <DashboardLayout>
       <div className="space-y-6 min-w-0">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{en ? "Offline sales — all devices" : "Ventes hors ligne — tous les appareils"}</h1>
+          <h1 className="page-title">{en ? "Offline sales — all devices" : "Ventes hors ligne — tous les appareils"}</h1>
           <p className="text-sm text-muted-foreground">{en
             ? "Consolidated server view, per store. Devices publish a snapshot of their local queue every 30 seconds while signed in."
             : "Vue serveur consolidée, par magasin. Chaque appareil publie un instantané de sa file locale toutes les 30 secondes lorsqu'il est connecté."}</p>

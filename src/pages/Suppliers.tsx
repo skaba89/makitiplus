@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { StatCard } from "@/components/shared/StatCard";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -332,7 +333,7 @@ const Suppliers = () => {
         {/* En-tête */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold text-foreground">
+            <h1 className="page-title">
               {t("title")}
             </h1>
             <p className="text-muted-foreground mt-1">
@@ -355,54 +356,25 @@ const Suppliers = () => {
         </div>
 
         {/* Statistiques */}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
-          <Card className="card-elevated min-w-0">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <Truck className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">
-                    {t("stats.activeSuppliers")}
-                  </p>
-                  <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{suppliersError ? "—" : activeSuppliers.length}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="card-elevated min-w-0">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-success/10">
-                  <Package className="h-5 w-5 text-success" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">
-                    {t("stats.productsSupplied")}
-                  </p>
-                  <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{supplierProductsError ? "—" : totalProductCount}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="card-elevated min-w-0">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-info/10">
-                  <MapPin className="h-5 w-5 text-info" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">
-                    {t("stats.stockValue")}
-                  </p>
-                  <p className="text-xl sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">
-                    {supplierProductsError ? "—" : formatDisplayPrice(totalStockValue, { showOriginal: isConverted })}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-2 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2 sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] sm:gap-4 sm:[&>*:last-child:nth-child(odd)]:col-span-1">
+          <StatCard
+            className="min-w-0"
+            label={t("stats.activeSuppliers")}
+            icon={<Truck className="h-4 w-4 text-primary" />}
+            value={<span className="block text-xl sm:text-[1.75rem] [overflow-wrap:anywhere]">{suppliersError ? "—" : activeSuppliers.length}</span>}
+          />
+          <StatCard
+            className="min-w-0"
+            label={t("stats.productsSupplied")}
+            icon={<Package className="h-4 w-4 text-success" />}
+            value={<span className="block text-xl sm:text-[1.75rem] [overflow-wrap:anywhere]">{supplierProductsError ? "—" : totalProductCount}</span>}
+          />
+          <StatCard
+            className="min-w-0"
+            label={t("stats.stockValue")}
+            icon={<MapPin className="h-4 w-4 text-info" />}
+            value={<span className="block text-xl sm:text-[1.75rem] [overflow-wrap:anywhere]">{supplierProductsError ? "—" : formatDisplayPrice(totalStockValue, { showOriginal: isConverted })}</span>}
+          />
         </div>
 
         {/* Recherche */}

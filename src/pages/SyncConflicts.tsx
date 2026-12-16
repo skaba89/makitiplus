@@ -158,7 +158,7 @@ const SyncConflicts = () => {
       <div className="space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold flex items-center gap-2">
+            <h1 className="page-title flex items-center gap-2">
               <GitMerge className="h-6 w-6 lg:h-7 lg:w-7 text-primary" />
               Conflits de synchronisation
             </h1>
@@ -193,7 +193,7 @@ const SyncConflicts = () => {
         </Card>
 
         <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
-          <TabsList>
+          <TabsList className="h-auto max-w-full flex-wrap justify-start gap-1">
             <TabsTrigger value="unack">Non acquittés ({unack})</TabsTrigger>
             <TabsTrigger value="all">Tout l'historique</TabsTrigger>
             <TabsTrigger value="diagnostic">

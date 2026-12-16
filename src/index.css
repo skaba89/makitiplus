@@ -302,13 +302,9 @@
   }
 
   /* Cartes avec effet de profondeur */
+  /* Sahel Pro : carte plate à bordure fine — l'ombre est réservée aux éléments flottants. */
   .card-elevated {
-    @apply bg-card rounded-2xl border border-border/50;
-    box-shadow: var(--shadow-soft);
-  }
-
-  .card-elevated:hover {
-    box-shadow: var(--shadow-medium);
+    @apply bg-card rounded-lg border border-border;
   }
 
   /* Badge statut sync */
@@ -412,9 +408,16 @@
   }
 }
 
-/* Shell mobile : les notifications passent au-dessus de la barre de navigation du bas. */
+/* Shell mobile : notifications en haut, sous l'en-tête (h-14), jamais sur la barre du bas. */
 @media (max-width: 1023px) {
-  body:has([data-mobile-bottom-nav]) [data-sonner-toaster][data-y-position="bottom"] {
-    bottom: calc(5rem + env(safe-area-inset-bottom)) !important;
+  [data-sonner-toaster][data-y-position="top"] {
+    top: calc(4rem + env(safe-area-inset-top)) !important;
+  }
+}
+
+@layer components {
+  /* Titre de page de l'application — même rendu que <PageHeader>. */
+  .page-title {
+    @apply text-2xl font-extrabold tracking-tight text-foreground sm:text-[1.625rem];
   }
 }

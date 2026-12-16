@@ -51,7 +51,7 @@ export function StoreComparisonView({
       <div className="space-y-6 max-w-7xl mx-auto min-w-0">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold">{t("title")}</h1>
+            <h1 className="page-title">{t("title")}</h1>
             <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
           </div>
           {screen.status !== "denied" && (

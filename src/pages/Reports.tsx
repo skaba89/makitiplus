@@ -312,7 +312,7 @@ const Reports = () => {
     return (
       <>
         {/* Stats Cards */}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 sm:gap-4">
           <Card className="card-elevated min-w-0">
             <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -404,7 +404,7 @@ const Reports = () => {
                 : t("profitability.noSales")}
             </Badge>
           </div>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 sm:gap-4">
             {/* Marge brute */}
             <Card className="card-elevated border-primary/30">
               <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
@@ -635,7 +635,7 @@ const Reports = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">
+            <h1 className="page-title">
               {t("title")}
             </h1>
             <p className="text-muted-foreground mt-1">

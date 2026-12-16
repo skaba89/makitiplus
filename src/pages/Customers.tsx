@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { StatCard } from "@/components/shared/StatCard";
 import { DataErrorNotice } from "@/components/shared/DataErrorNotice";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -309,7 +310,7 @@ const Customers = () => {
       <div className="space-y-4 sm:space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">{t("title")}</h1>
+            <h1 className="page-title">{t("title")}</h1>
             <p className="text-muted-foreground mt-1">{t("subtitle")}</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -373,40 +374,25 @@ const Customers = () => {
 
         {statsError && <DataErrorNotice onRetry={() => { void retryStats(); }} />}
         {/* Stats */}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 sm:gap-4">
-          <Card className="card-elevated min-w-0">
-            <CardContent className="pt-6">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="p-2 rounded-lg bg-primary/10"><Users className="h-5 w-5 text-primary" /></div>
-                <div>
-                  <p className="text-sm text-muted-foreground">{t("stats.totalCustomers")}</p>
-                  <p className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{totalCount}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="card-elevated min-w-0">
-            <CardContent className="pt-6">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="p-2 rounded-lg bg-destructive/10"><Wallet className="h-5 w-5 text-destructive" /></div>
-                <div>
-                  <p className="text-sm text-muted-foreground">{t("stats.creditsInProgress")}</p>
-                  <p className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere] text-destructive">{statsError || !customerStats ? "—" : formatDisplayPrice(totalCredit, { showOriginal: isConverted })}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="card-elevated min-w-0">
-            <CardContent className="pt-6">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="p-2 rounded-lg bg-success/10"><CreditCard className="h-5 w-5 text-success" /></div>
-                <div>
-                  <p className="text-sm text-muted-foreground">{t("stats.customersWithCredit")}</p>
-                  <p className="text-lg sm:text-2xl font-bold tabular-nums [overflow-wrap:anywhere]">{statsError || !customerStats ? "—" : customersWithCredit}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-2 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2 sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] sm:gap-4 sm:[&>*:last-child:nth-child(odd)]:col-span-1">
+          <StatCard
+            className="min-w-0"
+            label={t("stats.totalCustomers")}
+            icon={<Users className="h-4 w-4 text-primary" />}
+            value={<span className="block text-xl sm:text-[1.75rem] [overflow-wrap:anywhere]">{totalCount}</span>}
+          />
+          <StatCard
+            className="min-w-0"
+            label={t("stats.creditsInProgress")}
+            icon={<Wallet className="h-4 w-4 text-destructive" />}
+            value={<span className="block text-xl sm:text-[1.75rem] [overflow-wrap:anywhere] text-destructive">{statsError || !customerStats ? "—" : formatDisplayPrice(totalCredit, { showOriginal: isConverted })}</span>}
+          />
+          <StatCard
+            className="min-w-0"
+            label={t("stats.customersWithCredit")}
+            icon={<CreditCard className="h-4 w-4 text-success" />}
+            value={<span className="block text-xl sm:text-[1.75rem] [overflow-wrap:anywhere]">{statsError || !customerStats ? "—" : customersWithCredit}</span>}
+          />
         </div>
 
         {receivables.isLoading && (

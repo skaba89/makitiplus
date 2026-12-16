@@ -511,7 +511,7 @@ ${mySummary.notes ? t("whatsapp.notesLine", { notes: mySummary.notes }) : ""}
       <div className="space-y-6 max-w-4xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
+            <h1 className="page-title flex items-center gap-2">
               <Wallet className="h-6 w-6 text-primary" /> {t("title")}
             </h1>
             <p className="text-muted-foreground mt-1">{roleLabel}</p>

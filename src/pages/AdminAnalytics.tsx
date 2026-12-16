@@ -546,7 +546,7 @@ const AdminAnalytics = () => {
       <DashboardLayout>
         <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
           <AlertTriangle className="h-16 w-16 text-destructive mb-4" />
-          <h1 className="text-2xl font-bold">Accès refusé</h1>
+          <h1 className="page-title">Accès refusé</h1>
           <p className="text-muted-foreground mt-2">Cette page est réservée au super administrateur.</p>
         </div>
       </DashboardLayout>
@@ -560,7 +560,7 @@ const AdminAnalytics = () => {
         fallback={
           <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
             <AlertTriangle className="h-16 w-16 text-muted-foreground mb-4" />
-            <h1 className="text-2xl font-bold">Fonctionnalité Premium</h1>
+            <h1 className="page-title">Fonctionnalité Premium</h1>
             <p className="text-muted-foreground mt-2 max-w-md">
               L'analyse multi-magasins est disponible uniquement avec le plan Enterprise.
               Contactez-nous pour en savoir plus.
@@ -575,7 +575,7 @@ const AdminAnalytics = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground flex items-center gap-2">
+            <h1 className="page-title flex items-center gap-2">
               <BarChart3 className="h-8 w-8 text-primary" />
               Analyse Multi-Magasins
             </h1>

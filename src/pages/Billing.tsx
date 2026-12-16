@@ -339,7 +339,7 @@ export default function Billing() {
     <div className="space-y-6 max-w-4xl mx-auto">
       <div className="flex flex-wrap items-center justify-between">
         <div>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold">{t("title")}</h1>
+          <h1 className="page-title">{t("title")}</h1>
           <p className="text-muted-foreground">{t("subtitle")}</p>
         </div>
         <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>

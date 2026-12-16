@@ -150,3 +150,10 @@ monogramme coloré (OM, MTN, W…) est affiché, toujours avec le libellé.
 - **Top produits** : rang et barre proportionnelle en `bg-chart-1`.
 - **Périodes** : `PeriodSegmented` (contrôle segmenté défilable) pour tous les sélecteurs de période.
 - **Graphiques Recharts** : `paymentChartColor(method)` pour les séries par moyen de paiement, et `hsl(var(--chart-*))` pour les autres séries. Aucun hex dans les graphiques.
+
+## Écrans de gestion (phase 5)
+
+- **Cartes** : `Card` est plate (bordure fine, sans ombre), avec 20 px de padding, et `CardTitle` est en `text-lg` gras. `.card-elevated` suit la même règle : plus d'ombre ni de survol sur une carte non cliquable.
+- **Titre de page** : classe `.page-title`, même rendu que `<PageHeader>`. Elle est appliquée à toutes les pages de l'application ; les pages publiques sont traitées en phase 6.
+- **Chiffres clés** : `StatCard` sur Clients, Fournisseurs, Commandes fournisseurs et Dépenses. Sur mobile, 2 colonnes ; si le nombre de cartes est impair, la dernière prend toute la largeur.
+- **Mobile** : onglets, codes longs et boutons d'action passent à la ligne au lieu de déborder.
