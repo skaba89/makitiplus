@@ -81,6 +81,23 @@ d'opérateur, déposer le fichier du kit marchand dans `public/payment-logos/` e
 dans `PAYMENT_LOGOS` (`src/components/shared/payment-methods.ts`). À défaut, un
 monogramme coloré (OM, MTN, W…) est affiché, toujours avec le libellé.
 
+## Shell de l'application
+
+- **Sidebar** (toujours sombre) : groupes métier dans l'ordre de la journée d'un commerçant :
+  Vue d'ensemble, Vendre, Clients, Catalogue, Achats, Finances, Pilotage, Administration.
+  Les entrées et leurs rôles restent définis dans `DashboardLayout.tsx` (des tests de
+  contrat les y lisent). Sur desktop, « Réduire le menu » la transforme en rail d'icônes
+  (préférence mémorisée par appareil, clé `makitiplus_sidebar_collapsed`) ; les libellés
+  restent lus par les lecteurs d'écran.
+- **Barre du haut (desktop)** : recherche rapide, indicateur de connexion, bouton
+  « Nouvelle vente » pour les rôles de caisse.
+- **Recherche rapide** (`CommandPalette.tsx`, Ctrl/⌘ K, chargée à la demande) : uniquement
+  les pages autorisées pour le rôle. Sur la caisse, Ctrl K reste la recherche produit.
+- **Mobile** : barre du bas avec trois raccourcis selon le rôle, bouton central « Vendre »
+  (rôles de caisse) et « Plus » pour les autres modules. Cibles ≥ 48 px ; les notifications
+  s'affichent au-dessus de la barre.
+- **Chargement d'une page** : squelette (titre, 4 cartes, bloc) plutôt qu'un spinner.
+
 ## Règles
 
 - Pas de couleur codée en dur dans `src/` : la règle ESLint `no-restricted-syntax`

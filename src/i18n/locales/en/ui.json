@@ -69,5 +69,25 @@
   "contrast": {
     "title": "Bright sunlight mode",
     "description": "Maximum contrast for outdoor reading. Applies to this device only."
+  },
+  "shell": {
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
+    "search": "Search…",
+    "searchShortcut": "Ctrl K",
+    "palette": {
+      "title": "Quick search",
+      "placeholder": "Go to a page or run an action…",
+      "empty": "No results.",
+      "actions": "Actions",
+      "pages": "Pages",
+      "newSale": "New sale"
+    },
+    "newSale": "New sale",
+    "sell": "Sell",
+    "home": "Home",
+    "more": "More",
+    "moreTitle": "All modules",
+    "mobileNav": "Quick navigation"
   }
 }
