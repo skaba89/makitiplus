@@ -83,7 +83,7 @@ export const scoreColor = (score: number) =>
   [
     "bg-destructive",
     "bg-destructive/70",
-    "bg-yellow-500",
-    "bg-green-500",
-    "bg-green-600",
+    "bg-warning",
+    "bg-success",
+    "bg-success",
   ][score] ?? "bg-muted";

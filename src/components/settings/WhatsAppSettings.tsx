@@ -146,10 +146,10 @@ export function WhatsAppSettingsCard() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <MessageSquare className="h-5 w-5 text-green-600" />
+            <MessageSquare className="h-5 w-5 text-success" />
             WhatsApp Business
             {isConfigured ? (
-              <Badge className="bg-green-100 text-green-800 ml-2">Connecté</Badge>
+              <Badge className="bg-success-soft text-success ml-2">Connecté</Badge>
             ) : (
               <Badge variant="outline" className="ml-2">Non configuré</Badge>
             )}
@@ -165,12 +165,12 @@ export function WhatsAppSettingsCard() {
                 <p className="text-2xl font-bold">{stats.total_sent}</p>
                 <p className="text-xs text-muted-foreground">Envoyés</p>
               </div>
-              <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                <p className="text-2xl font-bold text-green-600">{stats.total_delivered}</p>
+              <div className="text-center p-3 bg-success-soft rounded-lg">
+                <p className="text-2xl font-bold text-success">{stats.total_delivered}</p>
                 <p className="text-xs text-muted-foreground">Livrés</p>
               </div>
-              <div className="text-center p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
-                <p className="text-2xl font-bold text-red-600">{stats.total_failed}</p>
+              <div className="text-center p-3 bg-destructive-soft rounded-lg">
+                <p className="text-2xl font-bold text-destructive">{stats.total_failed}</p>
                 <p className="text-xs text-muted-foreground">Échoués</p>
               </div>
               <div className="text-center p-3 bg-primary/5 rounded-lg">
@@ -371,7 +371,7 @@ export function WhatsAppSettingsCard() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <AlertCircle className="h-5 w-5 text-amber-500" />
+            <AlertCircle className="h-5 w-5 text-warning" />
             Comment configurer WhatsApp Business API
           </CardTitle>
         </CardHeader>

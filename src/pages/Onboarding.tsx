@@ -25,8 +25,8 @@ const STEPS = ["welcome", "plan", "confirm"] as const;
 type Step = (typeof STEPS)[number];
 
 const PLAN_ICONS: Record<string, React.ReactNode> = {
-  croissance: <Rocket className="h-8 w-8 text-amber-500" />,
-  enterprise: <Crown className="h-8 w-8 text-purple-500" />,
+  croissance: <Rocket className="h-8 w-8 text-warning" />,
+  enterprise: <Crown className="h-8 w-8 text-highlight" />,
 };
 
 const PLAN_DESCRIPTIONS: Record<string, string> = {
@@ -211,11 +211,11 @@ export default function Onboarding() {
                         isSelected
                           ? "border-primary ring-2 ring-primary/20 shadow-lg"
                           : "hover:border-primary/50"
-                      } ${isPopular ? "border-amber-300" : ""}`}
+                      } ${isPopular ? "border-warning/30" : ""}`}
                       onClick={() => setSelectedPlan(plan.id)}
                     >
                       {isPopular && (
-                        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500">
+                        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-warning">
                           Populaire
                         </Badge>
                       )}
@@ -253,7 +253,7 @@ export default function Onboarding() {
                           {features.map((feature) => (
                             <li key={feature.label} className="flex items-center gap-2 text-xs">
                               {feature.included ? (
-                                <Check className="h-3.5 w-3.5 text-green-500 shrink-0" />
+                                <Check className="h-3.5 w-3.5 text-success shrink-0" />
                               ) : (
                                 <X className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
                               )}
@@ -310,8 +310,8 @@ export default function Onboarding() {
         {step === "confirm" && (
           <Card className="max-w-lg mx-auto text-center">
             <CardHeader>
-              <div className="mx-auto p-4 rounded-full bg-green-100 dark:bg-green-900/30 mb-4">
-                <Check className="h-10 w-10 text-green-600" />
+              <div className="mx-auto p-4 rounded-full bg-success-soft mb-4">
+                <Check className="h-10 w-10 text-success" />
               </div>
               <CardTitle className="text-2xl">
                 Tout est prêt !

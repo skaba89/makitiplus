@@ -110,7 +110,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
               {/* Stock + expiry + active badges overlay */}
               <div className="absolute top-2 right-2 flex flex-col gap-1 items-end">
                 {!isActive && (
-                  <Badge variant="secondary" className="text-xs bg-gray-500 text-white">
+                  <Badge variant="secondary" className="text-xs bg-muted-foreground text-background">
                     <EyeOff className="h-3 w-3 mr-1" />
                     Inactif
                   </Badge>
@@ -120,7 +120,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
                     Rupture
                   </Badge>
                 ) : isLowStock ? (
-                  <Badge className="bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-100 text-xs">
+                  <Badge className="bg-warning-soft text-warning text-xs">
                     <AlertTriangle className="h-3 w-3 mr-1" />
                     Bas
                   </Badge>
@@ -132,7 +132,7 @@ export const ProductList = memo(({ products, onEdit, onDelete, onStockAdjust, on
                   </Badge>
                 )}
                 {isExpiringSoon && (
-                  <Badge className="bg-orange-100 text-orange-950 dark:bg-orange-950 dark:text-orange-100 text-xs">
+                  <Badge className="bg-warning-soft text-warning text-xs">
                     <Calendar className="h-3 w-3 mr-1" />
                     {expiryDays === 0 ? "Auj." : `${expiryDays}j`}
                   </Badge>

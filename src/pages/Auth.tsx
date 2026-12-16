@@ -319,7 +319,7 @@ const Auth = () => {
                         type="password"
                         value={resetPwd}
                         onChange={(e) => setResetPwd(e.target.value)}
-                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
+                        className="h-12 rounded-xl border-input bg-card pl-10 text-foreground placeholder:text-muted-foreground focus-visible:ring-ring/25"
                         placeholder={t("reset.newPasswordPlaceholder")}
                         required
                         autoComplete="new-password"
@@ -336,7 +336,7 @@ const Auth = () => {
                         type="password"
                         value={resetPwd2}
                         onChange={(e) => setResetPwd2(e.target.value)}
-                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
+                        className="h-12 rounded-xl border-input bg-card pl-10 text-foreground placeholder:text-muted-foreground focus-visible:ring-ring/25"
                         required
                         autoComplete="new-password"
                       />
@@ -372,13 +372,13 @@ const Auth = () => {
   }
 
   return (
-    <main className="min-h-[100svh] bg-[#F5F8F6] text-[#102C26] lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(25rem,0.92fr)]">
-      <aside aria-labelledby="auth-brand-headline" className="relative hidden min-h-[100svh] flex-col justify-between overflow-hidden bg-[#102C26] px-10 py-10 text-white lg:flex xl:px-16 xl:py-12">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_12%,rgba(4,120,87,0.42),transparent_44%),radial-gradient(ellipse_at_90%_88%,rgba(199,162,91,0.16),transparent_36%)]" />
+    <main className="min-h-[100svh] bg-background text-foreground lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(25rem,0.92fr)]">
+      <aside aria-labelledby="auth-brand-headline" className="relative hidden min-h-[100svh] flex-col justify-between overflow-hidden bg-sidebar px-10 py-10 text-white lg:flex xl:px-16 xl:py-12">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_12%,hsl(var(--primary)/0.42),transparent_44%),radial-gradient(ellipse_at_90%_88%,hsl(var(--highlight)/0.16),transparent_36%)]" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-48 top-1/4 h-[36rem] w-[36rem] rounded-full border border-white/[0.07]" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-28 top-[31%] h-[26rem] w-[26rem] rounded-full border border-white/[0.06]" />
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#047857] text-2xl font-bold text-white shadow-lg shadow-black/15">M</div>
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-primary-foreground shadow-lg shadow-black/15">M</div>
           <div>
             <span className="block text-lg font-semibold tracking-tight">MakitiPlus</span>
             <span className="block text-[11px] uppercase tracking-[0.18em] text-white/55">DSIG Consulting</span>
@@ -386,7 +386,7 @@ const Auth = () => {
         </div>
         <div className="relative z-10 my-14 max-w-2xl space-y-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium tracking-wide text-white/80">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#C7A25B]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-sidebar-primary" />
             {t("workspaceLabel")}
           </div>
           <div className="space-y-4">
@@ -395,17 +395,17 @@ const Auth = () => {
           </div>
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
             <div className="rounded-2xl border border-white/10 bg-white/[0.055] p-4">
-              <ReceiptText aria-hidden="true" className="mb-3 h-5 w-5 text-[#D8BD81]" />
+              <ReceiptText aria-hidden="true" className="mb-3 h-5 w-5 text-sidebar-primary" />
               <p className="text-sm font-semibold">{t("featureSales")}</p>
               <p className="mt-1 text-xs leading-5 text-white/60">{t("featureSalesDescription")}</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.055] p-4">
-              <Package aria-hidden="true" className="mb-3 h-5 w-5 text-[#D8BD81]" />
+              <Package aria-hidden="true" className="mb-3 h-5 w-5 text-sidebar-primary" />
               <p className="text-sm font-semibold">{t("featureStock")}</p>
               <p className="mt-1 text-xs leading-5 text-white/60">{t("featureStockDescription")}</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.055] p-4">
-              <BarChart3 aria-hidden="true" className="mb-3 h-5 w-5 text-[#D8BD81]" />
+              <BarChart3 aria-hidden="true" className="mb-3 h-5 w-5 text-sidebar-primary" />
               <p className="text-sm font-semibold">{t("featureReports")}</p>
               <p className="mt-1 text-xs leading-5 text-white/60">{t("featureReportsDescription")}</p>
             </div>
@@ -420,19 +420,19 @@ const Auth = () => {
       <div className="w-full max-w-[30rem]">
         <div className="mb-8 flex flex-col items-start gap-3 lg:hidden">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#047857] text-xl font-bold text-white shadow-md shadow-emerald-950/15">M</div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-xl font-bold text-primary-foreground shadow-md shadow-primary/15">M</div>
             <div>
-              <h1 className="text-lg font-semibold tracking-tight text-[#102C26]">MakitiPlus</h1>
-              <p className="text-[11px] uppercase tracking-[0.14em] text-[#64756F]">DSIG Consulting</p>
+              <h1 className="text-lg font-semibold tracking-tight text-foreground">MakitiPlus</h1>
+              <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">DSIG Consulting</p>
             </div>
           </div>
-          <span className="rounded-full border border-emerald-950/10 bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#35675A]">{t("workspaceLabel")}</span>
+          <span className="rounded-full border border-border bg-card px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">{t("workspaceLabel")}</span>
         </div>
 
-        <Card className="overflow-hidden rounded-3xl border border-emerald-950/10 bg-white shadow-[0_24px_70px_-38px_rgba(16,44,38,0.38)]">
+        <Card className="overflow-hidden rounded-3xl border border-border bg-card shadow-[0_24px_70px_-38px_hsl(var(--brand-900)/0.38)]">
           <CardHeader className="px-6 pb-3 pt-7 text-left sm:px-8 sm:pt-8">
-            <CardTitle className="text-2xl font-semibold tracking-tight text-[#102C26]">{t("welcome")}</CardTitle>
-            <CardDescription className="mt-1 text-sm leading-6 text-[#687A73]">
+            <CardTitle className="text-2xl font-semibold tracking-tight text-foreground">{t("welcome")}</CardTitle>
+            <CardDescription className="mt-1 text-sm leading-6 text-muted-foreground">
               {adminExists === false
                 ? t("welcomeSuperAdminDesc")
                 : t("welcomeLoginDesc")}
@@ -440,17 +440,17 @@ const Auth = () => {
           </CardHeader>
           <CardContent className="px-6 pb-7 sm:px-8 sm:pb-8">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className={`mb-6 grid h-12 w-full rounded-xl bg-[#F1F5F2] p-1 ${adminExists === false ? "grid-cols-2" : "grid-cols-1"}`}>
-                <TabsTrigger className="rounded-lg text-sm font-medium text-[#687A73] data-[state=active]:bg-white data-[state=active]:text-[#102C26] data-[state=active]:shadow-sm" value="login">{t("tabs.login")}</TabsTrigger>
+              <TabsList className={`mb-6 grid h-12 w-full rounded-xl bg-muted p-1 ${adminExists === false ? "grid-cols-2" : "grid-cols-1"}`}>
+                <TabsTrigger className="rounded-lg text-sm font-medium text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm" value="login">{t("tabs.login")}</TabsTrigger>
                 {adminExists === false && (
-                  <TabsTrigger className="rounded-lg text-sm font-medium text-[#687A73] data-[state=active]:bg-white data-[state=active]:text-[#102C26] data-[state=active]:shadow-sm" value="signup">{t("tabs.signup")}</TabsTrigger>
+                  <TabsTrigger className="rounded-lg text-sm font-medium text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm" value="signup">{t("tabs.signup")}</TabsTrigger>
                 )}
               </TabsList>
 
               <TabsContent value="login">
                 <form onSubmit={handleLogin} className="space-y-5">
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-[#294B40]" htmlFor="login-email">{t("fields.email")}</Label>
+                    <Label className="text-sm font-medium text-foreground" htmlFor="login-email">{t("fields.email")}</Label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
@@ -462,14 +462,14 @@ const Auth = () => {
                         placeholder={t("placeholders.email")}
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
-                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
+                        className="h-12 rounded-xl border-input bg-card pl-10 text-foreground placeholder:text-muted-foreground focus-visible:ring-ring/25"
                         required
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-[#294B40]" htmlFor="login-password">{t("fields.password")}</Label>
+                    <Label className="text-sm font-medium text-foreground" htmlFor="login-password">{t("fields.password")}</Label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
@@ -479,14 +479,14 @@ const Auth = () => {
                         placeholder={t("placeholders.password")}
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
-                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 pr-12 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
+                        className="h-12 rounded-xl border-input bg-card pl-10 pr-12 text-foreground placeholder:text-muted-foreground focus-visible:ring-ring/25"
                         required
                       />
                       <button
                         type="button"
                         onClick={() => setShowLoginPassword((visible) => !visible)}
                         aria-label={showLoginPassword ? t("hidePassword") : t("showPassword")}
-                        className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#687A73] transition-colors hover:bg-[#F1F5F2] hover:text-[#102C26] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#047857]"
+                        className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {showLoginPassword ? <EyeOff aria-hidden="true" className="h-4 w-4" /> : <Eye aria-hidden="true" className="h-4 w-4" />}
                       </button>
@@ -495,7 +495,7 @@ const Auth = () => {
 
                   <Button
                     type="submit"
-                    className="h-12 w-full rounded-xl bg-[#047857] text-sm font-semibold text-white shadow-lg shadow-emerald-900/15 transition-all hover:bg-[#036B4D] hover:shadow-xl focus-visible:ring-2 focus-visible:ring-[#047857] focus-visible:ring-offset-2"
+                    className="h-12 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/15 transition-all hover:bg-primary/90 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     size="lg"
                     disabled={isLoading}
                   >
@@ -524,7 +524,7 @@ const Auth = () => {
                         placeholder={t("placeholders.email")}
                         value={signupEmail}
                         onChange={(e) => setSignupEmail(e.target.value)}
-                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
+                        className="h-12 rounded-xl border-input bg-card pl-10 text-foreground placeholder:text-muted-foreground focus-visible:ring-ring/25"
                         required
                       />
                     </div>
@@ -541,7 +541,7 @@ const Auth = () => {
                         placeholder={t("placeholders.password")}
                         value={signupPassword}
                         onChange={(e) => setSignupPassword(e.target.value)}
-                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
+                        className="h-12 rounded-xl border-input bg-card pl-10 text-foreground placeholder:text-muted-foreground focus-visible:ring-ring/25"
                         required
                       />
                     </div>
@@ -557,7 +557,7 @@ const Auth = () => {
                         placeholder={t("placeholders.businessName")}
                         value={businessName}
                         onChange={(e) => setBusinessName(e.target.value)}
-                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
+                        className="h-12 rounded-xl border-input bg-card pl-10 text-foreground placeholder:text-muted-foreground focus-visible:ring-ring/25"
                         required
                       />
                     </div>
@@ -573,7 +573,7 @@ const Auth = () => {
                         placeholder={t("placeholders.ownerName")}
                         value={ownerName}
                         onChange={(e) => setOwnerName(e.target.value)}
-                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
+                        className="h-12 rounded-xl border-input bg-card pl-10 text-foreground placeholder:text-muted-foreground focus-visible:ring-ring/25"
                         required
                       />
                     </div>
@@ -590,7 +590,7 @@ const Auth = () => {
                         placeholder={t("placeholders.phone")}
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        className="h-12 rounded-xl border-[#DCE7E0] bg-white pl-10 text-[#102C26] placeholder:text-[#97A69F] focus-visible:ring-[#047857]/25"
+                        className="h-12 rounded-xl border-input bg-card pl-10 text-foreground placeholder:text-muted-foreground focus-visible:ring-ring/25"
                       />
                     </div>
                   </div>
@@ -604,7 +604,7 @@ const Auth = () => {
 
                   <Button
                     type="submit"
-                    className="h-12 w-full rounded-xl bg-[#047857] text-sm font-semibold text-white shadow-lg shadow-emerald-900/15 transition-all hover:bg-[#036B4D] focus-visible:ring-2 focus-visible:ring-[#047857] focus-visible:ring-offset-2"
+                    className="h-12 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/15 transition-all hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     size="lg"
                     disabled={isLoading}
                   >
@@ -623,7 +623,7 @@ const Auth = () => {
           </CardContent>
         </Card>
 
-        <p className="mx-auto mt-6 max-w-sm text-center text-xs leading-5 text-[#718078]">
+        <p className="mx-auto mt-6 max-w-sm text-center text-xs leading-5 text-muted-foreground">
           {t("termsNotice")}
         </p>
       </div>

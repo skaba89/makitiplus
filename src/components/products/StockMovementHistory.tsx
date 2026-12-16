@@ -25,10 +25,10 @@ interface StockMovementHistoryProps {
 }
 
 const TYPE_CONFIG: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
-  sale: { label: "Vente", color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200", icon: <ShoppingBag className="h-3 w-3" /> },
-  restock: { label: "Réapprovisionnement", color: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200", icon: <TrendingUp className="h-3 w-3" /> },
-  loss: { label: "Perte", color: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200", icon: <TrendingDown className="h-3 w-3" /> },
-  adjustment: { label: "Ajustement", color: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200", icon: <RotateCcw className="h-3 w-3" /> },
+  sale: { label: "Vente", color: "bg-info-soft text-info", icon: <ShoppingBag className="h-3 w-3" /> },
+  restock: { label: "Réapprovisionnement", color: "bg-success-soft text-success", icon: <TrendingUp className="h-3 w-3" /> },
+  loss: { label: "Perte", color: "bg-destructive-soft text-destructive", icon: <TrendingDown className="h-3 w-3" /> },
+  adjustment: { label: "Ajustement", color: "bg-warning-soft text-warning", icon: <RotateCcw className="h-3 w-3" /> },
 };
 
 export const StockMovementHistory = ({
@@ -118,10 +118,10 @@ export const StockMovementHistory = ({
                         <span
                           className={`text-sm font-bold ${
                             isAbsolute
-                              ? "text-yellow-600"
+                              ? "text-warning"
                               : isPositive
-                              ? "text-green-600"
-                              : "text-red-600"
+                              ? "text-success"
+                              : "text-destructive"
                           }`}
                         >
                           {isPositive ? "+" : ""}

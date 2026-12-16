@@ -552,7 +552,7 @@ export const ProductForm = ({ product, onSubmit, isLoading }: ProductFormProps) 
                 id="is_active"
                 checked={formData.is_active}
                 onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                className="h-4 w-4 rounded border-gray-300"
+                className="h-4 w-4 rounded border-border"
               />
               <span className="text-sm">Produit actif (visible à la caisse)</span>
             </label>

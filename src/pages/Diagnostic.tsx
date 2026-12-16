@@ -357,14 +357,14 @@ export default function Diagnostic() {
   const hasFails = checks.some((c) => c.status === "fail");
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+    <div className="min-h-screen bg-muted py-8 px-4">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-slate-900 mb-2">
+          <h1 className="text-3xl font-bold text-foreground mb-2">
             Diagnostic Production
           </h1>
-          <p className="text-slate-600">
+          <p className="text-muted-foreground">
             MakitiPlus — Vérification de l'état du système
           </p>
           <Badge variant="outline" className="mt-2">
@@ -373,15 +373,15 @@ export default function Diagnostic() {
         </div>
 
         {/* Statut global */}
-        <Card className={`mb-6 border-2 ${allPassed ? "border-green-500" : hasFails ? "border-red-500" : "border-yellow-500"}`}>
+        <Card className={`mb-6 border-2 ${allPassed ? "border-success" : hasFails ? "border-destructive" : "border-warning"}`}>
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
               {allPassed ? (
-                <CheckCircle2 className="h-12 w-12 text-green-500" />
+                <CheckCircle2 className="h-12 w-12 text-success" />
               ) : hasFails ? (
-                <XCircle className="h-12 w-12 text-red-500" />
+                <XCircle className="h-12 w-12 text-destructive" />
               ) : (
-                <AlertTriangle className="h-12 w-12 text-yellow-500" />
+                <AlertTriangle className="h-12 w-12 text-warning" />
               )}
               <div className="flex-1">
                 <h2 className="text-xl font-bold">
@@ -409,10 +409,10 @@ export default function Diagnostic() {
 
         {/* Action requise si échecs */}
         {hasFails && (
-          <Alert className="mb-6 border-red-500 bg-red-50">
-            <AlertTriangle className="h-4 w-4 text-red-600" />
-            <AlertTitle className="text-red-900">Migrations non appliquées</AlertTitle>
-            <AlertDescription className="text-red-800">
+          <Alert className="mb-6 border-destructive bg-destructive-soft">
+            <AlertTriangle className="h-4 w-4 text-destructive" />
+            <AlertTitle className="text-destructive">Migrations non appliquées</AlertTitle>
+            <AlertDescription className="text-destructive">
               <p className="mb-3">
                 Des migrations de sécurité critiques ne sont pas appliquées en production.
                 Le projet est vulnérable (CRIT-1, HIGH-1, HIGH-4, etc.).
@@ -422,7 +422,7 @@ export default function Diagnostic() {
                 <li>Ouvrir le SQL Editor Supabase</li>
                 <li>
                   Coller le contenu de{" "}
-                  <code className="bg-red-100 px-1 rounded">
+                  <code className="bg-destructive-soft px-1 rounded">
                     docs/audit/deployment/apply_p1_p2_p3_combined.sql
                   </code>
                 </li>
@@ -437,7 +437,7 @@ export default function Diagnostic() {
                       href={supabaseDashboardUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center mt-3 text-red-700 hover:text-red-900 font-medium"
+                      className="inline-flex items-center mt-3 text-destructive hover:text-destructive/80 font-medium"
                     >
                       Ouvrir le SQL Editor Supabase
                       <ArrowRight className="h-4 w-4 ml-1" />
@@ -445,7 +445,7 @@ export default function Diagnostic() {
                   );
                 }
                 return (
-                  <p className="mt-3 text-sm text-red-800">
+                  <p className="mt-3 text-sm text-destructive">
                     Ouvrez le SQL Editor depuis votre dashboard Supabase.
                   </p>
                 );
@@ -475,16 +475,16 @@ export default function Diagnostic() {
                         className="flex items-start gap-3 p-3 rounded-lg bg-muted/50"
                       >
                         {check.status === "pass" && (
-                          <CheckCircle2 className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                          <CheckCircle2 className="h-5 w-5 text-success flex-shrink-0 mt-0.5" />
                         )}
                         {check.status === "fail" && (
-                          <XCircle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
+                          <XCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
                         )}
                         {check.status === "warn" && (
-                          <AlertTriangle className="h-5 w-5 text-yellow-500 flex-shrink-0 mt-0.5" />
+                          <AlertTriangle className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
                         )}
                         {check.status === "loading" && (
-                          <Loader2 className="h-5 w-5 text-slate-400 flex-shrink-0 mt-0.5 animate-spin" />
+                          <Loader2 className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5 animate-spin" />
                         )}
                         <div className="flex-1 min-w-0">
                           <p className="font-medium text-sm">{check.label}</p>
@@ -502,9 +502,9 @@ export default function Diagnostic() {
             })}
           </div>
         ) : (
-          <Card className="border-2 border-yellow-500">
+          <Card className="border-2 border-warning">
             <CardContent className="pt-6 text-center">
-              <Lock className="h-10 w-10 text-yellow-500 mx-auto mb-3" />
+              <Lock className="h-10 w-10 text-warning mx-auto mb-3" />
               <h3 className="text-lg font-bold mb-2">Détails techniques réservés</h3>
               <p className="text-sm text-muted-foreground mb-4">
                 Les détails techniques du diagnostic sont visibles uniquement par les super administrateurs.

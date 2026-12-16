@@ -566,22 +566,22 @@ const StoreCustomization = () => {
                     <img src={settings.logo_url} alt="Logo" className="w-12 h-12 mx-auto object-contain mb-2" />
                   )}
                   <p className="font-bold text-sm">{storeName || "Mon Magasin"}</p>
-                  <p className="text-[10px] text-gray-500 mt-1">{profile?.address || "Conakry, Guinée"}</p>
-                  <div className="border-t border-dashed border-gray-300 my-2" />
+                  <p className="text-[10px] text-muted-foreground mt-1">{profile?.address || "Conakry, Guinée"}</p>
+                  <div className="border-t border-dashed border-border my-2" />
                   <p className="text-micro">Vente #001</p>
-                  <div className="border-t border-dashed border-gray-300 my-2" />
+                  <div className="border-t border-dashed border-border my-2" />
                   <div className="flex justify-between"><span>Produit x2</span><span>10 000 GNF</span></div>
                   <div className="flex justify-between mt-1"><span>Boisson x1</span><span>2 000 GNF</span></div>
-                  <div className="border-t border-dashed border-gray-300 my-2" />
+                  <div className="border-t border-dashed border-border my-2" />
                   {receiptShowTax && (
-                    <div className="flex justify-between text-[10px] text-gray-500">
+                    <div className="flex justify-between text-[10px] text-muted-foreground">
                       <span>TVA</span><span>1 080 GNF</span>
                     </div>
                   )}
                   <div className="flex justify-between font-bold mt-1"><span>Total</span><span>13 080 GNF</span></div>
-                  <div className="border-t border-dashed border-gray-300 my-2" />
+                  <div className="border-t border-dashed border-border my-2" />
                   {receiptFooter && (
-                    <p className="text-[10px] text-gray-500 italic text-center whitespace-pre-line">{receiptFooter}</p>
+                    <p className="text-[10px] text-muted-foreground italic text-center whitespace-pre-line">{receiptFooter}</p>
                   )}
                 </div>
               </div>

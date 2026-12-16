@@ -110,11 +110,11 @@ function LocalQueue({ userId, orgId, en }: { userId: string; orgId: string; en: 
             ? "Local pending sales and credits only. This is not a consolidated store-wide list."
             : "Ventes et crédits stockés localement uniquement. Ce n'est pas une liste consolidée des autres appareils."}</p>
         </div>
-        {overdue.length > 0 && <div role="alert" className="border border-orange-500 rounded p-3">
+        {overdue.length > 0 && <div role="alert" className="border border-warning rounded p-3">
           <AlertTriangle className="inline h-4 w-4 mr-2" />
           {en ? `${overdue.length} entries are older than 24 hours.` : `${overdue.length} opération(s) en attente depuis plus de 24 h.`}
         </div>}
-        {stockConflicts.length > 0 && <div role="alert" className="rounded border border-orange-500 p-3 space-y-1">
+        {stockConflicts.length > 0 && <div role="alert" className="rounded border border-warning p-3 space-y-1">
           <p className="font-semibold">{en
             ? `${stockConflicts.length} offline stock conflict(s) require manager review`
             : `${stockConflicts.length} conflit(s) de stock à arbitrer par le responsable`}</p>

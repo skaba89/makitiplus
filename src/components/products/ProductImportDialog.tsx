@@ -280,7 +280,7 @@ export const ProductImportDialog = ({
                       <TableCell>
                         {row.valid ? (
                           row.warnings.length > 0 ? (
-                            <span className="text-amber-600 text-xs flex items-center gap-1">
+                            <span className="text-warning text-xs flex items-center gap-1">
                               <AlertTriangle className="h-3 w-3" /> {row.warnings.join("; ")}
                             </span>
                           ) : (

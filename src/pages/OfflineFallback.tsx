@@ -58,13 +58,13 @@ const OfflineFallback = ({ requestedPath }: { requestedPath?: string }) => {
       <div className={cn(
         "mb-6 rounded-full p-6 transition-colors duration-300",
         isOnline
-          ? "bg-green-100 dark:bg-green-900/20"
-          : "bg-red-100 dark:bg-red-900/20"
+          ? "bg-success-soft"
+          : "bg-destructive-soft"
       )}>
         {isOnline ? (
-          <Wifi className="h-12 w-12 text-green-600 dark:text-green-400" />
+          <Wifi className="h-12 w-12 text-success" />
         ) : (
-          <CloudOff className="h-12 w-12 text-red-500 dark:text-red-400" />
+          <CloudOff className="h-12 w-12 text-destructive" />
         )}
       </div>
 
