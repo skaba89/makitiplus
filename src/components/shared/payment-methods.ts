@@ -64,3 +64,13 @@ export function sortPaymentMethods<T extends string>(methods: readonly T[]): T[]
 }
 
 export const FALLBACK_PAYMENT_ICON = Wallet;
+
+const PAYMENT_CHART_VAR: Record<PaymentMethodKey, string> = {
+  cash: "--pay-cash", orange_money: "--pay-orange", mtn_money: "--pay-mtn", wave: "--pay-wave",
+  moov_money: "--pay-moov", mpesa: "--pay-mpesa", card: "--pay-card", credit: "--pay-credit", mixed: "--foreground",
+};
+
+/** Couleur Recharts (fill/stroke) d'un moyen de paiement, alignée sur les tokens --pay-*. */
+export function paymentChartColor(method: string): string {
+  return `hsl(var(${isPaymentMethodKey(method) ? PAYMENT_CHART_VAR[method] : "--chart-muted"}))`;
+}

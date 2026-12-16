@@ -140,3 +140,13 @@ monogramme coloré (OM, MTN, W…) est affiché, toujours avec le libellé.
 - Icônes : lucide-react uniquement, 16 / 20 / 24 px.
 - Aucun texte en dur dans les nouvelles primitives : namespace i18n `ui`.
 - Hors ligne : bannière calme (ton `warning`), jamais alarmante.
+
+## Tableau de bord (phase 4)
+
+- **KPI** : 4 `StatCard` (ventes du jour, ventes du mois, produits, dépenses). Pas de variation en % : le tableau de bord ne charge aucune période de comparaison, et on n'invente pas de delta. Le texte d'aide (`hint`) donne le contexte (nombre de ventes, alertes stock).
+- **Encaissements du jour** : barre empilée et liste, une couleur `--pay-*` par moyen (ordre Guinée : espèces, Orange Money, MTN…), pastille `PaymentMethodMark` et part en %. Ces proportions sont calculées à partir des données déjà chargées.
+- **À traiter** : stock bas et péremptions dans des `SectionCard` bord à bord, `StatusBadge` danger ou warning, action « Voir tout ».
+- **Actions rapides** : tuiles horizontales de 56 px min ; « Nouvelle vente » est la seule en plein `primary`.
+- **Top produits** : rang et barre proportionnelle en `bg-chart-1`.
+- **Périodes** : `PeriodSegmented` (contrôle segmenté défilable) pour tous les sélecteurs de période.
+- **Graphiques Recharts** : `paymentChartColor(method)` pour les séries par moyen de paiement, et `hsl(var(--chart-*))` pour les autres séries. Aucun hex dans les graphiques.

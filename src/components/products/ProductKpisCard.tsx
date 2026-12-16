@@ -1,11 +1,11 @@
 import { useState } from "react";
+import { PeriodSegmented } from "@/components/shared/PeriodSegmented";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrgSelector } from "@/hooks/useOrgSelector";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -84,11 +84,11 @@ export function ProductKpisCard() {
   const badProducts = productKpis.filter((p) => p.rank_type === "bad");
 
   return (
-    <Card>
+    <Card className="shadow-none">
       <CardHeader>
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-base font-bold leading-6">
               <Package className="h-5 w-5" />
               Produits les plus et moins vendus
             </CardTitle>
@@ -96,13 +96,7 @@ export function ProductKpisCard() {
               Top 5 et bottom 5 par quantité vendue
             </CardDescription>
           </div>
-          <div className="flex gap-1 flex-wrap">
-            {(Object.keys(PERIOD_LABELS) as Period[]).map((p) => (
-              <Button key={p} size="sm" variant={period === p ? "default" : "outline"} onClick={() => setPeriod(p)} className="text-xs">
-                {PERIOD_LABELS[p]}
-              </Button>
-            ))}
-          </div>
+          <PeriodSegmented value={period} options={PERIOD_LABELS} onChange={setPeriod} />
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
