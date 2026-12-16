@@ -455,7 +455,7 @@ export default function Billing() {
               <Phone className="h-5 w-5" />
               {t("tenantAdminPayment.cardTitle")}
             </CardTitle>
-            <CardDescription className="text-info/70">
+            <CardDescription className="text-info">
               {t("tenantAdminPayment.description")}
             </CardDescription>
           </CardHeader>
@@ -487,8 +487,8 @@ export default function Billing() {
               <div className="flex items-center gap-2 text-sm">
                 <Mail className="h-4 w-4 text-muted-foreground" />
                 <span>contact@makitiplus.com</span>
-                <button onClick={() => handleCopy("contact@makitiplus.com")} className="text-muted-foreground hover:text-foreground">
-                  {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                <button type="button" onClick={() => handleCopy("contact@makitiplus.com")} aria-label="Copier l'adresse e-mail" className="text-muted-foreground hover:text-foreground">
+                  {copied ? <Check className="h-3 w-3" aria-hidden="true" /> : <Copy className="h-3 w-3" aria-hidden="true" />}
                 </button>
               </div>
               <div className="flex items-center gap-2 text-sm">
@@ -843,7 +843,7 @@ function UsageBar({ label, limitType }: { label: string; limitType: LimitType })
           <span>{label}</span>
           <span className="text-muted-foreground">{t("usage.loading")}</span>
         </div>
-        <Progress value={0} className="h-2" />
+        <Progress value={0} className="h-2" aria-label={label} />
       </div>
     );
   }
@@ -863,6 +863,7 @@ function UsageBar({ label, limitType }: { label: string; limitType: LimitType })
         </span>
       </div>
       <Progress
+        aria-label={label}
         value={percentage}
         className={`h-2 ${isAtLimit ? "[&>div]:bg-destructive" : isNearLimit ? "[&>div]:bg-warning" : ""}`}
       />

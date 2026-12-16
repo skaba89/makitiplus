@@ -751,10 +751,10 @@ const Stores = () => {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Devise</Label>
+                    <Label htmlFor="store-currency">Devise</Label>
                     <Select value={storeCurrency} onValueChange={setStoreCurrency}>
-                      <SelectTrigger>
-                        <Coins className="h-4 w-4 mr-2" />
+                      <SelectTrigger id="store-currency">
+                        <Coins className="h-4 w-4 mr-2" aria-hidden="true" />
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

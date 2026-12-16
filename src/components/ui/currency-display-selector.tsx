@@ -62,8 +62,13 @@ export function CurrencyDisplaySelector({
   return (
     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-1.5 shrink-0">
-          <Coins className="h-3.5 w-3.5" />
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1.5 shrink-0"
+          aria-label={`Conversion de devise : ${displayCurrency?.symbol || displayCurrencyCode}`}
+        >
+          <Coins className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">{displayCurrency?.symbol || displayCurrencyCode}</span>
           {isConverted && (
             <span className="text-[10px] bg-primary/10 text-primary px-1 rounded">

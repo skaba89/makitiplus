@@ -29,6 +29,10 @@ import enBilling from "./locales/en/billing.json";
 import frStoreComparison from "./locales/fr/storeComparison.json";
 import enStoreComparison from "./locales/en/storeComparison.json";
 import frUi from "./locales/fr/ui.json";
+import frKpis from "./locales/fr/kpis.json";
+import enKpis from "./locales/en/kpis.json";
+import frOnboarding from "./locales/fr/onboarding.json";
+import enOnboarding from "./locales/en/onboarding.json";
 import enUi from "./locales/en/ui.json";
 
 /**
@@ -55,5 +59,9 @@ i18n.use(initReactI18next).init({
 
 i18n.addResourceBundle("fr", "reminders", frReminders);
 i18n.addResourceBundle("en", "reminders", enReminders);
+i18n.addResourceBundle("fr", "kpis", frKpis);
+i18n.addResourceBundle("en", "kpis", enKpis);
+i18n.addResourceBundle("fr", "onboarding", frOnboarding);
+i18n.addResourceBundle("en", "onboarding", enOnboarding);
 
 export default i18n;

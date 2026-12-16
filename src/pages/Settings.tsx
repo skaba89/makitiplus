@@ -290,14 +290,14 @@ const Settings = () => {
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Pays</Label>
+                      <Label htmlFor="settings-country">Pays</Label>
                       <Select
                         value={formData.country}
                         onValueChange={(value) =>
                           setFormData({ ...formData, country: value })
                         }
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="settings-country">
                           <SelectValue placeholder="Sélectionner un pays" />
                         </SelectTrigger>
                         <SelectContent className="max-h-60">
@@ -318,8 +318,8 @@ const Settings = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Langue</Label>
-                    <LanguageSelector />
+                    <Label htmlFor="settings-language">Langue</Label>
+                    <LanguageSelector id="settings-language" />
                   </div>
 
                   {/* Mobile Payments Available */}
@@ -394,7 +394,7 @@ const Settings = () => {
                 <CardContent>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="space-y-1">
-                      <p className="font-medium">Activer le NFC</p>
+                      <p id="nfc-label" className="font-medium">Activer le NFC</p>
                       <p className="text-sm text-muted-foreground">
                         {nfcSupported
                           ? "Votre appareil supporte le NFC"
@@ -405,6 +405,7 @@ const Settings = () => {
                       checked={nfcEnabled}
                       onCheckedChange={handleNfcToggle}
                       disabled={!nfcSupported}
+                      aria-labelledby="nfc-label"
                     />
                   </div>
                   {nfcEnabled && (

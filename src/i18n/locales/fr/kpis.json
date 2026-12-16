@@ -1,0 +1,57 @@
+{
+  "periods": {
+    "day": "Aujourd'hui",
+    "week": "Cette semaine",
+    "month": "Ce mois",
+    "quarter": "Ce trimestre",
+    "year": "Cette année"
+  },
+  "period": "Période",
+  "loading": "Chargement…",
+  "unavailable": "Données non disponibles",
+  "noSalesPeriod": "Aucune vente sur cette période",
+  "enhanced": {
+    "title": "KPIs détaillés",
+    "salesAmount": "Montant ventes",
+    "transactions": "Transactions",
+    "productsSold": "Produits vendus",
+    "avgBasket": "Panier moyen",
+    "productsPerSale": "Produits/vente",
+    "cashSales": "Ventes en espèces",
+    "mobileMoney": "Mobile Money",
+    "creditSales": "Ventes à crédit",
+    "grossMargin": "Marge brute",
+    "customersServed": "Clients servis",
+    "lowStock": "Stock faible",
+    "outOfStock": "Ruptures",
+    "transactionCount": "{{count}} transactions",
+    "saleCount": "{{count}} ventes"
+  },
+  "products": {
+    "title": "Produits les plus et moins vendus",
+    "description": "Top 5 et bottom 5 par quantité vendue",
+    "top": "Top 5 — {{period}}",
+    "bottom": "Bottom 5 — {{period}}",
+    "product": "Produit",
+    "category": "Catégorie",
+    "qty": "Qté",
+    "revenueShare": "% CA",
+    "marginPct": "Marge %",
+    "stock": "Stock",
+    "revenue": "CA",
+    "noSale": "0 vente"
+  },
+  "sellers": {
+    "title": "Performance vendeurs — {{period}}",
+    "seller": "Vendeur",
+    "role": "Rôle",
+    "sales": "Ventes",
+    "productsSold": "Produits vendus",
+    "totalAmount": "Montant total",
+    "avgBasket": "Panier moyen",
+    "productsPerSale": "Prod./vente",
+    "topProduct": "Top produit",
+    "topCategory": "Top catégorie",
+    "lastSale": "Dernière vente"
+  }
+}
