@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Package, TrendingUp, TrendingDown, RotateCcw, ShoppingBag } from "lucide-react";
+import { Package, TrendingUp, TrendingDown, RotateCcw, ShoppingBag, ClipboardList } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
 
 type StockMovement = Database["public"]["Tables"]["stock_movements"]["Row"];
@@ -29,6 +29,7 @@ const TYPE_CONFIG: Record<string, { label: string; color: string; icon: React.Re
   restock: { label: "Réapprovisionnement", color: "bg-success-soft text-success", icon: <TrendingUp className="h-3 w-3" /> },
   loss: { label: "Perte", color: "bg-destructive-soft text-destructive", icon: <TrendingDown className="h-3 w-3" /> },
   adjustment: { label: "Ajustement", color: "bg-warning-soft text-warning", icon: <RotateCcw className="h-3 w-3" /> },
+  inventory_count: { label: "Inventaire", color: "bg-warning-soft text-warning", icon: <ClipboardList className="h-3 w-3" /> },
 };
 
 export const StockMovementHistory = ({
