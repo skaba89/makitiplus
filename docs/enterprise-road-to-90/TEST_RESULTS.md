@@ -42,7 +42,7 @@ Exclusions connues : `pilot-critical` 1–2, `staging-real-flow`, `seller-activi
 |---|---|
 | Ancienne fonction `create_sale_return` sur une vente à crédit créée par `create_credit_sale_atomic` | **refus** : `Client requis pour un remboursement de crédit` (`sales.customer_id` vide sur 8 ventes à crédit sur 8) |
 | Rejeu PostgreSQL 16 + pg_cron de toutes les migrations avec le correctif `20261220100000`, toutes sondes | OK |
-| Sonde `test-sale-returns-real.mjs` : part nette historique (875 sur 2 625), rejeu identique, rejeu modifié (23505), sur-retour (22023), deux retours concurrents (un passe, l'autre attend puis 22023), `restock=false`, somme exacte 7 000, 7 demandes invalides (22023), vendeur sans droit (42501), autre organisation (P0002), insertion directe (42501) | OK |
+| Sonde `test-sale-returns-real.mjs` : part nette historique (875 sur 2 625), rejeu identique, rejeu modifié (23505), sur-retour (22023), deux retours concurrents (un passe, l'autre attend puis 22023), `restock=false`, somme exacte 7 000, 7 demandes invalides (22023), comptable sans droit de retour (42501), autre organisation (P0002), insertion directe (42501) | OK |
 | Règlements : espèces déduites de la caisse (attendu 4 000), carte en `tender`, crédit qui réduit la dette de 1 000 avec écriture `refund`, vente fractionnée en `tender` non déduite (R3) | OK |
 | Vitest (234 fichiers) | 3 933/3 933 |
 | typecheck, lint CI (0 erreur, 10 avertissements comme main), build | OK |

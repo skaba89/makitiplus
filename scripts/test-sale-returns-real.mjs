@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 //       - restock=false leaves stock unchanged; the per-unit rounding of all
 //         returns adds up to the exact sale total;
 //       - invalid requests are refused (22023) before any write;
-//       - a seller without sales.return is refused (42501); another
+//       - a member without sales.return (accountant) is refused (42501); another
 //         organization does not find the sale (P0002) and reads no return;
 //       - settlement follows the sale: cash returns lower the expected drawer,
 //         card returns do not, credit returns lower the customer's debt (the
@@ -28,8 +28,10 @@ export async function testSaleReturnsReal(db, connect) {
   const a = '10000000-0000-4000-8000-000000000001';
   const oa = '20000000-0000-4000-8000-000000000001';
   const b = '10000000-0000-4000-8000-000000000002';
-  const manager = '10000000-0000-4000-8000-000000000071';
-  const seller = '10000000-0000-4000-8000-000000000072';
+  // Existing fixture accountant of org A ('comptable': no sales.return by
+  // default). No new auth user is created: the MKP-005 restore drill that
+  // follows fails closed unless exactly the four fixture users exist.
+  const accountant = '10000000-0000-4000-8000-000000000004';
   const store = '95000000-0000-4000-8000-000000000062';
   const p1 = '96000000-0000-4000-8000-000000000062';
   const p2 = '96000000-0000-4000-8000-000000000063';
@@ -53,7 +55,7 @@ export async function testSaleReturnsReal(db, connect) {
   console.log('Sale return facts: tables RLS-enabled and read-only, helper internal, RPC closed to anon');
 
   // Fixtures (owner): a dedicated store of org A, two products, an open cash
-  // session on that store, a manager (allowed by default) and a seller (not).
+  // session on that store.
   await db.query(
     `INSERT INTO public.stores (id, organization_id, name, slug) VALUES ($1,$2,'Return Probe Store','return-probe-store')
      ON CONFLICT DO NOTHING`, [store, oa]);
@@ -64,13 +66,10 @@ export async function testSaleReturnsReal(db, connect) {
   await db.query(
     `INSERT INTO public.cash_register_sessions (id, organization_id, store_id, opened_by, opened_at, opening_cash, status)
      VALUES ($1,$2,$3,$4, now() - interval '1 minute', 1000, 'open')`, [cashSession, oa, store, a]);
-  for (const [user, role] of [[manager, 'manager'], [seller, 'vendeur']]) {
-    await db.query('INSERT INTO auth.users(id) VALUES ($1) ON CONFLICT DO NOTHING', [user]);
-    await db.query(
-      `INSERT INTO public.profiles(user_id, organization_id, business_name, owner_name, current_store_id)
-       VALUES ($1,$2,'Fixture',$3,$4)`, [user, oa, `Return ${role}`, store]);
-    await db.query('INSERT INTO public.user_roles(user_id, role) VALUES ($1,$2::public.app_role)', [user, role]);
-  }
+  const { rows: [acc] } = await db.query(
+    `SELECT p.organization_id AS org, array_agg(r.role::text) AS roles FROM public.profiles p
+       JOIN public.user_roles r ON r.user_id = p.user_id WHERE p.user_id=$1 GROUP BY p.organization_id`, [accountant]);
+  assert.deepEqual([acc.org, acc.roles], [oa, ['comptable']], 'fixture accountant of org A');
 
   async function session(user) {
     const c = await connect();
@@ -100,8 +99,8 @@ export async function testSaleReturnsReal(db, connect) {
   const rid = n => `98000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
   const ca = await session(a);
-  const cm = await session(manager);
-  const cs = await session(seller);
+  const cm = await session(a); // second till of the same admin
+  const cs = await session(accountant);
   const cb = await session(b);
   try {
     // A discounted cash sale: 3 x 1000 + 2 x 2500 = 8000, discount 1000, 7000 due.
@@ -134,7 +133,7 @@ export async function testSaleReturnsReal(db, connect) {
     assert.equal(await returnCount(), 1);
     console.log('Return runtime: identical replay returns the same receipt; other content 23505; over-return 22023');
 
-    // Two cashiers return the last 2 units at the same time (different request ids).
+    // Two tills return the last 2 units at the same time (different request ids).
     await ca.query('BEGIN');
     const first = await giveBack(ca, saleId, rid(3), [{ sale_item_id: item[p1], quantity: 2 }]);
     const pid = (await cm.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
@@ -198,7 +197,7 @@ export async function testSaleReturnsReal(db, connect) {
           total_refund_minor, request_fingerprint, receipt, user_id)
        VALUES ($1,$2,'FORGED',$3,'cash','cash',1,'{}','{}',$4)`, [oa, other, rid(32), a]), { code: '42501' });
     assert.equal(await returnCount(), before);
-    console.log('Return runtime: seller without sales.return 42501; org B gets P0002 and reads nothing; direct insert 42501');
+    console.log('Return runtime: accountant without sales.return 42501; org B gets P0002 and reads nothing; direct insert 42501');
 
     // Card sale: settled as 'tender', never taken from the drawer.
     const card = await sell(ca, 'RET-CARD-1', [line(p2, 'Return Probe Huile', 1, 2500)], { total: 2500, method: 'card' });
