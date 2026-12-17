@@ -38,4 +38,10 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Lecteur de codes-barres de la caisse (html5-qrcode via getUserMedia dans
+         la WebView) : Capacitor relaie la demande d'accès caméra à Android
+         seulement si la permission est déclarée ici. Caméra facultative :
+         l'app reste installable sur un terminal sans caméra (douchette USB). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>
