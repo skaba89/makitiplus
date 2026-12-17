@@ -391,14 +391,14 @@ function CountWorkspace({ count, storeName, onBack }: { count: InventoryCount; s
       )}
 
       {editable && (
-        <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-t border-border bg-background/95 px-1 py-3 backdrop-blur">
+        <div className="flex flex-col gap-2 border-t border-border py-3 sm:sticky sm:bottom-0 sm:z-10 sm:-mx-1 sm:flex-row sm:flex-wrap sm:items-center sm:bg-background/95 sm:px-1 sm:backdrop-blur">
           {pending.invalid.length > 0 && (
             <p role="alert" className="w-full text-sm text-destructive">Quantité invalide pour : {pending.invalid.join(", ")}.</p>
           )}
-          <Button variant="ghost" className="text-destructive" disabled={!isOnline} onClick={() => setConfirmCancel(true)}>
+          <Button variant="ghost" className="order-last text-destructive sm:order-none" disabled={!isOnline} onClick={() => setConfirmCancel(true)}>
             <Trash2 className="mr-1.5 h-4 w-4" />Annuler l'inventaire
           </Button>
-          <div className="ml-auto flex flex-wrap gap-2">
+          <div className="grid gap-2 sm:ml-auto sm:flex sm:flex-wrap">
             <Button variant="outline" disabled={!isOnline || pending.payload.length === 0 || pending.invalid.length > 0 || save.isPending}
               onClick={() => save.mutate()} data-testid="inventory-save">
               {save.isPending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Save className="mr-1.5 h-4 w-4" />}
