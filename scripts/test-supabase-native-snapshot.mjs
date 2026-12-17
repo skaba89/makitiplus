@@ -1423,8 +1423,10 @@ try {
     console.log('Forward sale repair scopes stock to tenant and store and denies direct browser execution.');
     assert.match(historicalSale.prosrc,/cost_price/);
     assert.match(historicalSale.prosrc,/NULLIF\(TRIM\(p_payment_reference\), ''\)/i);
-    const {rows:[paymentWrapper]}=await db.query(`SELECT prosrc,pronargdefaults FROM pg_proc WHERE oid='public.create_sale_with_limit(text,numeric,numeric,jsonb,numeric,text,numeric,numeric,text,text,text,numeric,uuid,text)'::regprocedure`);
-    assert.equal(paymentWrapper.pronargdefaults,10);
+    const {rows:[paymentWrapper]}=await db.query(`SELECT prosrc,pronargdefaults FROM pg_proc WHERE oid='public.create_sale_with_limit(text,numeric,numeric,jsonb,numeric,text,numeric,numeric,text,text,text,numeric,uuid,text,jsonb)'::regprocedure`);
+    // R90-06: p_payments (split tenders) is the 11th defaulted argument.
+    assert.equal(paymentWrapper.pronargdefaults,11);
+    assert.match(paymentWrapper.prosrc,/normalize_split_payments\(p_payments/i);
     assert.match(paymentWrapper.prosrc,/p_payment_reference\s*\n\s*\);/i);
     assert.match(historicalSale.prosrc,/RETURN v_existing_sale\.id;/i);
     assert.match(historicalSale.prosrc,/jsonb_agg\(line ORDER BY line\)/i);
