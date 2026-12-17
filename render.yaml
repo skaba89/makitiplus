@@ -6,7 +6,7 @@ services:
     staticPublishPath: dist
     envVars:
       - key: NODE_VERSION
-        value: "20"
+        value: "22"
       - key: VITE_SUPABASE_URL
         sync: false
       - key: VITE_SUPABASE_PROJECT_ID

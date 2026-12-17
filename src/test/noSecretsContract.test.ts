@@ -35,20 +35,31 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-function scan(pattern: RegExp, allowed: (line: string, file: string) => boolean): Hit[] {
-  const hits: Hit[] = [];
+// Read every scanned file once: rescanning the tree per test took > 5 s under
+// a loaded full run and timed out (seen on Windows).
+let corpus: { rel: string; lines: string[] }[] | null = null;
+function loadCorpus() {
+  if (corpus) return corpus;
+  corpus = [];
   for (const root of ROOTS) {
     const abs = path.join(process.cwd(), root);
     if (!fs.existsSync(abs)) continue;
     for (const file of walk(abs)) {
-      const lines = fs.readFileSync(file, "utf8").split("\n");
-      lines.forEach((line, i) => {
-        // POSIX separators so the allow-lists match on Windows too.
-        const rel = path.relative(process.cwd(), file).split(path.sep).join("/");
-        if (pattern.test(line) && !allowed(line, rel))
-          hits.push({ file: rel, line: i + 1, text: line.trim().slice(0, 90) });
-      });
+      // POSIX separators so the allow-lists match on Windows too.
+      const rel = path.relative(process.cwd(), file).split(path.sep).join("/");
+      corpus.push({ rel, lines: fs.readFileSync(file, "utf8").split("\n") });
     }
+  }
+  return corpus;
+}
+
+function scan(pattern: RegExp, allowed: (line: string, file: string) => boolean): Hit[] {
+  const hits: Hit[] = [];
+  for (const { rel, lines } of loadCorpus()) {
+    lines.forEach((line, i) => {
+      if (pattern.test(line) && !allowed(line, rel))
+        hits.push({ file: rel, line: i + 1, text: line.trim().slice(0, 90) });
+    });
   }
   return hits;
 }
