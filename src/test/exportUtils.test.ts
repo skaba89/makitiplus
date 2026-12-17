@@ -119,7 +119,7 @@ describe("exportUtils", () => {
       // on capture le contenu directement à la construction plutôt que de
       // relire le Blob a posteriori.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (globalThis as any).Blob = vi.fn((parts: BlobPart[], options?: BlobPropertyBag) => {
+      (globalThis as any).Blob = vi.fn(function (parts: BlobPart[], options?: BlobPropertyBag) {
         capturedText = parts.join("");
         return new OriginalBlob(parts, options);
       });
@@ -165,7 +165,7 @@ describe("exportUtils", () => {
       // on capture le contenu directement à la construction plutôt que de
       // relire le Blob a posteriori.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (globalThis as any).Blob = vi.fn((parts: BlobPart[], options?: BlobPropertyBag) => {
+      (globalThis as any).Blob = vi.fn(function (parts: BlobPart[], options?: BlobPropertyBag) {
         capturedText = parts.join("");
         return new OriginalBlob(parts, options);
       });
