@@ -256,6 +256,7 @@ const paymentLabels: Record<string, string> = {
   mpesa: "M-Pesa",
   card: "Carte",
   credit: "Crédit",
+  mixed: "Fractionné",
 };
 
 const movementTypeLabels: Record<string, string> = {

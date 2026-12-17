@@ -18,7 +18,28 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import { Loader2, Banknote, Smartphone, CreditCard, Clock, AlertTriangle, Delete } from "lucide-react";
+import { Loader2, Banknote, Smartphone, CreditCard, Clock, AlertTriangle, Delete, Plus, Shuffle, Trash2 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  MAX_SPLIT_LINES,
+  SPLIT_ISSUE_MESSAGES,
+  buildSplitPayload,
+  initialSplitLines,
+  isMobileMoney,
+  isSplitMethod,
+  nextAvailableMethod,
+  settleOnLine,
+  summarizeSplit,
+  type SplitLine,
+  type SplitMethod,
+  type SplitPayload,
+} from "@/lib/splitPayment";
 import { Database } from "@/integrations/supabase/types";
 import { useCurrency } from "@/hooks/useCurrency";
 
@@ -65,7 +86,9 @@ interface POSPaymentDialogProps {
     amountPaid: number,
     customerName?: string,
     customerPhone?: string,
-    paymentReference?: string
+    paymentReference?: string,
+    /** Détail des moyens, uniquement pour paymentMethod === "mixed". */
+    splitPayments?: SplitPayload["payments"]
   ) => void;
   isLoading: boolean;
   /** Ref to expose the confirm handler for Ctrl+Enter keyboard shortcut */
@@ -89,6 +112,7 @@ export const POSPaymentDialog = ({
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [paymentReference, setPaymentReference] = useState("");
+  const [splitLines, setSplitLines] = useState<SplitLine[]>([]);
 
   // Mettre à jour amountPaid quand le total change
   useEffect(() => {
@@ -109,10 +133,26 @@ export const POSPaymentDialog = ({
   };
 
   const change = amountPaid - total;
-  const canConfirm = paymentMethod === "credit" || amountPaid >= total;
+  const splitSummary = summarizeSplit(splitLines, total);
+  const canConfirm =
+    paymentMethod === "credit" ||
+    (paymentMethod === "mixed" ? splitSummary.ok : amountPaid >= total);
 
   const handleConfirm = () => {
     if (isLoading || !canConfirm || (paymentMethod === "credit" && !customerName.trim())) return;
+    if (paymentMethod === "mixed") {
+      const payload = buildSplitPayload(splitLines, total);
+      if (!payload) return;
+      onConfirm(
+        "mixed",
+        payload.amountPaid,
+        customerName || undefined,
+        customerPhone || undefined,
+        undefined,
+        payload.payments,
+      );
+      return;
+    }
     onConfirm(
       paymentMethod,
       paymentMethod === "credit" ? 0 : amountPaid,
@@ -147,6 +187,7 @@ export const POSPaymentDialog = ({
     { value: "mpesa", label: "M-Pesa", icon: <Smartphone className="h-4 w-4" /> },
     { value: "card", label: "Carte", icon: <CreditCard className="h-4 w-4" /> },
     { value: "credit", label: "À crédit", icon: <Clock className="h-4 w-4" /> },
+    { value: "mixed", label: "Fractionné", icon: <Shuffle className="h-4 w-4" /> },
   ];
 
   // Toujours afficher espèces, carte, crédit + paiements mobiles spécifiques au pays
@@ -155,11 +196,29 @@ export const POSPaymentDialog = ({
       method.value === "cash" ||
       method.value === "card" ||
       method.value === "credit" ||
+      method.value === "mixed" ||
       availablePaymentMethods.includes(method.value)
   );
   // Ordre d'affichage Sahel Pro (espèces, Orange Money, MTN…, crédit en dernier).
   const paymentOrder = sortPaymentMethods(filteredPaymentMethods.map((method) => method.value));
   const paymentMethods = paymentOrder.map((value) => filteredPaymentMethods.find((method) => method.value === value)!);
+  // Moyens utilisables dans un paiement fractionné : immédiats, jamais le crédit.
+  const splitOffered: SplitMethod[] = paymentOrder.filter(isSplitMethod);
+  const methodLabel = (value: string) => allPaymentMethods.find((method) => method.value === value)?.label ?? value;
+
+  const selectMethod = (value: PaymentMethod) => {
+    setPaymentMethod(value);
+    if (value === "mixed" && splitLines.length === 0) setSplitLines(initialSplitLines(splitOffered));
+  };
+  const updateSplitLine = (index: number, patch: Partial<SplitLine>) =>
+    setSplitLines((lines) => lines.map((line, i) => (i === index ? { ...line, ...patch } : line)));
+  const addSplitLine = () => {
+    const method = nextAvailableMethod(splitLines, splitOffered);
+    if (method && splitLines.length < MAX_SPLIT_LINES) {
+      setSplitLines((lines) => [...lines, { method, amount: 0, reference: "" }]);
+    }
+  };
+  const removeSplitLine = (index: number) => setSplitLines((lines) => lines.filter((_, i) => i !== index));
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -180,7 +239,7 @@ export const POSPaymentDialog = ({
             <Label id="pos-payment-method-label">Mode de paiement</Label>
             <Tabs
               value={paymentMethod}
-              onValueChange={(v) => setPaymentMethod(v as PaymentMethod)}
+              onValueChange={(v) => selectMethod(v as PaymentMethod)}
               aria-labelledby="pos-payment-method-label"
             >
               <TabsList aria-labelledby="pos-payment-method-label" className="grid h-auto grid-cols-3 gap-2 bg-transparent p-0 sm:grid-cols-4">
@@ -300,6 +359,110 @@ export const POSPaymentDialog = ({
                 <p className="text-sm text-muted-foreground">
                   Le client paie {formatPrice(total)} par carte bancaire
                 </p>
+              </TabsContent>
+
+              <TabsContent value="mixed" className="space-y-3 mt-4" data-testid="split-payment">
+                <p className="text-sm text-muted-foreground">
+                  Le client paie avec plusieurs moyens. La monnaie se rend uniquement en espèces.
+                </p>
+                <ul className="space-y-3">
+                  {splitLines.map((line, index) => {
+                    const usedElsewhere = new Set(splitLines.filter((_, i) => i !== index).map((l) => l.method));
+                    return (
+                      <li key={index} className="space-y-2 rounded-xl border border-border bg-card p-3" data-testid="split-line">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Select
+                            value={line.method}
+                            onValueChange={(value) => updateSplitLine(index, { method: value as SplitMethod, reference: "" })}
+                          >
+                            <SelectTrigger className="h-11 w-full sm:w-44" aria-label={`Moyen n° ${index + 1}`}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {splitOffered.map((method) => (
+                                <SelectItem key={method} value={method} disabled={usedElsewhere.has(method)}>
+                                  <span className="flex items-center gap-2">
+                                    <PaymentMethodMark method={method} size="sm" />
+                                    {methodLabel(method)}
+                                  </span>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Input
+                            type="number"
+                            inputMode="decimal"
+                            min="0"
+                            max="100000000"
+                            value={line.amount === 0 ? "" : line.amount}
+                            placeholder="0"
+                            onChange={(e) => updateSplitLine(index, { amount: e.target.value === "" ? 0 : Number(e.target.value) })}
+                            aria-label={`Montant ${methodLabel(line.method)}`}
+                            className="h-11 min-w-0 flex-1 text-lg font-semibold tabular-nums"
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="h-11"
+                            onClick={() => setSplitLines((lines) => settleOnLine(lines, index, total))}
+                          >
+                            Solde
+                          </Button>
+                          {splitLines.length > 2 && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="h-11 w-11"
+                              onClick={() => removeSplitLine(index)}
+                              aria-label={`Retirer ${methodLabel(line.method)}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </div>
+                        {isMobileMoney(line.method) && (
+                          <Input
+                            value={line.reference}
+                            maxLength={100}
+                            onChange={(e) => updateSplitLine(index, { reference: e.target.value })}
+                            placeholder={MOBILE_MONEY_REFERENCE_HINTS[line.method] || "Référence de la transaction (optionnel)"}
+                            aria-label={`Référence ${methodLabel(line.method)} (optionnel)`}
+                          />
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+                {splitLines.length < MAX_SPLIT_LINES && nextAvailableMethod(splitLines, splitOffered) && (
+                  <Button type="button" variant="outline" className="w-full" onClick={addSplitLine} data-testid="split-add">
+                    <Plus className="mr-2 h-4 w-4" /> Ajouter un moyen
+                  </Button>
+                )}
+                <div aria-live="polite" className="space-y-2">
+                  {splitSummary.remaining > 0 && (
+                    <div className="flex items-center justify-between gap-3 rounded-xl bg-warning-soft px-4 py-3" data-testid="split-remaining">
+                      <p className="text-sm font-medium text-warning">Reste à payer</p>
+                      <p className="text-2xl font-bold tracking-tight text-warning tabular-nums [overflow-wrap:anywhere]">{formatPrice(splitSummary.remaining)}</p>
+                    </div>
+                  )}
+                  {splitSummary.change > 0 && splitSummary.change <= splitSummary.cash && (
+                    <div className="flex items-center justify-between gap-3 rounded-xl bg-success-soft px-4 py-3" data-testid="split-change">
+                      <p className="text-sm font-medium text-success">Monnaie à rendre (espèces)</p>
+                      <p className="text-2xl font-bold tracking-tight text-success tabular-nums [overflow-wrap:anywhere]">{formatPrice(splitSummary.change)}</p>
+                    </div>
+                  )}
+                  {splitSummary.issues
+                    // Rien à signaler tant que rien n'est saisi : « Reste à payer » suffit.
+                    .filter((issue) => issue !== "insufficient" && splitSummary.paid > 0)
+                    .map((issue) => (
+                      <p key={issue} role="alert" className="text-xs text-destructive">
+                        {issue === "invalid_amount" && splitLines.some((l) => l.amount === 0)
+                          ? "Saisissez un montant pour chaque moyen, ou retirez la ligne vide."
+                          : SPLIT_ISSUE_MESSAGES[issue]}
+                      </p>
+                    ))}
+                </div>
               </TabsContent>
 
               <TabsContent value="credit" className="space-y-4 mt-4">

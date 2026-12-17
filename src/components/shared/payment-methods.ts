@@ -27,7 +27,7 @@ export interface PaymentMethodVisual {
  * Le filtre par pays (src/utils/currencies.ts) décide lesquels apparaissent.
  */
 export const PAYMENT_METHOD_ORDER: PaymentMethodKey[] = [
-  "cash", "orange_money", "mtn_money", "wave", "moov_money", "mpesa", "card", "credit",
+  "cash", "orange_money", "mtn_money", "wave", "moov_money", "mpesa", "card", "mixed", "credit",
 ];
 
 export const PAYMENT_METHODS: Record<PaymentMethodKey, PaymentMethodVisual> = {

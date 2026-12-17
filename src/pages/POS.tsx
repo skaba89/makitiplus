@@ -511,7 +511,7 @@ const POS = () => {
           isOpen={isPaymentOpen}
           onClose={() => setIsPaymentOpen(false)}
           total={cartTotal}
-          onConfirm={(paymentMethod, amountPaid, customerName, customerPhone, paymentReference) => {
+          onConfirm={(paymentMethod, amountPaid, customerName, customerPhone, paymentReference, splitPayments) => {
             if (blockMutation(t("demo.actions.recordSale", { ns: "common" }))) return;
             createSaleMutation.mutate({
               paymentMethod,
@@ -519,6 +519,7 @@ const POS = () => {
               customerName,
               customerPhone,
               paymentReference,
+              splitPayments,
             });
           }}
           isLoading={createSaleMutation.isPending}

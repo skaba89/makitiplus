@@ -14,7 +14,8 @@
     "orange_money": "Orange Money",
     "mtn_money": "MTN Money",
     "card": "Carte",
-    "credit": "Crédit"
+    "credit": "Crédit",
+    "mixed": "Fractionné"
   },
   "stats": {
     "salesToday": { "title": "Ventes du jour", "change": "{{count}} vente(s)" },

@@ -45,6 +45,7 @@ const PAYMENT_LABELS: Record<string, string> = {
   mpesa: "M-Pesa",
   card: "Carte bancaire",
   credit: "À crédit",
+  mixed: "Fractionné",
 };
 
 const escapeCSV = (value: string | number | boolean | null | undefined): string => {

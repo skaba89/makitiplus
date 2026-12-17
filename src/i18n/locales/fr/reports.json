@@ -91,7 +91,8 @@
     "moov_money": "Moov Money",
     "mpesa": "M-Pesa",
     "card": "Carte",
-    "credit": "Crédit"
+    "credit": "Crédit",
+    "mixed": "Fractionné"
   },
   "topProducts": {
     "title": "Produits les plus vendus",

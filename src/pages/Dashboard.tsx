@@ -313,6 +313,7 @@ const Dashboard = () => {
     mtn_money: t("payments.mtn_money"),
     card: t("payments.card"),
     credit: t("payments.credit"),
+    mixed: t("payments.mixed"),
   };
 
   const stats = [

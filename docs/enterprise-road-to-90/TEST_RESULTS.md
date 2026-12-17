@@ -29,6 +29,14 @@ Tous les chiffres ci-dessous ont été mesurés pendant la session. Rien n'est e
 
 Exclusions connues : `pilot-critical` 1–2, `staging-real-flow`, `seller-activity` et `offline-supervision` ont besoin d'identifiants de recette. Ils ne sont pas exécutés localement et tournent en CI avec les secrets.
 
+## R90-06 paiements fractionnés (branche `r90/06-split-payments`, 17/12/2026)
+| Vérification | Résultat mesuré |
+|---|---|
+| Rejeu PostgreSQL 16 + pg_cron de toutes les migrations, toutes sondes existantes | OK |
+| Sonde `test-split-payments-real.mjs` : vente fractionnée, rejeu identique, rejeu modifié (23505), 15 refus (22023), RLS, clôture répartie (caisse attendue 4 000) | OK |
+| Vitest `splitPayment.test.ts` | 15/15 |
+| Playwright `split-payment.spec.ts` (Chromium + Mobile Chrome), avec `pos`, `mobile-cart`, `cash-closing`, `all-pages-smoke` | tout vert |
+
 ## CI GitHub
 Voir `PR_TRACKING.md` pour l'état des checks par SHA.
 

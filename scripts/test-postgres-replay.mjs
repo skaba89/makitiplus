@@ -12,6 +12,7 @@ import { testRlsBatch2Real } from './test-rls-batch2-real.mjs';
 import { testRlsBatch3Real } from './test-rls-batch3-real.mjs';
 import { testSecurityHardeningReal } from './test-security-hardening-real.mjs';
 import { testInventoryCountsReal } from './test-inventory-counts-real.mjs';
+import { testSplitPaymentsReal } from './test-split-payments-real.mjs';
 import { repairNames, repairHistoricalMigration } from './postgres-replay-repairs.mjs';
 
 // Intentionally no DATABASE_URL, PGHOST, or production credentials accepted.
@@ -103,6 +104,7 @@ try {
     await testRlsBatch3Real(client, openSession);
     await testSecurityHardeningReal(client, openSession);
     await testInventoryCountsReal(client, openSession);
+    await testSplitPaymentsReal(client, openSession);
   }
 } finally {
   await client.end();

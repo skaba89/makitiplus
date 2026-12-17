@@ -1189,6 +1189,8 @@ try {
   // scoped to the caller's organization. No data change; idempotent.
   next.push(['20261217100000_r90_security_hardening.sql','07fd88dd2a6de7dcfaa7fe523fb98738f6a3d3538174dddae3f6816ad04367af']);
   next.push(['20261218100000_r90_inventory_counts.sql','2960d2aa18f423029d24087021e3b1f323cfc9f246f0398fadf42fe422c2ba64']);
+  next.push(['20261219100000_r90_split_payment_method.sql','b1a4d1e3a230b3399b130b706b9dd396a3ef3af1d52cf4702b2a9d07ab1fee0a']);
+  next.push(['20261219100100_r90_split_payments.sql','c120614928c4fa7700a2de3dcfbdaf6597986d7952c7aa95e1b379e4f74529c7']);
   // Match SQL filename order while retaining every reviewed SHA-256 pin.
   next.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');
@@ -1355,7 +1357,8 @@ try {
       pg_get_function_result('public.get_organization_subscription()'::regprocedure)='jsonb' AND
         pg_get_function_result('public.check_feature_access(text)'::regprocedure)='jsonb' AND
         pg_get_function_result('public.check_plan_limit(text)'::regprocedure)='jsonb' AS subscription_json_contract,
-      pg_get_function_result('public.create_sale_with_limit(text,numeric,numeric,jsonb,numeric,text,numeric,numeric,text,text,text,numeric,uuid,text)'::regprocedure)='uuid' AND
+      pg_get_function_result('public.create_sale_with_limit(text,numeric,numeric,jsonb,numeric,text,numeric,numeric,text,text,text,numeric,uuid,text,jsonb)'::regprocedure)='uuid' AND
+        to_regprocedure('public.create_sale_with_limit(text,numeric,numeric,jsonb,numeric,text,numeric,numeric,text,text,text,numeric,uuid,text)') IS NULL AND
         to_regprocedure('public.create_sale_with_limit(text,numeric,numeric,jsonb,numeric,text,numeric,numeric,text,text,text,numeric,uuid)') IS NULL AND
         to_regprocedure('public.create_sale_with_limit(text,numeric,numeric,jsonb,numeric,text,numeric,numeric,text,text,text,numeric)') IS NULL AND
         to_regprocedure('public.create_sale_with_limit(text,numeric,numeric,jsonb,numeric,text,numeric,numeric,text,text,text)') IS NULL AS store_sale_contract,

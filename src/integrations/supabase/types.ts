@@ -1006,6 +1006,50 @@ export type Database = {
           },
         ]
       }
+      sale_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          organization_id: string
+          position: number
+          reference: string | null
+          sale_id: string
+          store_id: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          method: Database["public"]["Enums"]["payment_method"]
+          organization_id: string
+          position: number
+          reference?: string | null
+          sale_id: string
+          store_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          organization_id?: string
+          position?: number
+          reference?: string | null
+          sale_id?: string
+          store_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sale_payments_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sale_items: {
         Row: {
           cost_price: number | null
@@ -1976,6 +2020,7 @@ export type Database = {
           p_items: Json
           p_payment_method?: string
           p_payment_reference?: string
+          p_payments?: Json
           p_sale_number: string
           p_seller_name?: string
           p_store_id?: string
@@ -2712,6 +2757,7 @@ export type Database = {
         | "mpesa"
         | "card"
         | "credit"
+        | "mixed"
       po_status:
         | "draft"
         | "sent"
@@ -2908,6 +2954,7 @@ export const Constants = {
         "mpesa",
         "card",
         "credit",
+        "mixed",
       ],
       po_status: [
         "draft",

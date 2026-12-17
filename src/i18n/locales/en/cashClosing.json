@@ -20,7 +20,8 @@
     "moov_money": "Moov Money",
     "mpesa": "M-Pesa",
     "card": "Card",
-    "credit": "Credit"
+    "credit": "Credit",
+    "mixed": "Split"
   },
   "openSession": {
     "cardTitle": "Open my register",
