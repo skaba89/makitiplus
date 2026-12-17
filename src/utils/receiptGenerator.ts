@@ -46,6 +46,8 @@ export interface ReceiptData {
   showQrCode?: boolean;
   // Discount (montant en monnaie, déjà calculé)
   discount?: number;
+  /** Détail d'un paiement fractionné (paymentMethod === "mixed"), dans l'ordre de saisie. */
+  splitPayments?: { method: string; amount: number; reference?: string }[];
 }
 
 const paymentMethodLabels: Record<string, string> = {
@@ -57,7 +59,25 @@ const paymentMethodLabels: Record<string, string> = {
   mpesa: "M-Pesa",
   card: "Carte bancaire",
   credit: "À crédit",
+  mixed: "Fractionné",
 };
+
+/** Libellé du règlement ; pour un paiement fractionné, le détail des moyens. */
+export function paymentLabel(data: Pick<ReceiptData, "paymentMethod" | "splitPayments" | "currencySymbol" | "currencyPosition">): string {
+  const base = paymentMethodLabels[data.paymentMethod] || data.paymentMethod;
+  if (data.paymentMethod !== "mixed" || !data.splitPayments?.length) return base;
+  const parts = data.splitPayments.map((p) => {
+    const amount = formatPriceWithCurrency(p.amount, data.currencySymbol, data.currencyPosition, true);
+    const label = paymentMethodLabels[p.method] || p.method;
+    return p.reference ? `${label} ${amount} (réf. ${p.reference})` : `${label} ${amount}`;
+  });
+  return `${base} : ${parts.join(" + ")}`;
+}
+
+/** La monnaie rendue (espèces) s'affiche pour les espèces et le fractionné. */
+function paysCash(data: Pick<ReceiptData, "paymentMethod">): boolean {
+  return data.paymentMethod === "cash" || data.paymentMethod === "mixed";
+}
 
 export const formatPriceWithCurrency = (
   price: number,
@@ -405,7 +425,7 @@ function generateClassicReceipt(data: ReceiptData, doc: jsPDF, config: typeof PA
   setPdfFont(doc, "normal");
   doc.setFontSize(config.baseFontSize + 0.5);
   doc.text("Mode de paiement", m, y);
-  rightText(paymentMethodLabels[data.paymentMethod] || data.paymentMethod, y);
+  rightText(paymentLabel(data), y);
   y += 4;
 
   if (data.paymentReference) {
@@ -414,7 +434,7 @@ function generateClassicReceipt(data: ReceiptData, doc: jsPDF, config: typeof PA
     y += 4;
   }
 
-  if (data.paymentMethod === "cash") {
+  if (paysCash(data)) {
     doc.text("Reçu", m, y);
     rightText(fPrice(data.amountPaid), y);
     y += 4;
@@ -519,8 +539,8 @@ function generateMinimalReceipt(data: ReceiptData, doc: jsPDF, config: typeof PA
   // ── Payment ──
   setPdfFont(doc, "normal");
   doc.setFontSize(config.baseFontSize);
-  doc.text(paymentMethodLabels[data.paymentMethod] || data.paymentMethod, m, y);
-  if (data.paymentMethod === "cash" && data.change > 0) {
+  doc.text(paymentLabel(data), m, y);
+  if (paysCash(data) && data.change > 0) {
     rightText(`Monnaie: ${fPrice(data.change)}`, y);
   }
   y += 5;
@@ -727,7 +747,7 @@ function generateDetailedReceipt(data: ReceiptData, doc: jsPDF, config: typeof P
   // ── Payment detail ──
   setPdfFont(doc, "normal");
   doc.setFontSize(config.baseFontSize);
-  leftText(`Mode de règlement : ${paymentMethodLabels[data.paymentMethod] || data.paymentMethod}`, y);
+  leftText(`Mode de règlement : ${paymentLabel(data)}`, y);
   y += isA4 ? 5 : 3.5;
 
   if (data.paymentReference) {
@@ -735,7 +755,7 @@ function generateDetailedReceipt(data: ReceiptData, doc: jsPDF, config: typeof P
     y += isA4 ? 5 : 3.5;
   }
 
-  if (data.paymentMethod === "cash") {
+  if (paysCash(data)) {
     leftText(`Montant reçu : ${fPrice(data.amountPaid)}`, y);
     y += isA4 ? 5 : 3.5;
     if (data.change > 0) {
@@ -955,7 +975,7 @@ function generateAfricanReceipt(data: ReceiptData, doc: jsPDF, config: typeof PA
   setPdfFont(doc, "normal");
   doc.setFontSize(config.baseFontSize + 0.5);
   doc.text("Mode de paiement", m, y);
-  rightText(paymentMethodLabels[data.paymentMethod] || data.paymentMethod, y);
+  rightText(paymentLabel(data), y);
   y += 4;
 
   if (data.paymentReference) {
@@ -964,7 +984,7 @@ function generateAfricanReceipt(data: ReceiptData, doc: jsPDF, config: typeof PA
     y += 4;
   }
 
-  if (data.paymentMethod === "cash") {
+  if (paysCash(data)) {
     doc.text("Reçu", m, y);
     rightText(fPrice(data.amountPaid), y);
     y += 4;
@@ -1088,7 +1108,7 @@ export const generateReceiptText = (data: ReceiptData): string => {
       });
       lines.push("");
       lines.push(`*Total: ${fPrice(data.total)}*`);
-      lines.push(paymentMethodLabels[data.paymentMethod] || data.paymentMethod);
+      lines.push(paymentLabel(data));
       if (data.paymentReference) lines.push(`Réf: ${data.paymentReference}`);
       if (data.footerText) lines.push(data.footerText);
       break;
@@ -1118,9 +1138,9 @@ export const generateReceiptText = (data: ReceiptData): string => {
         lines.push(`TVA: ${fPrice(tva)}`);
       }
       lines.push(`*TOTAL TTC: ${fPrice(data.total)}*`);
-      lines.push(`Paiement: ${paymentMethodLabels[data.paymentMethod] || data.paymentMethod}`);
+      lines.push(`Paiement: ${paymentLabel(data)}`);
       if (data.paymentReference) lines.push(`Réf. transaction: ${data.paymentReference}`);
-      if (data.paymentMethod === "cash" && data.change > 0) {
+      if (paysCash(data) && data.change > 0) {
         lines.push(`Monnaie: ${fPrice(data.change)}`);
       }
       lines.push("-------------------------");
@@ -1152,9 +1172,9 @@ export const generateReceiptText = (data: ReceiptData): string => {
         }
       }
       lines.push(`*TOTAL: ${fPrice(data.total)}*`);
-      lines.push(`Paiement: ${paymentMethodLabels[data.paymentMethod] || data.paymentMethod}`);
+      lines.push(`Paiement: ${paymentLabel(data)}`);
       if (data.paymentReference) lines.push(`Réf. transaction: ${data.paymentReference}`);
-      if (data.paymentMethod === "cash" && data.change > 0) {
+      if (paysCash(data) && data.change > 0) {
         lines.push(`Monnaie: ${fPrice(data.change)}`);
       }
       lines.push("");
@@ -1197,9 +1217,9 @@ export const generateReceiptText = (data: ReceiptData): string => {
         }
       }
       lines.push(`*TOTAL: ${fPrice(data.total)}*`);
-      lines.push(`Paiement: ${paymentMethodLabels[data.paymentMethod] || data.paymentMethod}`);
+      lines.push(`Paiement: ${paymentLabel(data)}`);
       if (data.paymentReference) lines.push(`Réf. transaction: ${data.paymentReference}`);
-      if (data.paymentMethod === "cash") {
+      if (paysCash(data)) {
         lines.push(`Reçu: ${fPrice(data.amountPaid)}`);
         if (data.change > 0) {
           lines.push(`Monnaie: ${fPrice(data.change)}`);

@@ -42,6 +42,7 @@ import { logger } from "@/lib/logger";
 import { ReceiptData } from "@/utils/receiptGenerator";
 import { useToast } from "@/hooks/use-toast";
 import type { Database } from "@/integrations/supabase/types";
+import type { SplitPayload } from "@/lib/splitPayment";
 
 type PaymentMethod = Database["public"]["Enums"]["payment_method"];
 
@@ -58,6 +59,8 @@ export interface OfflineSaleResult {
   changeAmount: number;
   creditUpdateFailed: boolean;
   offline: boolean;
+  /** Détail des moyens d'un paiement fractionné, tel qu'envoyé au serveur. */
+  splitPayments?: SplitPayload["payments"];
 }
 
 export interface SaleCompleteData {
@@ -94,12 +97,14 @@ export function useOfflineSale(options?: {
       customerName,
       customerPhone,
       paymentReference,
+      splitPayments,
     }: {
       paymentMethod: PaymentMethod;
       amountPaid: number;
       customerName?: string;
       customerPhone?: string;
       paymentReference?: string;
+      splitPayments?: SplitPayload["payments"];
     }): Promise<OfflineSaleResult> => {
       if (blockMutation(t("demo.actions.recordSale"))) {
         throw new Error("Mode démo — les ventes sont désactivées");
@@ -160,6 +165,13 @@ export function useOfflineSale(options?: {
       // For credit payments, the new RPC writes sale, stock and customer debt
       // together. The same sale_number is reused on ambiguous network failure.
       const isCreditSale = paymentMethod === "credit";
+      // Paiement fractionné : le détail voyage avec la vente, dans la même RPC
+      // atomique (et le même rejeu idempotent hors ligne). Jamais sans détail.
+      const isSplitSale = paymentMethod === "mixed";
+      if (isSplitSale && !(splitPayments && splitPayments.length >= 2)) {
+        throw new Error("Le détail des moyens est requis pour un paiement fractionné");
+      }
+      const splitArgs = isSplitSale ? { p_payments: splitPayments } : {};
       if (isCreditSale && (totalAmount <= 0 || !(customerPhone?.trim() || customerName?.trim()))) {
         throw new Error("Un client identifié et un montant positif sont requis pour une vente à crédit");
       }
@@ -178,6 +190,7 @@ export function useOfflineSale(options?: {
         p_discount_amount: discountAmount,
         p_store_id: currentStore?.id ?? undefined,
         p_payment_reference: paymentReference || undefined,
+        ...splitArgs,
       };
       let queuedAfterNetworkFailure = false;
       let rpcSaleId: string | null = null;
@@ -233,7 +246,8 @@ export function useOfflineSale(options?: {
         }
         // No second credit call: if the RPC returned successfully, the customer
         // debt is committed as part of the very same PostgreSQL transaction.
-        return { sale, changeAmount, creditUpdateFailed: false, offline: false };
+        const split = isSplitSale ? { splitPayments } : {};
+        return { sale, changeAmount, creditUpdateFailed: false, offline: false, ...split };
       }
 
       // ─── OFFLINE PATH: one queued RPC per sale, never two for credit ───
@@ -252,6 +266,7 @@ export function useOfflineSale(options?: {
         p_discount_amount: discountAmount,
         p_store_id: currentStore?.id ?? null,
         p_payment_reference: paymentReference || null,
+        ...splitArgs,
       };
       if (isCreditSale) {
         await enqueueRPCMutation({
@@ -312,6 +327,7 @@ export function useOfflineSale(options?: {
         changeAmount,
         creditUpdateFailed: false,
         offline: true,
+        ...(isSplitSale ? { splitPayments } : {}),
       };
     },
     onSuccess: (result) => {
@@ -341,6 +357,7 @@ export function useOfflineSale(options?: {
         customerName: result.sale.customer_name || undefined,
         customerPhone: result.sale.customer_phone || undefined,
         paymentReference: result.sale.payment_reference || undefined,
+        splitPayments: result.splitPayments,
         businessName: profile?.business_name || "Ma Boutique",
         businessAddress: profile?.address || undefined,
         businessPhone: profile?.phone || undefined,

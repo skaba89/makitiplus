@@ -8,8 +8,9 @@
 | B4 | Aucun accès aux opérateurs Mobile Money | R90-07 bloqué | commercial | contrat et sandbox |
 | B5 | Pas d'appareils | R90-22 non qualifié | terrain | prêt d'appareils |
 | B6 | Grille de prix EUR / USD / GNF incohérente | R90-24 bloqué | propriétaire | décision sur une grille en GNF |
-| B7 | Modèle des paiements fractionnés non validé | R90-06 bloqué | métier | atelier de validation |
+| B7 | ~~Modèle des paiements fractionnés non validé~~ **levé le 17/12/2026** | R90-06 livré | métier | modèle « standard caisse », sans crédit |
 | B8 | DSIG AI Gateway : aucun contrat d'API | R90-15 limité | DSIG | spécification de l'API |
 | B9 | `crypt()` sans préfixe dans G15 (pgcrypto dans `extensions` sur Supabase) | définition du PIN peut-être en échec en production | technique | test sur la base hébergée |
 | R1 | Test Vitest intermittent (1 sur 5) | CI instable | technique | identification (R90-01) |
 | R2 | Node 22 sur Render (#403) | changement de l'environnement de build | technique | CI #403 verte avant fusion |
+| R3 | Retour d'une vente fractionnée remboursé en espèces | écart de caisse non expliqué | métier | règle de remboursement à décider (moyen par moyen, ou espèces déduites de la caisse) |

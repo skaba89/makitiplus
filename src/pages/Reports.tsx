@@ -294,7 +294,7 @@ const Reports = () => {
       grossMargin, grossMarginPct, operatingResult, salesLessExpenses,
       paymentBreakdown: paymentDistribution,
     } = reportsStats;
-    const PAYMENT_METHOD_KEYS = ["cash", "wave", "orange_money", "mtn_money", "moov_money", "mpesa", "card", "credit"];
+    const PAYMENT_METHOD_KEYS = ["cash", "wave", "orange_money", "mtn_money", "moov_money", "mpesa", "card", "credit", "mixed"];
     const paymentLabels: Record<string, string> = Object.fromEntries(
       PAYMENT_METHOD_KEYS.map((method) => [method, t(`paymentLabels.${method}`)])
     );

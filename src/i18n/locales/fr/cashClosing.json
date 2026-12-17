@@ -20,7 +20,8 @@
     "moov_money": "Moov Money",
     "mpesa": "M-Pesa",
     "card": "Carte",
-    "credit": "Crédit"
+    "credit": "Crédit",
+    "mixed": "Fractionné"
   },
   "openSession": {
     "cardTitle": "Ouvrir ma caisse",

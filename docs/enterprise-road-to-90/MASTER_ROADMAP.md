@@ -24,7 +24,7 @@ Baseline : 56/100, barème historique sur dix axes, inchangé (voir `MATURITY_SC
 ## Vague C — Extensions
 R90-05 grossiste, R90-06 paiements fractionnés, R90-07 Mobile Money, R90-14 data marts, R90-15 IA (#406 livré : socle de résilience), R90-17 CRM, R90-21 Sahel Pro (#401, #402), R90-22 mobile (#405), R90-24 commercialisation.
 
-**Décisions du propriétaire requises avant développement :** modèle des paiements fractionnés, grille de prix en GNF, contrats avec les opérateurs Mobile Money, contrat d'API de la DSIG AI Gateway, règles SYSCOHADA.
+**Décisions du propriétaire requises avant développement :** grille de prix en GNF, contrats avec les opérateurs Mobile Money, contrat d'API de la DSIG AI Gateway, règles SYSCOHADA.
 
 ## Vague D — Consolidation
 R90-03 après R90-02 ; R90-16 après les données qualifiées ; R90-20 sur une baseline intégrée et une cible autorisée ; R90-23 après validation comptable ; R90-25 en dernier.
@@ -33,3 +33,5 @@ R90-03 après R90-02 ; R90-16 après les données qualifiées ; R90-20 sur une b
 - **80/100** : P0 levés (sécurité #404 fusionnée et appliquée en production, restauration exercée, schéma servi comparé au dépôt), CI verte sur la baseline cumulée, transferts / retours / crédit qualifiés sur la base de recette.
 - **85/100** : inventaires et coût moyen qualifiés, e2e offline réel, campagne de performance mesurée, 2 appareils qualifiés.
 - **90/100** : Mobile Money en sandbox opérateur, grille commerciale unique publiée, SYSCOHADA validé, exploitation (alertes, RPO/RTO) démontrée.
+
+Modèle des paiements fractionnés décidé le 17/12/2026 (« standard caisse », sans crédit) : R90-06 livré, voir `PAYMENT_QUALIFICATION.md`.
