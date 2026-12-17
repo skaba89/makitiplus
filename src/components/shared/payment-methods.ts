@@ -43,13 +43,19 @@ export const PAYMENT_METHODS: Record<PaymentMethodKey, PaymentMethodVisual> = {
 };
 
 /**
- * Logos officiels des opérateurs. Vide par défaut : MakitiPlus ne redessine
- * aucune marque. Pour activer un logo, déposer le fichier fourni par le kit
- * marchand de l'opérateur dans public/payment-logos/ et le déclarer ici, ex. :
- *   orange_money: "/payment-logos/orange_money.svg",
- * Le monogramme coloré reste l'affichage de repli.
+ * Logos officiels des opérateurs, servis depuis public/payment-logos/ (aucune
+ * ressource externe : CSP). MakitiPlus ne redessine aucune marque : ce sont
+ * les logos des opérateurs, mis au format carré 128 px. Sources et licences :
+ * public/payment-logos/SOURCES.md. Le monogramme coloré reste l'affichage de
+ * repli pour un moyen sans logo.
  */
-export const PAYMENT_LOGOS: Partial<Record<PaymentMethodKey, string>> = {};
+export const PAYMENT_LOGOS: Partial<Record<PaymentMethodKey, string>> = {
+  orange_money: "/payment-logos/orange_money.png",
+  mtn_money: "/payment-logos/mtn_money.png",
+  wave: "/payment-logos/wave.png",
+  moov_money: "/payment-logos/moov_money.png",
+  mpesa: "/payment-logos/mpesa.png",
+};
 
 export function isPaymentMethodKey(value: string): value is PaymentMethodKey {
   return value in PAYMENT_METHODS;
