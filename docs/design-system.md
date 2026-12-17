@@ -176,3 +176,9 @@ monogramme coloré (OM, MTN, W…) est affiché, toujours avec le libellé.
 - **Règle** : un bouton qui n'affiche qu'une icône à certaines largeurs doit porter un `aria-label`. Les icônes décoratives sont en `aria-hidden="true"`.
 - **Traductions** : espaces de noms `kpis` (cartes KPI détaillées, produits, vendeurs, périodes) et `onboarding`. Le texte riche passe par `<Trans>`, jamais par du HTML injecté. Les nombres et dates suivent la langue active.
 - **Performance** : `manualChunks` est une fonction. Les petits utilitaires partagés (`clsx`, `tailwind-merge`, `class-variance-authority`) ont leur groupe `utils`, et les assistants internes de Vite vont avec le cœur React. La page d'accueil ne précharge plus `charts` (≈ 410 ko) ni `pdf` (≈ 390 ko).
+
+## Icône d'application
+
+Les icônes PWA (`public/icon-*.png`, `icon-*-maskable.png`, `apple-touch-icon.png`, `favicon.ico`) reprennent le tracé de `BrandMark` : M blanc sur émeraude (`--primary` clair, 161 94% 24%) et pastille terracotta (`--highlight`, 22 75% 40%). Les versions « any » ont des coins arrondis et un fond transparent. Les versions maskable et Apple sont pleine page, avec une marge de zone sûre. Pour régénérer après un changement de `BrandMark`, il faut rendre le même SVG aux tailles du manifeste. Le test `appIconSahel.test.ts` vérifie les dimensions.
+
+Les icônes natives Android/iOS (Capacitor, dossiers `android/` et `ios/`) ne sont pas encore remplacées.
