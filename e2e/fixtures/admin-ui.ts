@@ -10,7 +10,10 @@ export async function openAdminPage(
   path: string,
   demo = false,
   products: Record<string, unknown>[] = [],
-  options: { failFirstProductRequests?: number; failFirstProductListRequests?: number; failFirstReportsStatsRequests?: number; onProductResponse?: (response: { method: string; url: string; status: number; rowCount?: number }) => void } = {},
+  options: {
+    /** Per-test REST answers, checked first. Return undefined to fall through to the defaults. */
+    rest?: (call: { name: string; method: string; url: URL; body: unknown }) => unknown | undefined;
+    failFirstProductRequests?: number; failFirstProductListRequests?: number; failFirstReportsStatsRequests?: number; onProductResponse?: (response: { method: string; url: string; status: number; rowCount?: number }) => void } = {},
 ) {
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -31,6 +34,16 @@ export async function openAdminPage(
     const name = new URL(request.url()).pathname.split("/").at(-1);
     const single = request.headers().accept?.includes("vnd.pgrst.object");
     let json: unknown = single ? null : [];
+    if (options.rest) {
+      const raw = request.postData();
+      let body: unknown = raw;
+      try { body = raw ? JSON.parse(raw) : null; } catch { /* non-JSON body */ }
+      const custom = options.rest({ name: name ?? "", method: request.method(), url: new URL(request.url()), body });
+      if (custom !== undefined) {
+        await route.fulfill({ json: custom, headers: { "content-range": Array.isArray(custom) ? `0-${Math.max(custom.length - 1, 0)}/${custom.length}` : "*/1" } });
+        return;
+      }
+    }
     if (name === "get_reports_stats" && failedReportsStatsRequests < (options.failFirstReportsStatsRequests ?? 0)) {
       failedReportsStatsRequests += 1;
       await route.fulfill({ status: 503, json: { message: "Synthetic temporary reports outage" } });

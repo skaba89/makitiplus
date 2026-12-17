@@ -86,6 +86,7 @@ const Unsubscribe = lazyWithRecovery(() => import("./pages/Unsubscribe"));
 const PurchaseOrders = lazyWithRecovery(() => import("./pages/PurchaseOrders"));
 const CashClosing = lazyWithRecovery(() => import("./pages/CashClosing"));
 const Returns = lazyWithRecovery(() => import("./pages/Returns"));
+const StockTransfers = lazyWithRecovery(() => import("./pages/StockTransfers"));
 const AIAssistant = lazyWithRecovery(() => import("./pages/AIAssistant"));
 const CommercialAlerts = lazyWithRecovery(() => import("./pages/CommercialAlerts"));
 const OrganizationManagement = lazyWithRecovery(() => import("./pages/OrganizationManagement"));
@@ -510,6 +511,14 @@ const App = () => {
               element={
                 <ProtectedRoute allowedRoles={CASH_CLOSING_ACCESS_ROLES}>
                   <SafePage><CashClosing /></SafePage>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/transfers"
+              element={
+                <ProtectedRoute allowedRoles={MANAGEMENT_ROLES}>
+                  <SafePage><StockTransfers /></SafePage>
                 </ProtectedRoute>
               }
             />
