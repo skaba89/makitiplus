@@ -1188,6 +1188,7 @@ try {
   // functions owned by the migration role (extensions excluded), user_activity_logs INSERT
   // scoped to the caller's organization. No data change; idempotent.
   next.push(['20261217100000_r90_security_hardening.sql','07fd88dd2a6de7dcfaa7fe523fb98738f6a3d3538174dddae3f6816ad04367af']);
+  next.push(['20261218100000_r90_inventory_counts.sql','2960d2aa18f423029d24087021e3b1f323cfc9f246f0398fadf42fe422c2ba64']);
   // Match SQL filename order while retaining every reviewed SHA-256 pin.
   next.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');

@@ -87,6 +87,7 @@ const PurchaseOrders = lazyWithRecovery(() => import("./pages/PurchaseOrders"));
 const CashClosing = lazyWithRecovery(() => import("./pages/CashClosing"));
 const Returns = lazyWithRecovery(() => import("./pages/Returns"));
 const StockTransfers = lazyWithRecovery(() => import("./pages/StockTransfers"));
+const InventoryCounts = lazyWithRecovery(() => import("./pages/InventoryCounts"));
 const AIAssistant = lazyWithRecovery(() => import("./pages/AIAssistant"));
 const CommercialAlerts = lazyWithRecovery(() => import("./pages/CommercialAlerts"));
 const OrganizationManagement = lazyWithRecovery(() => import("./pages/OrganizationManagement"));
@@ -519,6 +520,14 @@ const App = () => {
               element={
                 <ProtectedRoute allowedRoles={MANAGEMENT_ROLES}>
                   <SafePage><StockTransfers /></SafePage>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/inventory-counts"
+              element={
+                <ProtectedRoute allowedRoles={MANAGEMENT_ROLES}>
+                  <SafePage><InventoryCounts /></SafePage>
                 </ProtectedRoute>
               }
             />

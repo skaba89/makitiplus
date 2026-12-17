@@ -30,6 +30,7 @@ import {
   Package as PackageIcon,
   RotateCcw,
   ArrowLeftRight,
+  ClipboardList,
   CreditCard,
   Sparkles,
   BarChart3 as AnalyticsIcon,
@@ -95,6 +96,12 @@ const moreNavItems: BottomNavItem[] = [
     name: "Transferts",
     href: "/dashboard/transfers",
     icon: ArrowLeftRight,
+    roles: MANAGEMENT_ROLES,
+  },
+  {
+    name: "Inventaires",
+    href: "/dashboard/inventory-counts",
+    icon: ClipboardList,
     roles: MANAGEMENT_ROLES,
   },
   {
