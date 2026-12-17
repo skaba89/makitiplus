@@ -14,7 +14,7 @@ const PUBLIC_PAGES = [
 const APP_PAGES = [
   "/dashboard", "/dashboard/pos", "/dashboard/products", "/dashboard/categories", "/dashboard/customers",
   "/dashboard/reminders", "/dashboard/suppliers", "/dashboard/purchase-orders", "/dashboard/expenses",
-  "/dashboard/cash-closing", "/dashboard/returns", "/dashboard/reports", "/dashboard/seller-activity",
+  "/dashboard/cash-closing", "/dashboard/returns", "/dashboard/transfers", "/dashboard/reports", "/dashboard/seller-activity",
   "/dashboard/commercial-alerts", "/dashboard/store-comparison", "/dashboard/stores", "/dashboard/users",
   "/dashboard/settings", "/dashboard/billing", "/dashboard/offline-sales", "/dashboard/offline-supervision",
   "/dashboard/sync-conflicts", "/dashboard/ai-assistant", "/diagnostic", "/diagnostic-stores", "/onboarding",

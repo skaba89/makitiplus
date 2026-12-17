@@ -29,6 +29,7 @@ import {
   GitMerge,
   Package as PackageIcon,
   RotateCcw,
+  ArrowLeftRight,
   CreditCard,
   Sparkles,
   BarChart3 as AnalyticsIcon,
@@ -88,6 +89,12 @@ const moreNavItems: BottomNavItem[] = [
     name: "Fournisseurs",
     href: "/dashboard/suppliers",
     icon: Truck,
+    roles: MANAGEMENT_ROLES,
+  },
+  {
+    name: "Transferts",
+    href: "/dashboard/transfers",
+    icon: ArrowLeftRight,
     roles: MANAGEMENT_ROLES,
   },
   {
