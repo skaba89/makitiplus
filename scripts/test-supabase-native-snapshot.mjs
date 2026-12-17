@@ -1184,6 +1184,10 @@ try {
   ];
   // G13 (#364): credit ceiling, due date, and partial-payment allocation. No transaction wrapper.
   next.push(['20261212130000_g13_credit_schedules.sql','00908f55184174cc26f62ecdc713e42721c25fd46485d791b14650bf72751665']);
+  // R90-18 (#404): REVOKE on three legacy RPCs, search_path pinned on SECURITY DEFINER
+  // functions owned by the migration role (extensions excluded), user_activity_logs INSERT
+  // scoped to the caller's organization. No data change; idempotent.
+  next.push(['20261217100000_r90_security_hardening.sql','07fd88dd2a6de7dcfaa7fe523fb98738f6a3d3538174dddae3f6816ad04367af']);
   // Match SQL filename order while retaining every reviewed SHA-256 pin.
   next.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');
