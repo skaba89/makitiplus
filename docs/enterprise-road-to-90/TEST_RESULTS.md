@@ -1,0 +1,38 @@
+# Résultats de tests — Phase 8 (17/12/2026)
+
+Tous les chiffres ci-dessous ont été mesurés pendant la session. Rien n'est extrapolé. Poste local : Windows 11, Node 20.19.6, clone LF avec `npm ci`.
+
+## Unitaires (Vitest 4)
+| Branche | Réussis | Échoués | Ignorés | Remarque |
+|---|---|---|---|---|
+| `main` @ bf22e0b, clone CRLF | 3792 | 4 | 0 | échecs dus à l'environnement Windows (voir AUDIT_INITIAL) |
+| #403 `r90/01-ci-baseline`, clone LF | 3796 | 0 | 0 | 4 exécutions sur 5 ; 1 exécution à 3795/3796 (test intermittent non identifié) |
+| #404 `r90/18-security-hardening` | 3802 | 1 | 0 | l'échec est `noSecretsContract` (séparateur Windows), corrigé par #403 |
+| #405 `r90/22-native-camera` | 63/63 (fichiers ciblés) | 0 | 0 | |
+| #406 `r90/15-ai-resilience` | 29/29 (IA) | 0 | 0 | |
+| #407 `r90/11-transfers-screen` | 3829 | 1 | 0 | même échec Windows corrigé par #403 |
+
+## PostgreSQL réel (rejeu des 178 migrations, PostgreSQL 16 + pg_cron)
+| Sonde | Résultat |
+|---|---|
+| Rejeu des migrations (liste des échecs historiques connus inchangée) | `unexpected: []` |
+| Crédit, concurrence crédit, intégrité stock/crédit, concurrence caisse, commandes fournisseur, supervision de la file hors ligne | OK |
+| RLS lots 1 à 3 (19 tables, deux organisations) | OK |
+| **Sécurité R90-18** (#404) : RPC révoquées, `search_path`, `decrement_stock` inter-tenant → 42501, journal d'activité forgé → 42501 | **OK** |
+| Code de sortie du harnais | **0** |
+
+## Playwright (build local, Supabase intercepté)
+| Spec | Chromium | Mobile Chrome |
+|---|---|---|
+| `stock-transfers.spec.ts` (#407) | ✅ | ✅ |
+| `all-pages-smoke.spec.ts`, 34 pages dont `/dashboard/transfers` | ✅ | ✅ |
+
+Exclusions connues : `pilot-critical` 1–2, `staging-real-flow`, `seller-activity` et `offline-supervision` ont besoin d'identifiants de recette. Ils ne sont pas exécutés localement et tournent en CI avec les secrets.
+
+## CI GitHub
+Voir `PR_TRACKING.md` pour l'état des checks par SHA.
+
+## Non exécuté
+- `npm run check:production`, `check:staging`, `check:national-readiness` : leurs volets e2e réels exigent les secrets de recette.
+- Tests sur appareils (Android, iOS, douchette, imprimante) : aucun appareil disponible.
+- Campagne de charge : aucune cible de recette autorisée.
