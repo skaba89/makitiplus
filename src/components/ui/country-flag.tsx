@@ -7,7 +7,9 @@ interface CountryFlagProps {
 }
 
 /**
- * Renders a country flag as an inline SVG image using flagcdn.com.
+ * Renders a country flag from the self-hosted set in `public/flags/`
+ * (40px-wide PNGs, see public/flags/SOURCES.md). Served by the app itself,
+ * so flags stay visible offline and on networks that block third-party hosts.
  * Replaces emoji flags for consistent cross-platform rendering.
  */
 export const CountryFlag = ({ countryCode, className, size = "md" }: CountryFlagProps) => {
@@ -22,7 +24,7 @@ export const CountryFlag = ({ countryCode, className, size = "md" }: CountryFlag
 
   return (
     <img
-      src={`https://flagcdn.com/w${w}/${code}.png`}
+      src={`/flags/${code}.png`}
       alt={`Drapeau ${countryCode}`}
       width={w}
       height={h}
