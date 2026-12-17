@@ -1,0 +1,18 @@
+# Le dépôt est en LF. Plusieurs tests de contrat lisent le source et y
+# cherchent des fragments multi-lignes ("\n"). Sans cette règle, un clone
+# Windows avec core.autocrlf=true reçoit du CRLF et ces tests échouent
+# alors que le code est identique.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary
+*.xlsx binary
+*.lockb binary
+*.jar binary
+*.keystore binary
+
+# Scripts Windows : CRLF obligatoire.
+*.bat text eol=crlf
+*.cmd text eol=crlf
