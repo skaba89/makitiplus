@@ -92,18 +92,37 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Update password
+    // Claim the token atomically BEFORE touching the password: only the request
+    // that flips used_at from NULL wins, so two concurrent redemptions can no
+    // longer both set a password.
+    const { data: claimed, error: claimErr } = await adminClient
+      .from('password_reset_tokens')
+      .update({ used_at: new Date().toISOString() })
+      .eq('id', tokenRow.id)
+      .is('used_at', null)
+      .select('id');
+    if (claimErr) throw claimErr;
+    if (!claimed || claimed.length === 0) {
+      return rateLimiter.addHeaders(
+        new Response(JSON.stringify({ error: 'Lien déjà utilisé' }), {
+          status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        }),
+        rlResult,
+      );
+    }
+
+    // Update password; on failure release the claim so the link stays usable.
     const { error: updateErr } = await adminClient.auth.admin.updateUserById(
       tokenRow.user_id,
       { password: newPassword }
     );
-    if (updateErr) throw updateErr;
-
-    // Mark token used
-    await adminClient
-      .from('password_reset_tokens')
-      .update({ used_at: new Date().toISOString() })
-      .eq('id', tokenRow.id);
+    if (updateErr) {
+      await adminClient
+        .from('password_reset_tokens')
+        .update({ used_at: null })
+        .eq('id', tokenRow.id);
+      throw updateErr;
+    }
 
     // Force re-login on all sessions
     await adminClient.auth.admin.signOut(tokenRow.user_id, 'global').catch(() => {});

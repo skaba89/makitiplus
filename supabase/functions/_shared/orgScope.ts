@@ -2,6 +2,7 @@
 // Returns context with adminClient + actorProfile (incl. organization_id).
 
 import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.93.3';
+import { resolveAdminScope } from './adminScope.ts';
 
 export interface AdminCtxOk {
   ok: true;
@@ -59,31 +60,35 @@ export async function requireAdminContext(req: Request): Promise<AdminCtxOk | Ad
 
   const adminClient = createClient(supabaseUrl, serviceKey);
 
-  const { data: roleData } = await adminClient
+  // Read every admin-level row: maybeSingle() errors (and yields null) when a
+  // user holds both 'admin' and 'super_admin', which used to fall through to
+  // the owner branch below.
+  const { data: roleRows, error: roleError } = await adminClient
     .from('user_roles').select('role')
-    .eq('user_id', user.id).in('role', ['admin', 'super_admin']).maybeSingle();
+    .eq('user_id', user.id).in('role', ['admin', 'super_admin']);
+  if (roleError) return { ok: false, error: 'Rôle introuvable', status: 500 };
 
-  // Si pas de rôle admin/super_admin dans user_roles, vérifier si l'utilisateur
-  // possède une organisation (propriétaire d'org = super_admin implicite)
-  let isSuperAdmin = roleData?.role === 'super_admin';
-  let effectiveRole = roleData?.role;
-
-  if (!roleData) {
+  const roles = (roleRows ?? []).map((r: { role: string }) => r.role);
+  let ownedOrgId: string | null = null;
+  if (roles.length === 0) {
     const { data: ownedOrg } = await adminClient
       .from('organizations')
       .select('id')
       .eq('owner_user_id', user.id)
       .limit(1)
       .maybeSingle();
-
-    if (ownedOrg) {
-      // L'utilisateur possède une organisation → il est super_admin
-      isSuperAdmin = true;
-      effectiveRole = 'super_admin';
-    } else {
-      return { ok: false, error: 'Forbidden: admin or super_admin only', status: 403 };
-    }
+    ownedOrgId = ownedOrg?.id ?? null;
   }
+
+  // super_admin = platform operator (sees every organization). Only an explicit
+  // user_roles row grants it — never organization ownership (see adminScope.ts).
+  const scope = resolveAdminScope(roles, ownedOrgId);
+  if (scope.kind === 'forbidden') {
+    return { ok: false, error: 'Forbidden: admin or super_admin only', status: 403 };
+  }
+  const isSuperAdmin = scope.kind === 'platform';
+  if (scope.kind === 'owned_organization') ownedOrgId = scope.organizationId;
+  else ownedOrgId = null;
 
   const { data: actorProfile } = await adminClient
     .from('profiles')
@@ -95,6 +100,9 @@ export async function requireAdminContext(req: Request): Promise<AdminCtxOk | Ad
   }
   if (actorProfile.is_active === false) {
     return { ok: false, error: 'Compte admin désactivé', status: 403 };
+  }
+  if (ownedOrgId && actorProfile.organization_id !== ownedOrgId) {
+    return { ok: false, error: 'Profil hors de votre organisation', status: 403 };
   }
   if (!actorProfile.organization_id && !isSuperAdmin) {
     return { ok: false, error: 'Admin sans boutique associée', status: 403 };

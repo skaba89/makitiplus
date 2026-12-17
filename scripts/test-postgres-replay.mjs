@@ -10,6 +10,7 @@ import { testOfflineQueueSupervisionReal } from './test-offline-queue-supervisio
 import { testRlsMultiTableReal } from './test-rls-multi-table-real.mjs';
 import { testRlsBatch2Real } from './test-rls-batch2-real.mjs';
 import { testRlsBatch3Real } from './test-rls-batch3-real.mjs';
+import { testSecurityHardeningReal } from './test-security-hardening-real.mjs';
 import { repairNames, repairHistoricalMigration } from './postgres-replay-repairs.mjs';
 
 // Intentionally no DATABASE_URL, PGHOST, or production credentials accepted.
@@ -99,6 +100,7 @@ try {
     await testRlsMultiTableReal(client, openSession);
     await testRlsBatch2Real(client, openSession);
     await testRlsBatch3Real(client, openSession);
+    await testSecurityHardeningReal(client, openSession);
   }
 } finally {
   await client.end();
