@@ -43,8 +43,10 @@ function scan(pattern: RegExp, allowed: (line: string, file: string) => boolean)
     for (const file of walk(abs)) {
       const lines = fs.readFileSync(file, "utf8").split("\n");
       lines.forEach((line, i) => {
-        if (pattern.test(line) && !allowed(line, path.relative(process.cwd(), file)))
-          hits.push({ file: path.relative(process.cwd(), file), line: i + 1, text: line.trim().slice(0, 90) });
+        // POSIX separators so the allow-lists match on Windows too.
+        const rel = path.relative(process.cwd(), file).split(path.sep).join("/");
+        if (pattern.test(line) && !allowed(line, rel))
+          hits.push({ file: rel, line: i + 1, text: line.trim().slice(0, 90) });
       });
     }
   }
