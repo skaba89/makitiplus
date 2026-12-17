@@ -3,6 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 const sql = fs.readFileSync(path.join(process.cwd(), "supabase/migrations/20261212020000_sale_returns_refunds.sql"), "utf8");
+const creditFix = fs.readFileSync(
+  path.join(process.cwd(), "supabase/migrations/20261220100000_r90_credit_sale_return_customer.sql"),
+  "utf8",
+);
 const page = fs.readFileSync(path.join(process.cwd(), "src/pages/Returns.tsx"), "utf8");
 
 describe("sale return server contract", () => {
@@ -50,5 +54,14 @@ describe("sale return server contract", () => {
     expect(page).toContain('supabase.rpc("find_sale_for_return"');
     expect(page).toContain("sale_item_id: line.saleItemId");
     expect(page).not.toContain("refund_minor:");
+  });
+
+  it("finds the customer of a credit sale in the credit ledger (R90-08)", () => {
+    expect(creditFix).toContain("CREATE OR REPLACE FUNCTION public.create_sale_return(");
+    expect(creditFix).toMatch(/FROM public\.customer_credits cc\s+WHERE cc\.sale_id = v_sale\.id AND cc\.organization_id = v_org AND cc\.type = 'credit'/);
+    expect(creditFix).toContain("count(DISTINCT cc.customer_id) = 1");
+    expect(creditFix).toContain("Client requis pour un remboursement de crédit");
+    expect(creditFix).toContain("REVOKE ALL ON FUNCTION public.create_sale_return(uuid, uuid, jsonb) FROM PUBLIC, anon;");
+    expect(creditFix).not.toMatch(/\b(UPDATE|INSERT\s+INTO)\s+public\.sales\b/i);
   });
 });

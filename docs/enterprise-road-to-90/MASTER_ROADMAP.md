@@ -15,7 +15,7 @@ Baseline : 56/100, barème historique sur dix axes, inchangé (voir `MATURITY_SC
 |---|---|---|
 | R90-11 Transferts | #407 : écran complet et e2e | qualification sur la base de recette |
 | R90-04 Inventaires | — | migration `inventory_sessions` / `inventory_counts` et RPC transactionnelles (ouvrir, compter, valider, annuler), avec sonde réelle de concurrence vente/inventaire |
-| R90-08 Retours | — | sonde PostgreSQL réelle de `create_sale_return` (double demande, partiel, stock, caisse) |
+| R90-08 Retours | sonde PostgreSQL réelle ; correctif : les retours de ventes à crédit étaient refusés | appliquer la migration `20261220100000` ; règle de remboursement des ventes fractionnées (R3) |
 | R90-09 Crédit | — | sonde réelle de `allocate_credit_payment` et du plafond |
 | R90-10 Achats | — | factures et avoirs fournisseur (modèle à valider) |
 | R90-12 Offline | — | e2e d'une vente hors ligne rejouée avec le service worker actif ; garde de changement de boutique dans la file |
