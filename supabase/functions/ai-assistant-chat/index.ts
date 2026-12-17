@@ -13,12 +13,15 @@
 
 import { getCorsHeaders, corsOptionsResponse } from '../_shared/cors.ts';
 import { createRateLimiter } from '../_shared/rateLimiter.ts';
+import { normalizeAssistantReply, sanitizeHistory } from '../_shared/chatSafety.ts';
 
 // LLM calls cost money per request — tighter budget than send-whatsapp.
 const limiter = createRateLimiter('ai-assistant-chat', { maxRequests: 20, windowMs: 5 * 60_000 });
 
 const GROQ_MODEL = 'llama-3.3-70b-versatile';
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+// The edge runtime would otherwise wait on a hung provider until its own limit.
+const GROQ_TIMEOUT_MS = 20_000;
 
 interface ChatRequestMessage {
   role: 'user' | 'assistant';
@@ -99,7 +102,8 @@ Deno.serve(async (req) => {
     if (message.length > 2000) {
       return new Response(JSON.stringify({ error: 'Message trop long (2000 caractères max)' }), { status: 400, headers: jsonHeaders });
     }
-    const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
+    // Only user/assistant string turns survive: no client-injected 'system' role.
+    const history = sanitizeHistory(body.history);
 
     // ── Business context — real data, scoped by RLS via the user's own JWT ──
     const [profileRes, dashboardRes, productRes, expenseRes] = await Promise.all([
@@ -138,49 +142,49 @@ ${contextLines || "Aucune donnée disponible pour le moment."}
 Réponds STRICTEMENT au format JSON suivant, sans texte hors JSON :
 {"content": "ta réponse en markdown (gras avec **), 3-5 paragraphes maximum", "suggestions": ["question de suivi courte 1", "question de suivi courte 2", "question de suivi courte 3"]}`;
 
-    const groqResponse = await fetch(GROQ_API_URL, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${groqKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: GROQ_MODEL,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          ...history,
-          { role: 'user', content: message },
-        ],
-        response_format: { type: 'json_object' },
-        temperature: 0.4,
-        max_tokens: 800,
-      }),
-    });
+    let groqResponse: Response;
+    try {
+      groqResponse = await fetch(GROQ_API_URL, {
+        signal: AbortSignal.timeout(GROQ_TIMEOUT_MS),
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${groqKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: GROQ_MODEL,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            ...history,
+            { role: 'user', content: message },
+          ],
+          response_format: { type: 'json_object' },
+          temperature: 0.4,
+          max_tokens: 800,
+        }),
+      });
+    } catch (err) {
+      const timedOut = (err as Error).name === 'TimeoutError' || (err as Error).name === 'AbortError';
+      console.error('[ai-assistant-chat] Groq request failed:', timedOut ? 'timeout' : (err as Error).name);
+      return new Response(
+        JSON.stringify({ error: timedOut ? "L'assistant IA met trop de temps à répondre. Réessayez dans un instant." : "L'assistant IA n'a pas pu répondre. Réessayez dans un instant." }),
+        { status: timedOut ? 504 : 502, headers: jsonHeaders },
+      );
+    }
 
     if (!groqResponse.ok) {
-      const errText = await groqResponse.text().catch(() => '');
-      console.error('[ai-assistant-chat] Groq API error:', groqResponse.status, errText.slice(0, 500));
+      // Status only: the provider body can echo the user's message or business data.
+      await groqResponse.body?.cancel().catch(() => {});
+      console.error('[ai-assistant-chat] Groq API error:', groqResponse.status);
       return new Response(JSON.stringify({ error: "L'assistant IA n'a pas pu répondre. Réessayez dans un instant." }), { status: 502, headers: jsonHeaders });
     }
 
     const groqData = await groqResponse.json();
     const rawContent: string = groqData.choices?.[0]?.message?.content ?? '';
 
-    let parsed: { content: string; suggestions?: string[] };
-    try {
-      parsed = JSON.parse(rawContent);
-    } catch {
-      // Fallback: model didn't honor JSON mode — surface the raw text rather than fail the request.
-      parsed = { content: rawContent || "Désolé, je n'ai pas pu formuler de réponse. Réessayez.", suggestions: [] };
-    }
+    const reply = normalizeAssistantReply(rawContent);
 
-    return new Response(
-      JSON.stringify({
-        content: parsed.content,
-        suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions.slice(0, 4) : [],
-      }),
-      { status: 200, headers: jsonHeaders },
-    );
+    return new Response(JSON.stringify(reply), { status: 200, headers: jsonHeaders });
   } catch (err) {
     console.error('[ai-assistant-chat] Unexpected error:', (err as Error).message);
     return new Response(JSON.stringify({ error: 'Erreur interne du serveur' }), { status: 500, headers: jsonHeaders });
