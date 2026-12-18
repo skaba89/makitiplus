@@ -43,4 +43,18 @@ describe("G13 credit schedule server contract", () => {
     expect(sql).toContain("SET search_path = public");
     expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.set_credit_due_date(uuid, date) TO authenticated");
   });
+
+  it("imputes a credit-sale refund on the returned sale line first (R90-09)", () => {
+    const fix = fs.readFileSync(
+      path.join(process.cwd(), "supabase/migrations/20261220110000_r90_credit_refund_allocation.sql"),
+      "utf8",
+    );
+    expect(fix).toContain("CREATE OR REPLACE FUNCTION public.allocate_credit_payment()");
+    expect(fix).toContain("NEW.type NOT IN ('payment', 'refund')");
+    expect(fix).toContain("CASE WHEN NEW.type = 'refund' AND sale_id IS NOT DISTINCT FROM NEW.sale_id THEN 0 ELSE 1 END");
+    expect(fix).toContain("due_date NULLS LAST, created_at, id");
+    expect(fix).toContain("SET search_path = public");
+    expect(fix).toContain("REVOKE ALL ON FUNCTION public.allocate_credit_payment() FROM PUBLIC;");
+    expect(fix).not.toMatch(/\bUPDATE\s+public\.customers\b/i);
+  });
 });
