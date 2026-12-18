@@ -14,4 +14,5 @@
 | R1 | Test Vitest intermittent (1 sur 5) | CI instable | technique | identification (R90-01) |
 | R2 | Node 22 sur Render (#403) | changement de l'environnement de build | technique | CI #403 verte avant fusion |
 | R3 | Retour d'une vente fractionnée remboursé en espèces | écart de caisse non expliqué | métier | règle de remboursement à décider (moyen par moyen, ou espèces déduites de la caisse). Comportement actuel mesuré : règlement `tender`, non déduit des espèces attendues |
+| R5 | 111 fonctions `SECURITY DEFINER` exécutables par `anon` (droits par défaut, mesuré sur le rejeu) | surface d'attaque ; la garde repose sur le corps (« Non authentifié » vérifié sur les RPC crédit) | sécurité | inventaire des fonctions publiques légitimes (vitrine) puis révocation ciblée |
 | R4 | Retour d'une vente à crédit déjà partiellement payée | refus si le remboursement dépasse la dette restante (22023) | métier | règle à décider : rendre la part déjà payée en espèces, ou la garder en avoir |

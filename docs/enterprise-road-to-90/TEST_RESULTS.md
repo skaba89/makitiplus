@@ -47,6 +47,18 @@ Exclusions connues : `pilot-critical` 1–2, `staging-real-flow`, `seller-activi
 | Vitest (234 fichiers) | 3 933/3 933 |
 | typecheck, lint CI (0 erreur, 10 avertissements comme main), build | OK |
 
+## R90-09 crédit (branche `r90/09-credit-probe`, 18/12/2026)
+| Vérification | Résultat mesuré |
+|---|---|
+| Sans correctif : retour d'une vente à crédit de 1 000, solde 1 100 → 100 | **reste dû affiché 1 100** : la ligne de la vente retournée gardait `open_amount` 1 000 |
+| Rejeu PostgreSQL 16 + pg_cron avec `20261220110000`, toutes sondes, puis exercice de restauration MKP-005 | OK (restauration 18 s) |
+| Sonde `test-credit-schedules-real.mjs` : échéance = date de vente + 30 j, plafond 2 500 (vente refusée 23514, rien écrit, stock inchangé), paiement 1 500 imputé échéance d'abord, surpaiement refusé, deux paiements concurrents (un passe, l'autre attend puis refus), date d'échéance (admin OK, comptable 42501, autre organisation introuvable), retour à crédit imputé sur sa propre ligne, somme des restes dus = solde | OK |
+| Appel anonyme de `process_credit_payment` / `set_credit_due_date` | refusé par le corps (« Non authentifié ») ; droit `EXECUTE` encore présent (risque R5) |
+| Vitest (234 fichiers) | 3 936/3 936 |
+| typecheck, lint CI (0 erreur, 10 avertissements), build | OK |
+
+Contrôle avant d'appliquer `20261220110000` en production (lecture seule) : `SELECT count(*) FROM customer_credits WHERE type = 'refund';` — si le résultat n'est pas 0, ces remboursements antérieurs ne sont pas réimputés ; les signaler avant de continuer.
+
 ## CI GitHub
 Voir `PR_TRACKING.md` pour l'état des checks par SHA.
 
