@@ -23,9 +23,29 @@
 -- « Activité » = toute ligne, dans n'importe quelle table, qui référence le
 -- magasin par clé étrangère, hors configuration (paramètres, rôles et limites
 -- du personnel, PIN vendeurs, configuration WhatsApp, magasin courant des
--- profils). La détection lit le catalogue : une table ajoutée plus tard est
+-- profils), voir is_store_config_table. La détection lit le catalogue : une table ajoutée plus tard est
 -- prise en compte sans modifier cette fonction.
 -- Aucune donnée existante n'est modifiée par cette migration.
+
+-- Tables de configuration d'un magasin : elles ne constituent pas une
+-- activité et sont nettoyées quand un magasin vide est supprimé.
+CREATE OR REPLACE FUNCTION public.is_store_config_table(p_table regclass)
+RETURNS boolean
+LANGUAGE sql
+IMMUTABLE
+SET search_path = public
+AS $$
+  SELECT p_table::text IN (
+    'profiles', 'public.profiles',
+    'store_settings', 'public.store_settings',
+    'store_role_limits', 'public.store_role_limits',
+    'store_staff_roles', 'public.store_staff_roles',
+    'store_seller_pins', 'public.store_seller_pins',
+    'whatsapp_config', 'public.whatsapp_config'
+  );
+$$;
+
+REVOKE ALL ON FUNCTION public.is_store_config_table(regclass) FROM PUBLIC, anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.store_has_activity(p_store_id uuid)
 RETURNS boolean
@@ -46,16 +66,7 @@ BEGIN
       AND c.confrelid = 'public.stores'::regclass
       AND array_length(c.conkey, 1) = 1
       AND c.conrelid <> 'public.stores'::regclass
-      AND c.conrelid NOT IN (
-        'public.store_settings'::regclass,
-        'public.profiles'::regclass
-      )
-      AND c.conrelid::regclass::text NOT IN (
-        'store_role_limits', 'public.store_role_limits',
-        'store_staff_roles', 'public.store_staff_roles',
-        'store_seller_pins', 'public.store_seller_pins',
-        'whatsapp_config', 'public.whatsapp_config'
-      )
+      AND NOT public.is_store_config_table(c.conrelid)
   LOOP
     EXECUTE format('SELECT EXISTS (SELECT 1 FROM %s WHERE %I = $1)', v_ref.tbl, v_ref.col)
       INTO v_found USING p_store_id;
@@ -80,6 +91,7 @@ DECLARE
   v_other_active integer;
   v_action text;
   v_actor text;
+  v_ref record;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Non authentifié' USING ERRCODE = '42501';
@@ -119,19 +131,20 @@ BEGIN
     UPDATE public.stores SET is_active = false, updated_at = now() WHERE id = p_store_id;
   ELSE
     v_action := 'deleted';
-    DELETE FROM public.store_settings WHERE store_id = p_store_id;
-    IF to_regclass('public.store_role_limits') IS NOT NULL THEN
-      DELETE FROM public.store_role_limits WHERE store_id = p_store_id;
-    END IF;
-    IF to_regclass('public.store_staff_roles') IS NOT NULL THEN
-      DELETE FROM public.store_staff_roles WHERE store_id = p_store_id;
-    END IF;
-    IF to_regclass('public.store_seller_pins') IS NOT NULL THEN
-      DELETE FROM public.store_seller_pins WHERE store_id = p_store_id;
-    END IF;
-    IF to_regclass('public.whatsapp_config') IS NOT NULL THEN
-      DELETE FROM public.whatsapp_config WHERE store_id = p_store_id;
-    END IF;
+    -- Configuration rattachée au magasin par clé étrangère (colonne lue dans
+    -- le catalogue) ; les profils sont traités à part, ci-dessous.
+    FOR v_ref IN
+      SELECT c.conrelid::regclass AS tbl, a.attname AS col
+      FROM pg_constraint c
+      JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
+      WHERE c.contype = 'f'
+        AND c.confrelid = 'public.stores'::regclass
+        AND array_length(c.conkey, 1) = 1
+        AND public.is_store_config_table(c.conrelid)
+        AND c.conrelid <> 'public.profiles'::regclass
+    LOOP
+      EXECUTE format('DELETE FROM %s WHERE %I = $1', v_ref.tbl, v_ref.col) USING p_store_id;
+    END LOOP;
   END IF;
 
   -- Les profils qui travaillaient dans ce magasin reviennent au choix par défaut.

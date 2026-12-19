@@ -18,6 +18,9 @@ describe("store removal contract (delete if empty, archive otherwise)", () => {
   it("detects activity from the catalog, so future tables count too", () => {
     expect(sql).toContain("c.confrelid = 'public.stores'::regclass");
     expect(sql).toContain("REVOKE ALL ON FUNCTION public.store_has_activity(uuid) FROM PUBLIC, anon, authenticated;");
+    // Config cleanup reads the real FK column: store_settings has no store_id.
+    expect(sql).toContain("EXECUTE format('DELETE FROM %s WHERE %I = $1', v_ref.tbl, v_ref.col) USING p_store_id;");
+    expect(sql).not.toMatch(/DELETE FROM public\.store_settings WHERE store_id/);
   });
 
   it("is reserved to an organization admin or the super admin and keeps one active store", () => {
