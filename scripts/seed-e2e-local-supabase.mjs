@@ -52,17 +52,24 @@ try {
   const vendor = await user('vendeur');
 
   const org = randomUUID();
+  // Same sequencing as the repository fixtures: the onboarding trigger calls
+  // insert_default_categories, which requires the signed-in owner. Seed with
+  // it disabled inside one transaction, then create the main store below.
+  await db.query('BEGIN');
+  await db.query('ALTER TABLE public.organizations DISABLE TRIGGER trigger_auto_create_store_settings');
   await db.query(
     "INSERT INTO public.organizations (id, name, owner_user_id, subscription_plan) VALUES ($1,$2,$3,'enterprise')",
     [org, ORG_NAME, owner.id]);
+  await db.query('ALTER TABLE public.organizations ENABLE TRIGGER trigger_auto_create_store_settings');
+  await db.query('COMMIT');
   const { rows: [plan] } = await db.query(
     `SELECT id FROM public.plans ORDER BY (max_stores IS NULL) DESC, max_stores DESC NULLS FIRST, id LIMIT 1`);
   await db.query(
     `INSERT INTO public.subscriptions (organization_id, plan_id, status) VALUES ($1,$2,'active')
      ON CONFLICT (organization_id) DO UPDATE SET plan_id = EXCLUDED.plan_id, status = 'active'`, [org, plan.id]);
 
-  // The organization trigger creates the main store; add an annex for the
-  // multi-store scenarios.
+  // Main store (created here since the onboarding trigger was skipped) and an
+  // annex for the multi-store scenarios.
   let { rows: [hq] } = await db.query(
     'SELECT id FROM public.stores WHERE organization_id=$1 ORDER BY is_headquarters DESC, created_at, id LIMIT 1', [org]);
   if (!hq) {
