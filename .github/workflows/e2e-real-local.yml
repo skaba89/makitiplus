@@ -1,0 +1,76 @@
+name: E2E real backend (local Supabase)
+
+# Runs the Playwright specs that need a REAL backend (Auth, PostgREST, RLS,
+# RPC) against a disposable local Supabase stack started in this job. The
+# stack receives every committed migration (committed native replay), then a
+# test organization and four accounts generated for this run only. Nothing is
+# read from or written to a remote project: no production credentials are used.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e-real-local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.81.3
+      - name: Start a disposable local Supabase with every committed migration
+        env:
+          SUPABASE_TELEMETRY_DISABLED: 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          repo="$PWD"
+          stack_dir=$(mktemp -d "$RUNNER_TEMP/mkp-e2e-XXXXXXXX")
+          echo "STACK_DIR=$stack_dir" >> "$GITHUB_ENV"
+          cd "$stack_dir"
+          supabase init
+          mkdir -p supabase/migrations
+          cp "$repo/supabase/00000_initial_schema.sql" supabase/migrations/20260101000000_initial_snapshot.sql
+          if ! supabase start >start.log 2>&1; then
+            echo 'Local stack startup failed; logs withheld to protect ephemeral credentials' >&2
+            docker ps -a --format '{{.Names}} {{.Status}}'
+            exit 1
+          fi
+          supabase status -o json >local-status.json
+          node "$repo/scripts/test-supabase-native-snapshot.mjs" "$stack_dir/local-status.json" --ci-committed-replay
+      - name: Seed the test organization and accounts
+        run: node scripts/seed-e2e-local-supabase.mjs "$STACK_DIR/local-status.json"
+      - name: Install Playwright browsers
+        run: python3 scripts/install_playwright_chromium.py
+      - name: Real-backend E2E specs
+        run: >-
+          npx playwright test
+          e2e/pilot-critical.spec.ts e2e/post-deployment-audit.spec.ts e2e/staging-real-flow.spec.ts
+          e2e/products.spec.ts e2e/categories.spec.ts e2e/customers.spec.ts e2e/suppliers.spec.ts
+          e2e/expenses.spec.ts e2e/reports.spec.ts e2e/dashboard.spec.ts e2e/settings.spec.ts e2e/users.spec.ts
+          e2e/cash-closing.spec.ts e2e/seller-activity.spec.ts e2e/sales-store-scope.spec.ts
+          e2e/offline-supervision.spec.ts
+          --reporter=list
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-real-local-${{ github.sha }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Stop the local stack
+        if: always()
+        run: |
+          if [ -n "${STACK_DIR:-}" ]; then cd "$STACK_DIR" && supabase stop --no-backup >/dev/null 2>&1 || true; fi
