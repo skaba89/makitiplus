@@ -1193,6 +1193,7 @@ try {
   next.push(['20261219100100_r90_split_payments.sql','c120614928c4fa7700a2de3dcfbdaf6597986d7952c7aa95e1b379e4f74529c7']);
   next.push(['20261220100000_r90_credit_sale_return_customer.sql','447acb88b3dc4804fd9f2a255f94f166c1dbdd1b4f448a61b38240fc3e3d5ac4']);
   next.push(['20261220110000_r90_credit_refund_allocation.sql','4a0e15d36b78eea2c707c43ba2f093e50ec32bf3e8fbbd611c8d105c1fbb618c']);
+  next.push(['20261221100000_r90_store_delete_or_archive.sql','9058a0a90f3e910bdc7c3c6a06bb29194a4f5c32c152fbe737bbe63e55a43e47']);
   // Match SQL filename order while retaining every reviewed SHA-256 pin.
   next.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');

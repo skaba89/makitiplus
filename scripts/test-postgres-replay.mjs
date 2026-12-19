@@ -15,6 +15,7 @@ import { testInventoryCountsReal } from './test-inventory-counts-real.mjs';
 import { testSplitPaymentsReal } from './test-split-payments-real.mjs';
 import { testSaleReturnsReal } from './test-sale-returns-real.mjs';
 import { testCreditSchedulesReal } from './test-credit-schedules-real.mjs';
+import { testStoreRemovalReal } from './test-store-removal-real.mjs';
 import { repairNames, repairHistoricalMigration } from './postgres-replay-repairs.mjs';
 
 // Intentionally no DATABASE_URL, PGHOST, or production credentials accepted.
@@ -109,6 +110,7 @@ try {
     await testSplitPaymentsReal(client, openSession);
     await testSaleReturnsReal(client, openSession);
     await testCreditSchedulesReal(client, openSession);
+    await testStoreRemovalReal(client, openSession);
   }
 } finally {
   await client.end();

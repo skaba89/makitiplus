@@ -2592,6 +2592,7 @@ export type Database = {
         Args: { p_account_id: string; p_product_id: string; p_quantity: number }
         Returns: Json
       }
+      reactivate_store: { Args: { p_store_id: string }; Returns: Json }
       receive_purchase_order: {
         Args: { p_notes?: string; p_order_id: string; p_received_items: Json }
         Returns: undefined

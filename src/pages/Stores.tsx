@@ -60,6 +60,7 @@ import {
   MapPin,
   Coins,
   Trash2,
+  RotateCcw,
   UserPlus,
   Filter,
   ShoppingBag,
@@ -160,6 +161,43 @@ const CategoryIcon = ({ value, className }: { value: StoreCategory | null; class
   const Icon = config.icon;
   return <Icon className={className || `h-4 w-4 ${config.color}`} />;
 };
+
+
+/** Action d'un magasin dans la liste : retirer (supprimer ou archiver) un magasin actif, réactiver un magasin archivé. */
+function StoreRowAction({
+  storeName, active, sizeClass, busy, onRemove, onReactivate,
+}: {
+  storeName: string; active: boolean; sizeClass: string; busy: boolean;
+  onRemove: () => void; onReactivate: () => void;
+}) {
+  if (!active) {
+    return (
+      <Button
+        size="sm"
+        variant="ghost"
+        className={`${sizeClass} p-0 text-primary shrink-0`}
+        disabled={busy}
+        aria-label={`Réactiver ${storeName}`}
+        title="Réactiver"
+        onClick={onReactivate}
+      >
+        <RotateCcw className="h-3 w-3" />
+      </Button>
+    );
+  }
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      className={`${sizeClass} p-0 text-destructive shrink-0`}
+      aria-label={`Retirer ${storeName}`}
+      title="Supprimer ou archiver"
+      onClick={onRemove}
+    >
+      <Trash2 className="h-3 w-3" />
+    </Button>
+  );
+}
 
 const Stores = () => {
   const { userRole, profile } = useAuth();
@@ -519,6 +557,24 @@ const Stores = () => {
     }
   };
 
+  const [reactivatingId, setReactivatingId] = useState<string | null>(null);
+  const reactivateStore = async (storeId: string, storeName: string) => {
+    if (blockMutation(t("demo.actions.manageStores"))) return;
+    setReactivatingId(storeId);
+    try {
+      const { error } = await supabase.rpc("reactivate_store", { p_store_id: storeId });
+      if (error) throw error;
+      toast({ title: "Magasin réactivé", description: `"${storeName}" est de nouveau disponible en caisse.` });
+      queryClient.invalidateQueries({ queryKey: ["stores"] });
+    } catch (error) {
+      const message = extractErrorMessage(error);
+      reportError(error instanceof Error ? error : new Error(message));
+      toast({ variant: "destructive", title: "Erreur", description: message });
+    } finally {
+      setReactivatingId(null);
+    }
+  };
+
   const confirmDeleteStore = async () => {
     if (!storeToDelete) return;
     if (blockMutation(t("demo.actions.manageStores"))) return;
@@ -527,13 +583,19 @@ const Stores = () => {
       // Si c'est un magasin spécifique (storeToDelete.storeToDeleteId existe), supprimer le store
       if (storeToDelete.storeToDeleteId) {
         // Supprimer un magasin spécifique
-        const { error } = await supabase.rpc("delete_store", { p_store_id: storeToDelete.storeToDeleteId });
+        const { data, error } = await supabase.rpc("delete_store", { p_store_id: storeToDelete.storeToDeleteId });
         if (error) {
           const msg = extractErrorMessage(error);
           toast({ variant: "destructive", title: "Erreur", description: msg });
           return;
         }
-        toast({ title: "Magasin supprimé", description: `"${storeToDelete.storeToDeleteName}" a été supprimé.` });
+        const action = (data as { action?: string } | null)?.action;
+        toast(action === "archived"
+          ? {
+              title: "Magasin archivé",
+              description: `"${storeToDelete.storeToDeleteName}" a un historique : il est archivé, ses ventes restent dans les rapports. Vous pouvez le réactiver.`,
+            }
+          : { title: "Magasin supprimé", description: `"${storeToDelete.storeToDeleteName}" a été supprimé.` });
       } else {
         // Supprimer l'organisation entière
         const { error } = await supabase.rpc("delete_organization", { p_organization_id: storeToDelete.id });
@@ -1010,13 +1072,17 @@ const Stores = () => {
                                   {rs.is_headquarters && (
                                     <Badge variant="outline" className="text-[10px] px-1 shrink-0">Siège</Badge>
                                   )}
+                                  {rs.is_active === false && (
+                                    <Badge variant="secondary" className="text-[10px] px-1 shrink-0">Archivé</Badge>
+                                  )}
                                 </span>
                                 {(userRole === "super_admin" || userRole === "admin") && (
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    className="h-6 w-6 p-0 text-destructive shrink-0"
-                                    onClick={() => {
+                                  <StoreRowAction
+                                    storeName={rs.name}
+                                    active={rs.is_active !== false}
+                                    sizeClass="h-6 w-6"
+                                    busy={reactivatingId === rs.id}
+                                    onRemove={() => {
                                       setStoreToDelete({
                                         ...store,
                                         storeToDeleteId: rs.id,
@@ -1024,9 +1090,8 @@ const Stores = () => {
                                       });
                                       setDeleteDialogOpen(true);
                                     }}
-                                  >
-                                    <Trash2 className="h-3 w-3" />
-                                  </Button>
+                                    onReactivate={() => reactivateStore(rs.id, rs.name)}
+                                  />
                                 )}
                               </div>
                             ))}
@@ -1180,13 +1245,15 @@ const Stores = () => {
                                   <Store className="h-3 w-3 text-primary" />
                                   {rs.name}
                                   {rs.is_headquarters && <Badge variant="outline" className="text-[10px] px-1">Siège</Badge>}
+                                  {rs.is_active === false && <Badge variant="secondary" className="text-[10px] px-1">Archivé</Badge>}
                                 </span>
                                 {(userRole === "super_admin" || userRole === "admin") && (
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    className="h-5 w-5 p-0 text-destructive"
-                                    onClick={() => {
+                                  <StoreRowAction
+                                    storeName={rs.name}
+                                    active={rs.is_active !== false}
+                                    sizeClass="h-5 w-5"
+                                    busy={reactivatingId === rs.id}
+                                    onRemove={() => {
                                       setStoreToDelete({
                                         ...store,
                                         storeToDeleteId: rs.id,
@@ -1194,9 +1261,8 @@ const Stores = () => {
                                       });
                                       setDeleteDialogOpen(true);
                                     }}
-                                  >
-                                    <Trash2 className="h-3 w-3" />
-                                  </Button>
+                                    onReactivate={() => reactivateStore(rs.id, rs.name)}
+                                  />
                                 )}
                               </div>
                             ))}
@@ -1315,12 +1381,12 @@ const Stores = () => {
             <AlertDialogHeader>
               <AlertDialogTitle>
                 {storeToDelete?.storeToDeleteId
-                  ? `Supprimer le magasin "${storeToDelete.storeToDeleteName}"`
+                  ? `Retirer le magasin "${storeToDelete.storeToDeleteName}"`
                   : `Supprimer l'organisation "${storeToDelete?.name}"`}
               </AlertDialogTitle>
               <AlertDialogDescription>
                 {storeToDelete?.storeToDeleteId
-                  ? "Ce magasin et ses données (ventes, stock) seront supprimés. L'organisation restera intacte. Cette action est irréversible."
+                  ? "S'il n'a encore aucune activité, le magasin est supprimé. S'il a un historique (ventes, stock, caisse…), il est archivé : il disparaît de la caisse, ses données restent dans les rapports et il peut être réactivé."
                   : "Cette organisation et tous ses magasins, abonnements et données associées seront supprimés. Cette action est irréversible."}
               </AlertDialogDescription>
             </AlertDialogHeader>
