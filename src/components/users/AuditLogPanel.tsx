@@ -45,6 +45,8 @@ const actionLabels: Record<string, { label: string; tone: string }> = {
   audit_exported_csv: { label: "Export CSV audit", tone: "bg-muted text-foreground" },
   data_export_started: { label: "Export des données (début)", tone: "bg-muted text-foreground" },
   data_export_completed: { label: "Export des données (terminé)", tone: "bg-muted text-foreground" },
+  public_catalog_enabled: { label: "Catalogue WhatsApp publié", tone: "bg-primary/10 text-primary" },
+  public_catalog_disabled: { label: "Catalogue WhatsApp retiré", tone: "bg-muted text-foreground" },
 };
 
 const roleLabels: Record<AppRole, string> = {

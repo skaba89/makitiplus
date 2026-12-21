@@ -29,6 +29,7 @@ import { TaxSettingsCard } from "@/components/settings/TaxSettingsCard";
 import { FeatureGate } from "@/components/saas/PlanLimitGuard";
 import { SubscriptionCard } from "@/components/settings/SubscriptionCard";
 import { DataExportCard } from "@/components/settings/DataExportCard";
+import { PublicCatalogCard } from "@/components/settings/PublicCatalogCard";
 import { reportError } from "@/lib/sentry";
 import { extractErrorMessage } from "@/lib/extractErrorMessage";
 
@@ -438,6 +439,8 @@ const Settings = () => {
             </form>
 
             <TaxSettingsCard />
+
+            <PublicCatalogCard />
 
             <DataExportCard />
           </div>
