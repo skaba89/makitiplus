@@ -28,6 +28,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { TaxSettingsCard } from "@/components/settings/TaxSettingsCard";
 import { FeatureGate } from "@/components/saas/PlanLimitGuard";
 import { SubscriptionCard } from "@/components/settings/SubscriptionCard";
+import { DataExportCard } from "@/components/settings/DataExportCard";
 import { reportError } from "@/lib/sentry";
 import { extractErrorMessage } from "@/lib/extractErrorMessage";
 
@@ -437,6 +438,8 @@ const Settings = () => {
             </form>
 
             <TaxSettingsCard />
+
+            <DataExportCard />
           </div>
         ) : activeTab === "branding" ? (
           <FeatureGate
