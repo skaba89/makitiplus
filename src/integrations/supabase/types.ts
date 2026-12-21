@@ -1286,6 +1286,39 @@ export type Database = {
           },
         ]
       }
+      store_public_catalogs: {
+        Row: {
+          enabled: boolean
+          organization_id: string
+          show_stock: boolean
+          store_id: string
+          token: string
+          updated_at: string
+          updated_by: string | null
+          whatsapp_phone: string | null
+        }
+        Insert: {
+          enabled?: boolean
+          organization_id: string
+          show_stock?: boolean
+          store_id: string
+          token: string
+          updated_at?: string
+          updated_by?: string | null
+          whatsapp_phone?: string | null
+        }
+        Update: {
+          enabled?: boolean
+          organization_id?: string
+          show_stock?: boolean
+          store_id?: string
+          token?: string
+          updated_at?: string
+          updated_by?: string | null
+          whatsapp_phone?: string | null
+        }
+        Relationships: []
+      }
       store_settings: {
         Row: {
           accent_color: string | null
@@ -2008,6 +2041,7 @@ export type Database = {
         Returns: Json
       }
       find_sale_for_return: { Args: { p_sale_number: string }; Returns: Json }
+      get_public_catalog: { Args: { p_token: string }; Returns: Json }
       has_sale_return_permission: { Args: { p_organization_id: string }; Returns: boolean }
       list_sale_returns: { Args: { p_limit?: number }; Returns: Json }
       create_sale_with_limit: {
@@ -2638,6 +2672,15 @@ export type Database = {
         Returns: undefined
       }
       set_current_store: { Args: { p_store_id: string }; Returns: undefined }
+      set_store_public_catalog: {
+        Args: {
+          p_enabled: boolean
+          p_show_stock: boolean
+          p_store_id: string
+          p_whatsapp_phone: string | null
+        }
+        Returns: Json
+      }
       setup_onboarding_store: {
         Args: {
           p_address?: string

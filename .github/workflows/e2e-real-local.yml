@@ -58,7 +58,7 @@ jobs:
           e2e/products.spec.ts e2e/categories.spec.ts e2e/customers.spec.ts e2e/suppliers.spec.ts
           e2e/expenses.spec.ts e2e/reports.spec.ts e2e/dashboard.spec.ts e2e/settings.spec.ts e2e/users.spec.ts
           e2e/cash-closing.spec.ts e2e/seller-activity.spec.ts e2e/sales-store-scope.spec.ts
-          e2e/offline-supervision.spec.ts e2e/data-export.spec.ts
+          e2e/offline-supervision.spec.ts e2e/data-export.spec.ts e2e/public-catalog.spec.ts
           --reporter=list
       - name: Upload Playwright report
         if: failure()
