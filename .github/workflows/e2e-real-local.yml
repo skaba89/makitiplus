@@ -61,7 +61,9 @@ jobs:
           e2e/offline-supervision.spec.ts e2e/data-export.spec.ts e2e/public-catalog.spec.ts
           --reporter=list
       - name: Upload Playwright report
-        if: failure()
+        # cancelled() aussi : ce job atteint souvent sa limite de 60 min, et
+        # test-results/ contient déjà le contexte de chaque échec.
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: e2e-real-local-${{ github.sha }}

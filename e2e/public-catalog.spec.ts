@@ -65,10 +65,14 @@ test.describe("Catalogue public WhatsApp (backend local jetable)", () => {
     const visitor = await visitorContext.newPage();
     try {
       await visitor.goto(link);
-      await expect(visitor.getByRole("heading", { level: 1 })).toHaveText("E2E Siège", { timeout: 15000 });
+      // Le siège est le magasin créé par le trigger d'organisation : son nom n'est
+      // pas fixé par le seed, seule l'absence de page d'erreur est vérifiée.
       const products = visitor.getByTestId("public-product");
+      await expect(products.first()).toBeVisible({ timeout: 15000 });
+      await expect(visitor.getByRole("heading", { level: 1 })).not.toHaveText(/Catalogue indisponible|Connexion difficile/);
+      // 5 produits du siège ; le riz de l'annexe (même nom) n'apparaît pas.
       await expect(products).toHaveCount(5);
-      await expect(visitor.getByText("Riz parfumé 5 kg")).toBeVisible();
+      await expect(visitor.getByText("Riz parfumé 5 kg", { exact: true })).toHaveCount(1);
       await expect(visitor.getByText(/85 000 GNF/).first()).toBeVisible();
       // Coût d'achat du riz (60 000) et stock exact jamais affichés par défaut.
       await expect(visitor.getByText(/60 000/)).toHaveCount(0);
