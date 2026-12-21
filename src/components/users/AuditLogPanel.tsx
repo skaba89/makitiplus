@@ -43,6 +43,8 @@ const actionLabels: Record<string, { label: string; tone: string }> = {
   user_password_reset_completed: { label: "Reset complété (lien magique)", tone: "bg-primary/15 text-primary" },
   users_exported_csv: { label: "Export CSV utilisateurs", tone: "bg-muted text-foreground" },
   audit_exported_csv: { label: "Export CSV audit", tone: "bg-muted text-foreground" },
+  data_export_started: { label: "Export des données (début)", tone: "bg-muted text-foreground" },
+  data_export_completed: { label: "Export des données (terminé)", tone: "bg-muted text-foreground" },
 };
 
 const roleLabels: Record<AppRole, string> = {
@@ -66,7 +68,7 @@ interface UserOption { user_id: string; name: string; }
 
 const CATEGORY_MAP: Record<string, string[]> = {
   reset: ["user_password_reset", "user_password_reset_link_sent", "user_password_reset_completed"],
-  export: ["users_exported_csv", "audit_exported_csv"],
+  export: ["users_exported_csv", "audit_exported_csv", "data_export_started", "data_export_completed"],
   lifecycle: ["user_created", "user_deactivated", "user_reactivated", "user_deleted_permanently"],
 };
 
