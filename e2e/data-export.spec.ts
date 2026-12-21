@@ -27,13 +27,35 @@ async function signIn(page: Page, email: string, password: string) {
   await page.waitForURL(/\/dashboard/, { timeout: 15000 });
 }
 
+/**
+ * Ouvre Paramètres par le menu (navigation SPA). Pas de page.goto() : le client
+ * Supabase est en persistSession: false (sécurité pilote), un rechargement
+ * complet perdrait la session et renverrait vers /auth.
+ */
+async function openSettings(page: Page) {
+  await expect(page.locator("aside nav").getByRole("link", { name: "Tableau de bord", exact: true })).toBeAttached();
+  if (await page.evaluate(() => matchMedia("(max-width: 1023px)").matches)) {
+    const header = page.locator("header");
+    const openButton = header.getByRole("button", { name: "Ouvrir le menu", exact: true });
+    const closeButton = header.getByRole("button", { name: "Fermer le menu", exact: true });
+    await expect(openButton.or(closeButton)).toBeVisible();
+    if (await openButton.isVisible()) await openButton.click();
+    await expect(closeButton).toBeVisible();
+  }
+  const link = page.locator('a[href="/dashboard/settings"]:visible').first();
+  if (await link.count()) {
+    await link.click();
+    await page.waitForURL(/\/dashboard\/settings/, { timeout: 15000 });
+  }
+}
+
 test.describe("Export des données (backend local jetable)", () => {
   test.skip(!localSeed, "Réservé au Supabase local jetable (E2E_TEST_ORG_NAME absent)");
 
   test("l'administrateur télécharge toutes les données de son organisation", async ({ page }) => {
     test.skip(!hasAdmin, "Missing E2E_ADMIN_EMAIL or E2E_ADMIN_PASSWORD env var");
     await signIn(page, process.env.E2E_ADMIN_EMAIL!, process.env.E2E_ADMIN_PASSWORD!);
-    await page.goto("/dashboard/settings");
+    await openSettings(page);
     const card = page.getByTestId("data-export-card");
     await expect(card).toBeVisible({ timeout: 15000 });
 
@@ -62,8 +84,9 @@ test.describe("Export des données (backend local jetable)", () => {
   test("un vendeur ne voit pas l'export", async ({ page }) => {
     test.skip(!hasVendor, "Missing E2E_VENDOR_EMAIL or E2E_VENDOR_PASSWORD env var");
     await signIn(page, process.env.E2E_VENDOR_EMAIL!, process.env.E2E_VENDOR_PASSWORD!);
-    await page.goto("/dashboard/settings");
-    await page.waitForLoadState("networkidle");
+    await openSettings(page);
+    // La carte n'est jamais rendue pour ce rôle (Paramètres ouvert ou non selon ses droits).
+    await expect(page.getByRole("main")).toBeVisible();
     await expect(page.getByTestId("data-export-card")).toHaveCount(0);
   });
 });
