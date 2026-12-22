@@ -58,9 +58,9 @@
   "loyalty": {
     "title": "Fidélité au point de vente",
     "enabled": "Activer les points",
-    "rate": "Unités mineures pour 1 point",
+    "rate": "Montant dépensé (GNF) pour gagner 1 point",
     "save": "Enregistrer la fidélité",
-    "hint": "Un numéro de vente ne crédite les points qu'une fois, quand la vente est enregistrée en ligne."
+    "hint": "Les points sont crédités une seule fois par numéro de vente : tout de suite pour une vente en ligne, à la synchronisation pour une vente faite hors connexion. Le solde s'affiche sur le reçu."
   },
   "unsubscribe": {
     "title": "Désinscription des relances",
