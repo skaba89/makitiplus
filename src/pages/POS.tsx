@@ -520,7 +520,7 @@ const POS = () => {
           isOpen={isPaymentOpen}
           onClose={() => setIsPaymentOpen(false)}
           total={cartTotal}
-          onConfirm={(paymentMethod, amountPaid, customerName, customerPhone, paymentReference, splitPayments) => {
+          onConfirm={(paymentMethod, amountPaid, customerName, customerPhone, paymentReference, splitPayments, loyaltyRedeem) => {
             if (blockMutation(t("demo.actions.recordSale", { ns: "common" }))) return;
             createSaleMutation.mutate({
               paymentMethod,
@@ -529,10 +529,12 @@ const POS = () => {
               customerPhone,
               paymentReference,
               splitPayments,
+              loyaltyRedeem,
             });
           }}
           isLoading={createSaleMutation.isPending}
           confirmRef={confirmPaymentRef}
+          online={isOnline}
         />
 
         {/* Receipt Actions Dialog — lazy-loaded (receipt logic) */}

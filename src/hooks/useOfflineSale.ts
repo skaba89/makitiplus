@@ -29,6 +29,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useDemo } from "@/contexts/DemoContext";
 import { useOnlineStatus } from "@/contexts/OfflineContext";
 import { enqueueRPCMutation, cacheData, decrementLocalStock, OFFLINE_STORES } from "@/lib/offlineQueue";
+import { loyaltyRedeemErrorMessage, normalizeLoyaltyRedeem, type LoyaltyRedeem } from "@/lib/loyaltyRedeem";
 import { useOrgTaxRate } from "@/hooks/useOrgTaxRate";
 import { computeTax } from "@/lib/taxUtils";
 import { useCurrency } from "@/hooks/useCurrency";
@@ -61,6 +62,8 @@ export interface OfflineSaleResult {
   offline: boolean;
   /** Détail des moyens d'un paiement fractionné, tel qu'envoyé au serveur. */
   splitPayments?: SplitPayload["payments"];
+  /** MKP-011 : points utilisés et remise fidélité correspondante. */
+  loyaltyRedeemed?: { points: number; amount: number };
 }
 
 export interface SaleCompleteData {
@@ -98,6 +101,7 @@ export function useOfflineSale(options?: {
       customerPhone,
       paymentReference,
       splitPayments,
+      loyaltyRedeem,
     }: {
       paymentMethod: PaymentMethod;
       amountPaid: number;
@@ -105,6 +109,8 @@ export function useOfflineSale(options?: {
       customerPhone?: string;
       paymentReference?: string;
       splitPayments?: SplitPayload["payments"];
+      /** MKP-011 : points utilisés en remise (en ligne uniquement). */
+      loyaltyRedeem?: LoyaltyRedeem;
     }): Promise<OfflineSaleResult> => {
       if (blockMutation(t("demo.actions.recordSale"))) {
         throw new Error("Mode démo — les ventes sont désactivées");
@@ -141,8 +147,20 @@ export function useOfflineSale(options?: {
       );
       // Remise (déjà calculée par POSCartContext, bornée par le sous-total)
       const discountAmount = cartDiscount;
-      // Total après remise (toujours >= 0)
-      const totalAmount = Math.max(0, subtotal - discountAmount);
+      // MKP-011 : remise fidélité, distincte de la remise manuelle.
+      const redeem = normalizeLoyaltyRedeem(loyaltyRedeem);
+      if (redeem && !isOnline) {
+        throw new Error("Connexion requise pour utiliser des points de fidélité");
+      }
+      if (redeem && paymentMethod === "credit") {
+        throw new Error("Les points de fidélité ne s'utilisent pas sur une vente à crédit");
+      }
+      const loyaltyAmount = redeem ? redeem.points * redeem.pointValue : 0;
+      if (loyaltyAmount > Math.max(0, subtotal - discountAmount)) {
+        throw new Error("La remise fidélité dépasse le montant de la vente");
+      }
+      // Total après remises (toujours >= 0)
+      const totalAmount = Math.max(0, subtotal - discountAmount) - loyaltyAmount;
       // Taxe calculée sur le prix brut (la remise est considérée comme une remise commerciale post-taxe)
       const taxAmount = cart.reduce((sum, item) => {
         const t = computeTax(item.product.price, item.product.tax_rate, orgTaxRate);
@@ -192,14 +210,19 @@ export function useOfflineSale(options?: {
         p_payment_reference: paymentReference || undefined,
         ...splitArgs,
       };
+      // Vente avec points : même RPC atomique en ligne et au rejeu éventuel.
+      const saleRpcName = redeem ? "create_sale_redeeming_loyalty" : isCreditSale ? "create_credit_sale_atomic" : "create_sale_with_limit";
+      const saleRpcArgs = redeem ? { p_loyalty_points: redeem.points, ...rpcArgs } : rpcArgs;
       let queuedAfterNetworkFailure = false;
       let rpcSaleId: string | null = null;
       if (isOnline) {
         let rpcError: { message?: string } | null = null;
         try {
-          const res = isCreditSale
-            ? await supabase.rpc("create_credit_sale_atomic" as never, rpcArgs as never)
-            : await supabase.rpc("create_sale_with_limit", rpcArgs);
+          const res = redeem
+            ? await supabase.rpc("create_sale_redeeming_loyalty" as never, saleRpcArgs as never)
+            : isCreditSale
+              ? await supabase.rpc("create_credit_sale_atomic" as never, rpcArgs as never)
+              : await supabase.rpc("create_sale_with_limit", rpcArgs);
           rpcSaleId = (res.data as string | null) ?? null;
           rpcError = res.error;
         } catch (err) {
@@ -247,7 +270,8 @@ export function useOfflineSale(options?: {
         // No second credit call: if the RPC returned successfully, the customer
         // debt is committed as part of the very same PostgreSQL transaction.
         const split = isSplitSale ? { splitPayments } : {};
-        return { sale, changeAmount, creditUpdateFailed: false, offline: false, ...split };
+        const redeemed = redeem ? { loyaltyRedeemed: { points: redeem.points, amount: loyaltyAmount } } : {};
+        return { sale, changeAmount, creditUpdateFailed: false, offline: false, ...split, ...redeemed };
       }
 
       // ─── OFFLINE PATH: one queued RPC per sale, never two for credit ───
@@ -268,7 +292,16 @@ export function useOfflineSale(options?: {
         p_payment_reference: paymentReference || null,
         ...splitArgs,
       };
-      if (isCreditSale) {
+      if (redeem) {
+        // Seulement après une coupure ambiguë d'un envoi en ligne : le rejeu
+        // garde les mêmes points (un seul débit par numéro de vente).
+        await enqueueRPCMutation({
+          rpcName: saleRpcName,
+          data: { p_loyalty_points: redeem.points, p_sale_number: finalSaleNumber, ...queueData },
+          userId: user?.id,
+          organizationId: orgId ?? undefined,
+        });
+      } else if (isCreditSale) {
         await enqueueRPCMutation({
           rpcName: "create_credit_sale_atomic",
           data: { p_sale_number: finalSaleNumber, ...queueData },
@@ -328,6 +361,7 @@ export function useOfflineSale(options?: {
         creditUpdateFailed: false,
         offline: true,
         ...(isSplitSale ? { splitPayments } : {}),
+        ...(redeem ? { loyaltyRedeemed: { points: redeem.points, amount: loyaltyAmount } } : {}),
       };
     },
     onSuccess: (result) => {
@@ -349,8 +383,12 @@ export function useOfflineSale(options?: {
           total_price: item.product.price * item.quantity,
         })),
         subtotal: receiptSubtotal,
-        discount: cartDiscount > 0 ? cartDiscount : undefined,
-        total: cartTotal,
+        // MKP-011 : la remise fidélité s'ajoute à la remise manuelle sur le reçu.
+        discount: cartDiscount + (result.loyaltyRedeemed?.amount ?? 0) > 0
+          ? cartDiscount + (result.loyaltyRedeemed?.amount ?? 0)
+          : undefined,
+        total: cartTotal - (result.loyaltyRedeemed?.amount ?? 0),
+        loyaltyRedeemed: result.loyaltyRedeemed,
         paymentMethod: result.sale.payment_method,
         amountPaid: result.sale.amount_paid,
         change: result.changeAmount > 0 ? result.changeAmount : 0,
@@ -432,6 +470,7 @@ export function useOfflineSale(options?: {
           message = err.message;
         }
       }
+      message = loyaltyRedeemErrorMessage(message) ?? message;
       const isPlanLimit = message.includes("Limite") || message.includes("plan") || message.includes("Upgrad");
       toast({
         variant: "destructive",

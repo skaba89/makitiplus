@@ -319,6 +319,37 @@ export default function PaymentReminders() {
     onError: fail,
   });
 
+  // MKP-011 : valeur d'un point utilisé en remise à la caisse (vide = désactivé).
+  const [pointValue, setPointValue] = useState("");
+  const pointValueQuery = useQuery({
+    queryKey: ["loyalty-point-value"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("loyalty_program_settings" as never)
+        .select("point_value_minor")
+        .maybeSingle();
+      if (error) throw error;
+      const value = (data as { point_value_minor?: unknown } | null)?.point_value_minor;
+      return typeof value === "number" && Number.isSafeInteger(value) ? value : null;
+    },
+  });
+  useEffect(() => {
+    if (pointValueQuery.isSuccess) setPointValue(pointValueQuery.data === null ? "" : String(pointValueQuery.data));
+  }, [pointValueQuery.isSuccess, pointValueQuery.data]);
+  const pointValueMutation = useMutation({
+    mutationFn: async () => {
+      const value = pointValue.trim() === "" ? null : parseMinor(pointValue);
+      if (value !== null && value > 1_000_000) throw new RangeError("invalid_amount");
+      const { error } = await supabase.rpc("set_loyalty_point_value" as never, { p_point_value_minor: value } as never);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: t("states.saved") });
+      void queryClient.invalidateQueries({ queryKey: ["loyalty-point-value"] });
+    },
+    onError: fail,
+  });
+
   const loyaltyMutation = useMutation({
     mutationFn: async () => {
       const rate = parseMinor(loyaltyRate);
@@ -580,6 +611,24 @@ export default function PaymentReminders() {
                 <Input id="loyalty-rate" inputMode="numeric" value={loyaltyRate} onChange={(event) => setLoyaltyRate(event.target.value)} />
               </div>
               <Button type="submit" disabled={loyaltyMutation.isPending}>{t("loyalty.save")}</Button>
+            </form>
+            <form
+              className="mt-4 grid gap-3 border-t pt-4 md:grid-cols-2"
+              onSubmit={(event) => submit(event, () => pointValueMutation.mutate())}
+              data-testid="loyalty-point-value-form"
+            >
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="loyalty-point-value">{t("loyalty.pointValue")}</Label>
+                <Input
+                  id="loyalty-point-value"
+                  inputMode="numeric"
+                  value={pointValue}
+                  placeholder="—"
+                  onChange={(event) => setPointValue(event.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">{t("loyalty.pointValueHint")}</p>
+              </div>
+              <Button type="submit" disabled={pointValueMutation.isPending}>{t("loyalty.savePointValue")}</Button>
             </form>
           </CardContent>
         </Card>

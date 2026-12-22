@@ -50,15 +50,23 @@ export interface ReceiptData {
   splitPayments?: { method: string; amount: number; reference?: string }[];
   /** MKP-011 : points gagnés sur cette vente et solde après la vente. */
   loyalty?: { pointsEarned: number; balance: number };
+  /** MKP-011 : points utilisés en remise sur cette vente (montant compris dans discount). */
+  loyaltyRedeemed?: { points: number; amount: number };
 }
 
 /** MKP-011 : ligne fidélité du reçu, ou null si rien de fiable à afficher. */
-export function loyaltyLine(data: Pick<ReceiptData, "loyalty">): string | null {
-  const l = data.loyalty;
-  if (!l || !Number.isSafeInteger(l.pointsEarned) || !Number.isSafeInteger(l.balance)) return null;
-  if (l.pointsEarned < 0 || l.balance < 0) return null;
+export function loyaltyLine(data: Pick<ReceiptData, "loyalty" | "loyaltyRedeemed">): string | null {
   const fmt = (n: number) => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ");
-  return `Fidélité : +${fmt(l.pointsEarned)} pts · solde ${fmt(l.balance)} pts`;
+  const parts: string[] = [];
+  const r = data.loyaltyRedeemed;
+  if (r && Number.isSafeInteger(r.points) && r.points > 0 && Number.isFinite(r.amount) && r.amount > 0) {
+    parts.push(`Points utilisés : ${fmt(r.points)} pts (remise ${fmt(r.amount)})`);
+  }
+  const l = data.loyalty;
+  if (l && Number.isSafeInteger(l.pointsEarned) && Number.isSafeInteger(l.balance) && l.pointsEarned >= 0 && l.balance >= 0) {
+    parts.push(`Fidélité : +${fmt(l.pointsEarned)} pts · solde ${fmt(l.balance)} pts`);
+  }
+  return parts.length ? parts.join(" · ") : null;
 }
 
 const paymentMethodLabels: Record<string, string> = {

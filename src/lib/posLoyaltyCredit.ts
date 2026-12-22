@@ -50,7 +50,7 @@ export async function requestPosLoyaltyCredit(saleId: string, saleNumber: string
   };
 }
 
-const SALE_RPCS = new Set(["create_sale_with_limit", "create_credit_sale_atomic"]);
+const SALE_RPCS = new Set(["create_sale_with_limit", "create_credit_sale_atomic", "create_sale_redeeming_loyalty"]);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
