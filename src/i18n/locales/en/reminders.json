@@ -58,9 +58,9 @@
   "loyalty": {
     "title": "Loyalty at the register",
     "enabled": "Enable points",
-    "rate": "Minor units per 1 point",
+    "rate": "Amount spent (GNF) to earn 1 point",
     "save": "Save loyalty",
-    "hint": "A sale number credits points only once, when the sale is recorded online."
+    "hint": "Points are credited once per sale number: immediately for an online sale, at synchronisation for a sale made offline. The balance is shown on the receipt."
   },
   "unsubscribe": {
     "title": "Reminder unsubscribe",

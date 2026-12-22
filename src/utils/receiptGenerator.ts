@@ -48,6 +48,17 @@ export interface ReceiptData {
   discount?: number;
   /** Détail d'un paiement fractionné (paymentMethod === "mixed"), dans l'ordre de saisie. */
   splitPayments?: { method: string; amount: number; reference?: string }[];
+  /** MKP-011 : points gagnés sur cette vente et solde après la vente. */
+  loyalty?: { pointsEarned: number; balance: number };
+}
+
+/** MKP-011 : ligne fidélité du reçu, ou null si rien de fiable à afficher. */
+export function loyaltyLine(data: Pick<ReceiptData, "loyalty">): string | null {
+  const l = data.loyalty;
+  if (!l || !Number.isSafeInteger(l.pointsEarned) || !Number.isSafeInteger(l.balance)) return null;
+  if (l.pointsEarned < 0 || l.balance < 0) return null;
+  const fmt = (n: number) => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ");
+  return `Fidélité : +${fmt(l.pointsEarned)} pts · solde ${fmt(l.balance)} pts`;
 }
 
 const paymentMethodLabels: Record<string, string> = {
@@ -434,6 +445,12 @@ function generateClassicReceipt(data: ReceiptData, doc: jsPDF, config: typeof PA
     y += 4;
   }
 
+  const loyaltyText = loyaltyLine(data);
+  if (loyaltyText) {
+    doc.text(loyaltyText, m, y);
+    y += 4;
+  }
+
   if (paysCash(data)) {
     doc.text("Reçu", m, y);
     rightText(fPrice(data.amountPaid), y);
@@ -547,6 +564,12 @@ function generateMinimalReceipt(data: ReceiptData, doc: jsPDF, config: typeof PA
 
   if (data.paymentReference) {
     doc.text(`Réf: ${data.paymentReference}`, m, y);
+    y += 5;
+  }
+
+  const loyaltyText = loyaltyLine(data);
+  if (loyaltyText) {
+    doc.text(loyaltyText, m, y);
     y += 5;
   }
 
@@ -752,6 +775,12 @@ function generateDetailedReceipt(data: ReceiptData, doc: jsPDF, config: typeof P
 
   if (data.paymentReference) {
     leftText(`Réf. transaction : ${data.paymentReference}`, y);
+    y += isA4 ? 5 : 3.5;
+  }
+
+  const loyaltyText = loyaltyLine(data);
+  if (loyaltyText) {
+    leftText(loyaltyText, y);
     y += isA4 ? 5 : 3.5;
   }
 
@@ -984,6 +1013,12 @@ function generateAfricanReceipt(data: ReceiptData, doc: jsPDF, config: typeof PA
     y += 4;
   }
 
+  const loyaltyText = loyaltyLine(data);
+  if (loyaltyText) {
+    doc.text(loyaltyText, m, y);
+    y += 4;
+  }
+
   if (paysCash(data)) {
     doc.text("Reçu", m, y);
     rightText(fPrice(data.amountPaid), y);
@@ -1110,6 +1145,7 @@ export const generateReceiptText = (data: ReceiptData): string => {
       lines.push(`*Total: ${fPrice(data.total)}*`);
       lines.push(paymentLabel(data));
       if (data.paymentReference) lines.push(`Réf: ${data.paymentReference}`);
+      { const l = loyaltyLine(data); if (l) lines.push(l); }
       if (data.footerText) lines.push(data.footerText);
       break;
     }
@@ -1140,6 +1176,7 @@ export const generateReceiptText = (data: ReceiptData): string => {
       lines.push(`*TOTAL TTC: ${fPrice(data.total)}*`);
       lines.push(`Paiement: ${paymentLabel(data)}`);
       if (data.paymentReference) lines.push(`Réf. transaction: ${data.paymentReference}`);
+      { const l = loyaltyLine(data); if (l) lines.push(l); }
       if (paysCash(data) && data.change > 0) {
         lines.push(`Monnaie: ${fPrice(data.change)}`);
       }
@@ -1174,6 +1211,7 @@ export const generateReceiptText = (data: ReceiptData): string => {
       lines.push(`*TOTAL: ${fPrice(data.total)}*`);
       lines.push(`Paiement: ${paymentLabel(data)}`);
       if (data.paymentReference) lines.push(`Réf. transaction: ${data.paymentReference}`);
+      { const l = loyaltyLine(data); if (l) lines.push(l); }
       if (paysCash(data) && data.change > 0) {
         lines.push(`Monnaie: ${fPrice(data.change)}`);
       }
@@ -1219,6 +1257,7 @@ export const generateReceiptText = (data: ReceiptData): string => {
       lines.push(`*TOTAL: ${fPrice(data.total)}*`);
       lines.push(`Paiement: ${paymentLabel(data)}`);
       if (data.paymentReference) lines.push(`Réf. transaction: ${data.paymentReference}`);
+      { const l = loyaltyLine(data); if (l) lines.push(l); }
       if (paysCash(data)) {
         lines.push(`Reçu: ${fPrice(data.amountPaid)}`);
         if (data.change > 0) {

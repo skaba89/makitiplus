@@ -164,6 +164,15 @@ const POS = () => {
       void requestPosLoyaltyCredit(decision.saleId, decision.saleNumber)
         .then((payload) => {
           if (payload.idempotent_replay || payload.points <= 0) return;
+          const balance = payload.balance;
+          if (balance !== undefined) {
+            // MKP-011 : le reçu (impression, PDF, WhatsApp) affiche le solde.
+            setLastReceiptData((prev) =>
+              prev && prev.saleNumber === result.sale.sale_number
+                ? { ...prev, loyalty: { pointsEarned: payload.points, balance } }
+                : prev
+            );
+          }
           toast({
             title: t("loyalty.earnedTitle"),
             description: t("loyalty.earnedDescription", {

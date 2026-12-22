@@ -485,7 +485,7 @@ async function flushRPCQueue(
     await updateMutationStatus(mutation.id, "syncing", undefined, true);
 
     try {
-      const { error: rpcError } = await supabase.rpc(mutation.rpcName as never, mutation.data as never);
+      const { data: rpcData, error: rpcError } = await supabase.rpc(mutation.rpcName as never, mutation.data as never);
 
       if (rpcError) {
         await updateMutationStatus(mutation.id, "failed", rpcError.message, true);
@@ -493,6 +493,16 @@ async function flushRPCQueue(
       } else {
         await removeMutation(mutation.id, true);
         synced++;
+        // MKP-011 : points de fidélité de la vente hors-ligne, crédités une
+        // seule fois (idempotent par numéro de vente côté serveur).
+        try {
+          const { creditLoyaltyAfterSync } = await import("@/lib/posLoyaltyCredit");
+          await creditLoyaltyAfterSync(mutation.rpcName, mutation.data, rpcData, (e) =>
+            logger.warn("[OfflineQueue] Loyalty credit after sync failed", e)
+          );
+        } catch (e) {
+          logger.warn("[OfflineQueue] Loyalty credit after sync failed", e);
+        }
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
