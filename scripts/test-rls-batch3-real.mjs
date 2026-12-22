@@ -124,10 +124,26 @@ export async function testRlsBatch3Real(db, connect) {
     await c1.query(
       `INSERT INTO public.customers (id, user_id, name, organization_id) VALUES ($1,$2,'RLS Probe Customer B3',$3)`,
       [customerId, a, oa]);
-    await c1.query(
+    // MKP-011: loyalty points are written only by SECURITY DEFINER functions.
+    // A direct authenticated write is denied (42501), even inside its own org.
+    await assert.rejects(
+      c1.query(
+        `INSERT INTO public.loyalty_accounts (id, organization_id, customer_id) VALUES ($1,$2,$3)`,
+        [loyaltyAccountId, oa, customerId]),
+      { code: '42501' });
+    await assert.rejects(
+      c1.query(
+        `INSERT INTO public.loyalty_transactions (id, organization_id, account_id, customer_id, type, points, balance_after)
+         VALUES ($1,$2,$3,$4,'bonus',10,10)`,
+        [loyaltyTxId, oa, loyaltyAccountId, customerId]),
+      { code: '42501' });
+    console.log('RLS loyalty (MKP-011): direct authenticated inserts on loyalty_accounts and loyalty_transactions denied (42501)');
+    // Seed the org-A loyalty rows as the database owner, as a SECURITY
+    // DEFINER function would, so read isolation is still measured below.
+    await db.query(
       `INSERT INTO public.loyalty_accounts (id, organization_id, customer_id) VALUES ($1,$2,$3)`,
       [loyaltyAccountId, oa, customerId]);
-    await c1.query(
+    await db.query(
       `INSERT INTO public.loyalty_transactions (id, organization_id, account_id, customer_id, type, points, balance_after)
        VALUES ($1,$2,$3,$4,'bonus',10,10)`,
       [loyaltyTxId, oa, loyaltyAccountId, customerId]);
