@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useEffect, useDeferredValue, useMemo, la
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
+import { useStore } from "@/contexts/StoreContext";
 import { useDemo } from "@/contexts/DemoContext";
 import { usePOSCartStore, useCartTotal, useCartSubtotal, useCartDiscount } from "@/contexts/POSCartContext";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
@@ -11,6 +12,7 @@ import { POSProductList } from "@/components/pos/POSProductList";
 import { POSCart } from "@/components/pos/POSCart";
 import { MobileCartDrawer } from "@/components/pos/MobileCartDrawer";
 import { POSPaymentDialog } from "@/components/pos/POSPaymentDialog";
+import { SellerSwitchControl } from "@/components/pos/SellerSwitchControl";
 // Lazy-load: receipt generator functions + qrcode only needed after sale
 const ReceiptActionsDialog = lazy(() =>
   import("@/components/pos/ReceiptActionsDialog").then((m) => ({ default: m.ReceiptActionsDialog }))
@@ -78,7 +80,8 @@ function initialViewMode(): ViewMode {
 
 const POS = () => {
   const { t } = useTranslation("pos");
-  useAuth();
+  const { profile } = useAuth();
+  const { currentStore } = useStore();
   const { effectiveOrgId } = useOrgSelector();
   const { toast } = useToast();
   const { blockMutation } = useDemo();
@@ -352,6 +355,7 @@ const POS = () => {
                 {totalProductCount > 0 && t("productsCountTotal", { total: totalProductCount })}
               </div>
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                <SellerSwitchControl storeId={currentStore?.id} online={isOnline} operatorName={profile?.owner_name} />
                 <CurrencySelector variant="compact" />
                 {/* View mode toggle */}
                 <div className="flex items-center border border-input rounded-lg overflow-hidden">

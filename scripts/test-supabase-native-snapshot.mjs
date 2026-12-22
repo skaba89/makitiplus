@@ -1197,6 +1197,7 @@ try {
   next.push(['20261221200000_mkp018_public_whatsapp_catalog.sql','73116b5b17c55e53879a6f23157cd9f76b724db0c8151879c46bd220ab5b1dde']);
   next.push(['20261222090000_mkp011_loyalty_write_lockdown.sql','f02a3113f8c3302ba45abb638702ac95d37b76300e78a77b72a0869fb76da7b3']);
   next.push(['20261222120000_mkp011_loyalty_redeem_at_pos.sql','208f33c60bffed27c15b5e70b9177bb7cda688e5be7d9c6c6db4a231abff2419']);
+  next.push(['20261222150000_mkp013_register_seller_switch.sql','81521f46be0155bb13fe26ed01f29891a13d547b1c0c8d97b6aab2d5d6289646']);
   // Match SQL filename order while retaining every reviewed SHA-256 pin.
   next.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');

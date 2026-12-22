@@ -29,6 +29,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useDemo } from "@/contexts/DemoContext";
 import { useOnlineStatus } from "@/contexts/OfflineContext";
 import { enqueueRPCMutation, cacheData, decrementLocalStock, OFFLINE_STORES } from "@/lib/offlineQueue";
+import { activeSellerName, registerSessionKey, type RegisterSession } from "@/lib/registerSeller";
 import { loyaltyRedeemErrorMessage, normalizeLoyaltyRedeem, type LoyaltyRedeem } from "@/lib/loyaltyRedeem";
 import { useOrgTaxRate } from "@/hooks/useOrgTaxRate";
 import { computeTax } from "@/lib/taxUtils";
@@ -178,6 +179,12 @@ export function useOfflineSale(options?: {
       }));
 
       const orgId = effectiveOrgId || profile?.organization_id || null;
+      // MKP-013 : vendeur actif de la caisse partagée (session PIN en cache,
+      // valable aussi hors ligne), sinon le compte connecté.
+      const sellerName = activeSellerName(
+        queryClient.getQueryData<RegisterSession>(registerSessionKey(currentStore?.id)),
+        profile?.owner_name,
+      );
 
       // ─── ONLINE PATH: Atomic sale (and credit, in one SQL transaction) ───
       // For credit payments, the new RPC writes sale, stock and customer debt
@@ -203,7 +210,7 @@ export function useOfflineSale(options?: {
         p_change_amount: changeAmount > 0 ? changeAmount : 0,
         p_customer_name: customerName || undefined,
         p_customer_phone: customerPhone || undefined,
-        p_seller_name: profile?.owner_name || undefined,
+        p_seller_name: sellerName,
         p_items: saleItems,
         p_discount_amount: discountAmount,
         p_store_id: currentStore?.id ?? undefined,
@@ -285,7 +292,7 @@ export function useOfflineSale(options?: {
         p_change_amount: changeAmount > 0 ? changeAmount : 0,
         p_customer_name: customerName || null,
         p_customer_phone: customerPhone || null,
-        p_seller_name: profile?.owner_name || null,
+        p_seller_name: sellerName ?? null,
         p_items: saleItems,
         p_discount_amount: discountAmount,
         p_store_id: currentStore?.id ?? null,
@@ -399,7 +406,7 @@ export function useOfflineSale(options?: {
         businessName: profile?.business_name || "Ma Boutique",
         businessAddress: profile?.address || undefined,
         businessPhone: profile?.phone || undefined,
-        sellerName: profile?.owner_name || undefined,
+        sellerName: activeSellerName(queryClient.getQueryData<RegisterSession>(registerSessionKey(currentStore?.id)), profile?.owner_name),
         currencySymbol: currency.displaySymbol || currency.symbol,
         currencyPosition: currency.position,
         logoUrl: settings?.logo_url || branding.logoUrl,
