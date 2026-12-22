@@ -15,6 +15,8 @@ const SELLER = "22222222-2222-4222-8222-222222222222";
 const ORG = "33333333-3333-4333-8333-333333333333";
 const STORE = "44444444-4444-4444-8444-444444444444";
 const PIN = "909173";
+const OUTSIDER = "55555555-5555-4555-8555-555555555555";
+const OTHER_ORG = "66666666-6666-4666-8666-666666666666";
 
 const HARNESS = `
 DO $$ BEGIN
@@ -169,11 +171,19 @@ describe("G15 staff limits on PostgreSQL", () => {
       "utf8",
     );
     await db.query(migration);
-    await db.query(
-      `INSERT INTO auth.users (id) VALUES ($1), ($2)`,
-      [ADMIN, SELLER],
+    // MKP-013 : écran de changement de vendeur (rejouée deux fois : idempotente).
+    const switchMigration = readFileSync(
+      path.join(process.cwd(), "supabase/migrations/20261222150000_mkp013_register_seller_switch.sql"),
+      "utf8",
     );
-    await db.query(`INSERT INTO public.organizations (id, name) VALUES ($1, 'Boutique')`, [ORG]);
+    await db.query(switchMigration);
+    await db.query(switchMigration);
+    await db.query(
+      `INSERT INTO auth.users (id) VALUES ($1), ($2), ($3)`,
+      [ADMIN, SELLER, OUTSIDER],
+    );
+    await db.query(`INSERT INTO public.organizations (id, name) VALUES ($1, 'Boutique'), ($2, 'Ailleurs')`, [ORG, OTHER_ORG]);
+    await db.query(`INSERT INTO public.profiles (user_id, organization_id, owner_name) VALUES ($1, $2, 'Intrus')`, [OUTSIDER, OTHER_ORG]);
     await db.query(
       `INSERT INTO public.stores (id, organization_id, name) VALUES ($1, $2, 'Caisse')`,
       [STORE, ORG],
@@ -315,5 +325,53 @@ describe("G15 staff limits on PostgreSQL", () => {
       "permission denied",
     );
     await db.query("RESET ROLE");
+  });
+  it("MKP-013 : la caisse partagée liste les vendeurs à PIN, change de vendeur puis revient au compte connecté", async () => {
+    await asUser(ADMIN);
+    await db.query(`SELECT public.set_store_seller_pin($1, $2, $3, $4)`, [ORG, STORE, SELLER, PIN]);
+    await db.query(
+      `SELECT public.set_store_role_limit($1, $2, 'vendeur', 1000, 10000, false, false)`,
+      [ORG, STORE],
+    );
+    const { rows: stored } = await db.query(`SELECT pin_hash FROM public.store_seller_pins WHERE user_id = $1`, [SELLER]);
+    const hash = stored[0].pin_hash as string;
+
+    // Un compte vendeur (pas gérant) tient la caisse : il peut lister.
+    await asUser(SELLER);
+    const listed = (await db.query(`SELECT public.list_register_sellers($1) AS payload`, [STORE])).rows[0].payload;
+    assertApiHidesPin(listed, PIN, hash);
+    expect(listed.sellers).toEqual([{ user_id: SELLER, name: "Moussa", role: "vendeur", locked: false }]);
+
+    // Une autre organisation ne voit ni la liste ni la session.
+    await asUser(OUTSIDER);
+    await expectReject(() => db.query(`SELECT public.list_register_sellers($1)`, [STORE]), "acces_refuse");
+    await expectReject(() => db.query(`SELECT public.get_register_seller_session($1)`, [STORE]), "acces_refuse");
+    await expectReject(() => db.query(`SELECT public.end_register_seller_session($1)`, [STORE]), "acces_refuse");
+
+    // L'administrateur tient la caisse (session du test précédent close d'abord),
+    // Moussa prend la main avec son PIN.
+    await asUser(ADMIN);
+    await db.query(`SELECT public.end_register_seller_session($1)`, [STORE]);
+    await db.query(`DELETE FROM public.staff_action_log WHERE action = 'seller_session_ended'`);
+    expect((await db.query(`SELECT public.get_register_seller_session($1) AS p`, [STORE])).rows[0].p.active).toBe(false);
+    await db.query(`SELECT public.verify_store_seller_pin($1, $2, $3)`, [STORE, SELLER, PIN]);
+    const session = (await db.query(`SELECT public.get_register_seller_session($1) AS p`, [STORE])).rows[0].p;
+    expect(session).toMatchObject({ active: true, seller_user_id: SELLER, name: "Moussa", role: "vendeur" });
+    assertApiHidesPin(session, PIN, hash);
+
+    // Effet serveur : le plafond de remise est celui du vendeur actif.
+    await expectReject(() => insertSale(1001, 100000, ADMIN), "plafond_remise");
+
+    // Retour au compte connecté : journalisé, plafond administrateur rétabli.
+    const ended = (await db.query(`SELECT public.end_register_seller_session($1) AS p`, [STORE])).rows[0].p;
+    expect(ended).toMatchObject({ ok: true, ended: true });
+    expect((await db.query(`SELECT public.get_register_seller_session($1) AS p`, [STORE])).rows[0].p.active).toBe(false);
+    expect(await insertSale(1001, 100000, ADMIN)).toBeTruthy();
+    const { rows: log } = await db.query(
+      `SELECT actor_id, target_user_id FROM public.staff_action_log WHERE action = 'seller_session_ended'`,
+    );
+    expect(log).toEqual([{ actor_id: ADMIN, target_user_id: SELLER }]);
+    const again = (await db.query(`SELECT public.end_register_seller_session($1) AS p`, [STORE])).rows[0].p;
+    expect(again.ended).toBe(false);
   });
 });
