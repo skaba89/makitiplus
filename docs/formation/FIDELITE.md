@@ -1,6 +1,6 @@
 # Fidélité client — gagner des points à chaque achat
 
-Public : administrateur, gérant, vendeur. Ticket : MKP-011 (#91), partie 1.
+Public : administrateur, gérant, vendeur. Ticket : MKP-011 (#91).
 
 ## Activer la fidélité (administrateur ou gérant)
 
@@ -23,12 +23,32 @@ Public : administrateur, gérant, vendeur. Ticket : MKP-011 (#91), partie 1.
 - Personne, même un administrateur, ne peut modifier un solde de points à la main : les points ne bougent que par une vente enregistrée.
 - Les récompenses ne peuvent être créées ou modifiées que par un administrateur ou un gérant.
 
-## Ce qui arrive ensuite
+## Utiliser ses points à la caisse
 
-L'utilisation des points en remise à la caisse fera l'objet d'une seconde livraison (MKP-011, partie 2).
+### Réglage (administrateur, gérant ou comptable)
+
+1. Menu **Relances** → carte **Fidélité au point de vente**.
+2. Renseignez **Valeur d'un point utilisé en caisse (GNF)**. Exemple : `100` → 200 points = 20 000 GNF de remise.
+3. Cliquez sur **Enregistrer la valeur du point**. Laisser le champ vide désactive l'utilisation des points.
+
+### À la caisse (vendeur)
+
+1. Dans **Finaliser la vente**, saisissez le **téléphone** du client.
+2. Le cadre « points disponibles » apparaît avec le solde et la valeur d'un point.
+3. Saisissez le nombre de points (ou **Max**), puis **Utiliser**. Le montant à payer baisse aussitôt.
+4. Encaissez le reste normalement (espèces, Mobile Money, carte ou fractionné), puis **Confirmer la vente**.
+
+Bon à savoir :
+
+- **Connexion obligatoire** : le solde est vérifié et débité par le serveur au moment de la vente. Hors connexion, le cadre indique que les points ne sont pas utilisables.
+- **Pas de points sur une vente à crédit.**
+- La remise fidélité **ne compte pas dans le plafond de remise** du vendeur : seul le geste commercial manuel y est soumis.
+- Les points sont débités **dans la même opération** que la vente : si la vente échoue (stock insuffisant…), aucun point n'est retiré. Une vente renvoyée après une coupure ne débite jamais deux fois.
+- Si la valeur du point change pendant la vente, la vente est refusée avec le message « La valeur du point a changé » : rouvrez le paiement.
+- Le reçu affiche « Points utilisés : 200 pts (remise 20 000) » et le nouveau solde.
 
 ---
 
 ## English summary
 
-Admins or managers enable loyalty in **Reminders → Point-of-sale loyalty** and set the amount (GNF) that earns 1 point. A sale with a customer phone earns points once per sale number: immediately online, at synchronisation when made offline. The receipt shows the points earned and the balance. Point balances can no longer be edited directly; only recorded sales move them. Redeeming points at the till is part 2.
+Admins or managers enable loyalty in **Reminders → Point-of-sale loyalty** and set the amount (GNF) that earns 1 point. A sale with a customer phone earns points once per sale number: immediately online, at synchronisation when made offline. The receipt shows the points earned and the balance. Point balances can no longer be edited directly; only recorded sales move them. To redeem points, set **Value of one point redeemed at the till (GNF)**; at the till, enter the customer phone, choose the points and confirm. Redemption needs a connection, is refused on credit sales, is outside the seller discount ceiling, and is debited in the same transaction as the sale (never twice on replay).

@@ -60,7 +60,10 @@
     "enabled": "Enable points",
     "rate": "Amount spent (GNF) to earn 1 point",
     "save": "Save loyalty",
-    "hint": "Points are credited once per sale number: immediately for an online sale, at synchronisation for a sale made offline. The balance is shown on the receipt."
+    "hint": "Points are credited once per sale number: immediately for an online sale, at synchronisation for a sale made offline. The balance is shown on the receipt.",
+    "pointValue": "Value of one point redeemed at the till (GNF)",
+    "pointValueHint": "Example: 100 = 200 points give a 20,000 GNF discount. Leave empty to disable redeeming points.",
+    "savePointValue": "Save point value"
   },
   "unsubscribe": {
     "title": "Reminder unsubscribe",

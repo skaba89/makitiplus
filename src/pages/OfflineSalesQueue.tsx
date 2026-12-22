@@ -51,7 +51,7 @@ function LocalQueue({ userId, orgId, en }: { userId: string; orgId: string; en: 
       // account's local entries after sign-out or organization switching.
       setSnapshot(all.filter((m) =>
         m.operation === "RPC" &&
-        (m.rpcName === "create_sale_with_limit" || m.rpcName === "create_credit_sale_atomic" || m.rpcName === "increment_customer_credit_by_phone") &&
+        (m.rpcName === "create_sale_with_limit" || m.rpcName === "create_credit_sale_atomic" || m.rpcName === "create_sale_redeeming_loyalty" || m.rpcName === "increment_customer_credit_by_phone") &&
         m.userId === userId && m.organizationId === orgId
       ));
       setError(null);

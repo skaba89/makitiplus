@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { LoyaltyRedeemPanel } from "@/components/pos/LoyaltyRedeemPanel";
+import type { LoyaltyRedeem } from "@/lib/loyaltyRedeem";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { PaymentMethodMark } from "@/components/shared/PaymentMethodBadge";
@@ -88,31 +90,47 @@ interface POSPaymentDialogProps {
     customerPhone?: string,
     paymentReference?: string,
     /** Détail des moyens, uniquement pour paymentMethod === "mixed". */
-    splitPayments?: SplitPayload["payments"]
+    splitPayments?: SplitPayload["payments"],
+    /** MKP-011 : points de fidélité utilisés en remise. */
+    loyaltyRedeem?: LoyaltyRedeem
   ) => void;
   isLoading: boolean;
   /** Ref to expose the confirm handler for Ctrl+Enter keyboard shortcut */
   confirmRef?: React.MutableRefObject<(() => void) | null>;
+  /** MKP-011 : connexion disponible (l'utilisation des points exige le serveur). */
+  online?: boolean;
 }
 
 export const POSPaymentDialog = ({
   isOpen,
   onClose,
-  total,
+  total: grossTotal,
   onConfirm,
   isLoading,
   confirmRef,
+  online = false,
 }: POSPaymentDialogProps) => {
   const { formatPrice, availablePaymentMethods, phoneCode } = useCurrency();
   const { t } = useTranslation("pos");
   // Le premier appui sur le pavé remplace le montant pré-rempli au lieu de s'y ajouter.
   const [keypadTouched, setKeypadTouched] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
-  const [amountPaid, setAmountPaid] = useState<number>(total);
+  const [amountPaid, setAmountPaid] = useState<number>(grossTotal);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [paymentReference, setPaymentReference] = useState("");
   const [splitLines, setSplitLines] = useState<SplitLine[]>([]);
+  // MKP-011 : total à payer après remise fidélité ; tout le reste du
+  // dialogue (montant reçu, monnaie, fractionné) raisonne sur ce total.
+  // Jamais de points sur une vente à crédit.
+  const [loyaltyRedeem, setLoyaltyRedeem] = useState<LoyaltyRedeem | null>(null);
+  const loyaltyAmount = loyaltyRedeem && paymentMethod !== "credit" ? loyaltyRedeem.points * loyaltyRedeem.pointValue : 0;
+  const total = Math.max(0, grossTotal - loyaltyAmount);
+
+  // Points appliqués : jamais reportés d'une vente à la suivante.
+  useEffect(() => {
+    if (!isOpen) setLoyaltyRedeem(null);
+  }, [isOpen]);
 
   // Mettre à jour amountPaid quand le total change
   useEffect(() => {
@@ -143,14 +161,22 @@ export const POSPaymentDialog = ({
     if (paymentMethod === "mixed") {
       const payload = buildSplitPayload(splitLines, total);
       if (!payload) return;
-      onConfirm(
+      const args = [
         "mixed",
         payload.amountPaid,
         customerName || undefined,
         customerPhone || undefined,
         undefined,
         payload.payments,
-      );
+      ] as const;
+      if (loyaltyRedeem) onConfirm(...args, loyaltyRedeem);
+      else onConfirm(...args);
+      return;
+    }
+    const reference = MOBILE_MONEY_METHODS.has(paymentMethod) ? paymentReference.trim() || undefined : undefined;
+    const redeem = paymentMethod === "credit" ? null : loyaltyRedeem;
+    if (redeem) {
+      onConfirm(paymentMethod, amountPaid, customerName || undefined, customerPhone || undefined, reference, undefined, redeem);
       return;
     }
     onConfirm(
@@ -158,7 +184,7 @@ export const POSPaymentDialog = ({
       paymentMethod === "credit" ? 0 : amountPaid,
       customerName || undefined,
       customerPhone || undefined,
-      MOBILE_MONEY_METHODS.has(paymentMethod) ? paymentReference.trim() || undefined : undefined
+      reference
     );
   };
 
@@ -231,7 +257,12 @@ export const POSPaymentDialog = ({
           {/* Total */}
           <div className="rounded-2xl bg-sidebar px-5 py-4 text-sidebar-foreground">
             <p className="text-xs font-medium uppercase tracking-wider text-sidebar-foreground/70">{t("sahel.amountDue")}</p>
-            <p className="text-3xl sm:text-4xl font-bold tracking-tight tabular-nums [overflow-wrap:anywhere]">{formatPrice(total)}</p>
+            <p className="text-3xl sm:text-4xl font-bold tracking-tight tabular-nums [overflow-wrap:anywhere]" data-testid="payment-amount-due">{formatPrice(total)}</p>
+            {loyaltyAmount > 0 && (
+              <p className="text-xs text-sidebar-foreground/70 tabular-nums">
+                {formatPrice(grossTotal)} − remise fidélité {formatPrice(loyaltyAmount)}
+              </p>
+            )}
           </div>
 
           {/* Payment Method */}
@@ -529,6 +560,14 @@ export const POSPaymentDialog = ({
                   />
                 </div>
               </div>
+              <LoyaltyRedeemPanel
+                customerPhone={customerPhone}
+                amountDue={total}
+                online={online}
+                applied={loyaltyRedeem}
+                onApply={setLoyaltyRedeem}
+                formatPrice={formatPrice}
+              />
             </div>
           )}
 

@@ -72,6 +72,9 @@ const ALLOWED_TABLES = new Set([
 // Allowlist of permitted RPC names for offline RPC queue
 const ALLOWED_RPCS = new Set([
   "create_sale_with_limit",
+  // MKP-011 : vente avec points de fidélité, rejouée seulement après une
+  // coupure réseau ambiguë pendant l'envoi en ligne (idempotente).
+  "create_sale_redeeming_loyalty",
   "create_credit_sale_atomic",
   "increment_customer_credit",
   "increment_customer_credit_by_phone",
@@ -90,6 +93,7 @@ const ALLOWED_RPCS = new Set([
  */
 export const CRITICAL_RPC_NAMES: ReadonlySet<string> = new Set([
   "create_sale_with_limit",
+  "create_sale_redeeming_loyalty",
   "create_credit_sale_atomic",
   "increment_customer_credit_by_phone",
 ]);
@@ -104,7 +108,7 @@ export function isCriticalMutation(m: Pick<QueuedMutation, "operation" | "rpcNam
 export function isStockConflict(m: Pick<QueuedMutation, "operation" | "rpcName" | "status" | "error" | "reviewReason">): boolean {
   return m.status === "failed" &&
     m.operation === "RPC" &&
-    (m.rpcName === "create_sale_with_limit" || m.rpcName === "create_credit_sale_atomic") &&
+    (m.rpcName === "create_sale_with_limit" || m.rpcName === "create_credit_sale_atomic" || m.rpcName === "create_sale_redeeming_loyalty") &&
     (m.reviewReason === "stock_insufficient" ||
       /stock insuffisant|insufficient stock|stock insufficient|quantit[ée] insuffisante/i.test(m.error ?? ""));
 }

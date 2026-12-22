@@ -60,7 +60,10 @@
     "enabled": "Activer les points",
     "rate": "Montant dépensé (GNF) pour gagner 1 point",
     "save": "Enregistrer la fidélité",
-    "hint": "Les points sont crédités une seule fois par numéro de vente : tout de suite pour une vente en ligne, à la synchronisation pour une vente faite hors connexion. Le solde s'affiche sur le reçu."
+    "hint": "Les points sont crédités une seule fois par numéro de vente : tout de suite pour une vente en ligne, à la synchronisation pour une vente faite hors connexion. Le solde s'affiche sur le reçu.",
+    "pointValue": "Valeur d'un point utilisé en caisse (GNF)",
+    "pointValueHint": "Exemple : 100 = 200 points donnent 20 000 GNF de remise. Laissez vide pour désactiver l'utilisation des points.",
+    "savePointValue": "Enregistrer la valeur du point"
   },
   "unsubscribe": {
     "title": "Désinscription des relances",
