@@ -54,7 +54,7 @@ Déjà audité en profondeur le 2026-08-01 (`AI_ASSISTANT_LIVE_VALIDATION.md`), 
 
 **Statut : bloqué, hors de mon ressort.**
 
-- Case study Diallo & Frères : brouillon prêt (`docs/commercial/CASE_STUDY_DIALLO_FRERES.md`), explicitement gardé non publiable tant que le consentement écrit du magasin n'est pas obtenu — décision qui vous revient.
+- Case study Diallo & Frères : brouillon prêt (conservé hors du dépôt), explicitement gardé non publiable tant que le consentement écrit du magasin n'est pas obtenu — décision qui vous revient.
 - Support WhatsApp : runbook prêt (`SUPPORT_RUNBOOK.md`), jamais exécuté en conditions réelles sur un flux de tickets.
 - Onboarding 2h : runbook prêt (`STORE_ONBOARDING_2H_RUNBOOK.md`), jamais exécuté sur un 2ᵉ magasin réel.
 - Offre commerciale Pilote/Starter/Business/Enterprise : les plans techniques existent (`plans` table, `Starter`/`Croissance`/`Enterprise`/`Pilote National` dans `Billing.tsx`), mais une offre commerciale packagée avec ces noms précis (Pilote/Starter/Business/Enterprise) n'existe pas dans le code — c'est une décision de nommage/pricing produit qui vous revient, pas une tâche technique.

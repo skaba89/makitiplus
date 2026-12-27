@@ -74,7 +74,7 @@ appliquées pour de vrai après confirmation du comportement attendu.
    n'existe pour vérifier automatiquement un statut de paiement Mobile
    Money). À traiter comme un chantier séparé si la priorité est confirmée.
 2. **Étude de cas Diallo & Frères** — brouillon interne prêt
-   (`docs/commercial/CASE_STUDY_DIALLO_FRERES.md`), mais **non publiable**
+   (conservé hors du dépôt), mais **non publiable**
    tant que le consentement écrit du propriétaire n'est pas obtenu (voir la
    checklist en tête du document). Action requise de votre côté : reprendre
    contact avec le magasin.
