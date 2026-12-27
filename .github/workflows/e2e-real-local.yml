@@ -5,9 +5,10 @@ name: E2E real backend (local Supabase)
 # stack receives every committed migration (committed native replay), then a
 # test organization and four accounts generated for this run only. Nothing is
 # read from or written to a remote project: no production credentials are used.
+#
+# On demand only: a run lasts up to 60 minutes and is not a required check.
+# Start it with: gh workflow run e2e-real-local.yml --ref <branch>
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

@@ -89,7 +89,7 @@ Depuis le durcissement du 2026-07-28, les dépenses d'un autre magasin de la mê
 
 ## Règle Diallo & Frères
 
-Diallo & Frères est un magasin pilote réel avec des données réelles. Pour toute intervention support/debug sur ce module touchant leur compte : lecture, consultation, vérification de KPI/rapports/clôtures et export en lecture seule uniquement. Jamais de suppression de session, de reset, de vente factice de test, ou de clôture/approbation/rejet automatisée sans validation explicite du magasin. Tous les tests E2E automatisés du module (`e2e/cash-closing.spec.ts`) utilisent exclusivement des comptes `E2E_ADMIN`/`E2E_MANAGER`/`E2E_VENDOR` d'une organisation de test dédiée — jamais Diallo & Frères (voir `docs/production/DIALLO_FRERES_PILOT_STATUS.md`).
+Diallo & Frères est un magasin pilote réel avec des données réelles. Pour toute intervention support/debug sur ce module touchant leur compte : lecture, consultation, vérification de KPI/rapports/clôtures et export en lecture seule uniquement. Jamais de suppression de session, de reset, de vente factice de test, ou de clôture/approbation/rejet automatisée sans validation explicite du magasin. Tous les tests E2E automatisés du module (`e2e/cash-closing.spec.ts`) utilisent exclusivement des comptes `E2E_ADMIN`/`E2E_MANAGER`/`E2E_VENDOR` d'une organisation de test dédiée — jamais Diallo & Frères.
 
 ## Rollback / désactivation d'urgence
 
