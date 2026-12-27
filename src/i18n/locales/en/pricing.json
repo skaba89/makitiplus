@@ -2,6 +2,7 @@
   "title": "Choose your plan",
   "subtitle": "The smart, offline-first point of sale for shops, wholesalers and retail chains in Africa.",
   "planHighlights": {
+    "essentiel": "For small shops",
     "croissance": "For growing shops",
     "enterprise": "For chains and wholesalers"
   },
@@ -40,5 +41,7 @@
   "contactUs": "Contact us",
   "loading": "Loading plans…",
   "unavailableTitle": "Plans cannot be displayed right now.",
-  "unavailableBody": "Check your connection, then reload the page."
+  "unavailableBody": "Check your connection, then reload the page.",
+  "trialNote": "14-day free trial, then choose your plan.",
+  "currencyNote": "Prices are set in Guinean francs (GNF). Amounts shown in another currency are indicative."
 }

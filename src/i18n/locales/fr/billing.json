@@ -66,24 +66,12 @@
     "dialogDescription": "Sélectionnez le plan et la durée souhaités. L'abonnement sera mis à jour via le RPC sécurisé.",
     "planLabel": "Plan",
     "planChoicePlaceholder": "Choisir un plan",
-    "planStarter": "Starter — Gratuit",
-    "planPilotNational": "Pilote National — Gratuit (7 jours)",
-    "planCroissance": "Croissance — 39,90 EUR/mois",
-    "planEnterprise": "Enterprise — 99,90 EUR/mois",
-    "planNameStarter": "Starter",
-    "planNameCroissance": "Croissance",
-    "planNameEnterprise": "Enterprise",
-    "planNamePilotNational": "Pilote National",
     "durationLabel": "Durée",
     "paymentRefLabel": "Référence paiement (optionnel)",
     "paymentRefPlaceholder": "ex: MM-20260705-001",
     "reasonLabel": "Motif (optionnel)",
     "reasonPlaceholder": "ex: Paiement Mobile Money reçu",
     "priceSummaryFree": "Gratuit",
-    "priceSummaryCroissanceMonth": "39,90 EUR/mois",
-    "priceSummaryCroissanceYear": "399,00 EUR/an",
-    "priceSummaryEnterpriseMonth": "99,90 EUR/mois",
-    "priceSummaryEnterpriseYear": "999,00 EUR/an",
     "cancelButton": "Annuler",
     "confirmButton": "Confirmer le changement",
     "extendTitle": "Prolonger l'abonnement",
@@ -91,7 +79,10 @@
     "extend1Month": "+1 mois",
     "extend3Months": "+3 mois",
     "extend1Year": "+1 an",
-    "auditNote": "Toute modification est enregistrée dans le journal d'audit (subscription_events) et nécessite le rôle super_admin côté serveur."
+    "auditNote": "Toute modification est enregistrée dans le journal d'audit (subscription_events) et nécessite le rôle super_admin côté serveur.",
+    "pricePerMonth": "{{price}}/mois",
+    "amountDue": "{{price}} à encaisser pour {{duration}}",
+    "priceUnavailable": "Prix indisponible"
   },
   "manageSub": {
     "title": "Gérer votre abonnement",
@@ -105,12 +96,9 @@
     "copiedButton": "Copié !"
   },
   "stripeCheckout": {
-    "chooseTitle": "Choisissez un plan pour commencer",
-    "chooseDescription": "À partir de 39,90 EUR/mois — POS, gestion stock, clients à crédit",
-    "startButton": "Commencer",
-    "upgradeTitle": "Passez à Enterprise pour boutiques illimitées, API et support prioritaire",
-    "upgradeDescription": "99,90 EUR/mois — Boutiques et utilisateurs illimités, assistant IA, programme fidélité",
-    "upgradeButton": "Upgrader"
+    "title": "Choisissez votre forfait",
+    "description": "Tarifs mensuels. Le changement prend effet après le paiement.",
+    "planButton": "{{plan}} — {{price}}/mois"
   },
   "comparePlans": {
     "cardTitle": "Comparer les plans",
@@ -131,7 +119,8 @@
       "prioritySupport": "Support prioritaire",
       "aiAssistant": "Assistant IA",
       "loyaltyProgram": "Programme fidélité"
-    }
+    },
+    "pricePerMonth": "{{price}}/mois"
   },
   "toasts": {
     "genericErrorTitle": "Erreur",

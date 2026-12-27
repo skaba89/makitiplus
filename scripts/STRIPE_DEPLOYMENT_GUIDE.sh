@@ -48,31 +48,17 @@ supabase functions deploy stripe-portal   --project-ref <VOTRE_PROJECT_REF>
 
 # Aller sur : https://dashboard.stripe.com/products
 
-# ┌─────────────────────────────────────────────────────────────────────┐
-# │ PRODUIT 1 : Croissance — Mensuel                                   │
-# │  Nom      : MakitiPlus Croissance                                   │
-# │  Prix     : 9 900 FCFA/mois (= 9 900 centimes = ~15€)              │
-# │  Récurrent : Mensuel                                                │
-# │  → Noter le price_id (price_xxx...)                                 │
-# ├─────────────────────────────────────────────────────────────────────┤
-# │ PRODUIT 2 : Croissance — Annuel                                    │
-# │  Nom      : MakitiPlus Croissance (Annuel)                          │
-# │  Prix     : 99 000 FCFA/an (= ~150€, 2 mois gratuits)              │
-# │  Récurrent : Annuel                                                 │
-# │  → Noter le price_id (price_xxx...)                                 │
-# ├─────────────────────────────────────────────────────────────────────┤
-# │ PRODUIT 3 : Enterprise — Mensuel                                    │
-# │  Nom      : MakitiPlus Enterprise                                   │
-# │  Prix     : 29 900 FCFA/mois (= ~45€)                              │
-# │  Récurrent : Mensuel                                                │
-# │  → Noter le price_id (price_xxx...)                                 │
-# ├─────────────────────────────────────────────────────────────────────┤
-# │ PRODUIT 4 : Enterprise — Annuel                                     │
-# │  Nom      : MakitiPlus Enterprise (Annuel)                          │
-# │  Prix     : 299 000 FCFA/an (= ~450€, 2 mois gratuits)             │
-# │  Récurrent : Annuel                                                 │
-# │  → Noter le price_id (price_xxx...)                                 │
-# └─────────────────────────────────────────────────────────────────────┘
+# Grille validée le 27/12/2026 (MKP-017). GNF est une devise sans décimale chez
+# Stripe : saisir 195000, pas 195000.00. Vérifier d'abord que le compte Stripe
+# accepte le GNF. Les montants doivent être identiques à la table public.plans.
+#
+#   Produit                  Mensuel        Annuel (2 mois offerts)
+#   MakitiPlus Essentiel     195 000 GNF    1 950 000 GNF
+#   MakitiPlus Croissance    390 000 GNF    3 900 000 GNF
+#   MakitiPlus Enterprise    665 000 GNF    6 650 000 GNF
+#
+# Créer un prix récurrent par case et noter les 6 price_id (price_xxx...).
+# Archiver les anciens prix pour les nouvelles souscriptions.
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -91,10 +77,12 @@ supabase secrets set --project-ref <VOTRE_PROJECT_REF> \
 
 # 3c. Price IDs (obtenus à l'étape 2)
 supabase secrets set --project-ref <VOTRE_PROJECT_REF> \
-  STRIPE_PRICE_CROISSANCE_MONTHLY=price_VOTRE_ID_CROISSANCE_MENSUEL \
-  STRIPE_PRICE_CROISSANCE_YEARLY=price_VOTRE_ID_CROISSANCE_ANNUEL \
-  STRIPE_PRICE_ENTERPRISE_MONTHLY=price_VOTRE_ID_ENTERPRISE_MENSUEL \
-  STRIPE_PRICE_ENTERPRISE_YEARLY=price_VOTRE_ID_ENTERPRISE_ANNUEL
+  STRIPE_PRICE_ID_ESSENTIEL_MONTHLY=price_VOTRE_ID_ESSENTIEL_MENSUEL \
+  STRIPE_PRICE_ID_ESSENTIEL_YEARLY=price_VOTRE_ID_ESSENTIEL_ANNUEL \
+  STRIPE_PRICE_ID_CROISSANCE_MONTHLY=price_VOTRE_ID_CROISSANCE_MENSUEL \
+  STRIPE_PRICE_ID_CROISSANCE_YEARLY=price_VOTRE_ID_CROISSANCE_ANNUEL \
+  STRIPE_PRICE_ID_ENTERPRISE_MONTHLY=price_VOTRE_ID_ENTERPRISE_MENSUEL \
+  STRIPE_PRICE_ID_ENTERPRISE_YEARLY=price_VOTRE_ID_ENTERPRISE_ANNUEL
 
 # 3d. URL de l'app
 supabase secrets set --project-ref <VOTRE_PROJECT_REF> \
@@ -145,7 +133,7 @@ supabase secrets set --project-ref <VOTRE_PROJECT_REF> \
 # [ ] CLI Supabase installée + login
 # [ ] Projet lié (supabase link)
 # [ ] Edge Functions déployées (stripe-checkout, stripe-webhook, stripe-portal)
-# [ ] Produits Stripe créés (4 prix : croissance mensuel/annuel, enterprise mensuel/annuel)
+# [ ] Produits Stripe créés (6 prix : essentiel, croissance et enterprise, mensuel et annuel)
 # [ ] Price IDs notés et configurés comme secrets
 # [ ] STRIPE_SECRET_KEY configuré
 # [ ] Webhook Stripe créé avec les 4 événements

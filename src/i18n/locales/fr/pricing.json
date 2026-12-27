@@ -2,6 +2,7 @@
   "title": "Choisissez votre plan",
   "subtitle": "La caisse intelligente et offline-first pour les boutiques, grossistes et chaînes de magasins en Afrique.",
   "planHighlights": {
+    "essentiel": "Pour les petites boutiques",
     "croissance": "Pour les boutiques qui grandissent",
     "enterprise": "Pour les chaînes et grossistes"
   },
@@ -40,5 +41,7 @@
   "contactUs": "Contactez-nous",
   "loading": "Chargement des offres…",
   "unavailableTitle": "Les offres ne peuvent pas être affichées pour le moment.",
-  "unavailableBody": "Vérifiez votre connexion puis rechargez la page."
+  "unavailableBody": "Vérifiez votre connexion puis rechargez la page.",
+  "trialNote": "Essai gratuit de 14 jours, puis choisissez votre forfait.",
+  "currencyNote": "Tarifs fixés en francs guinéens (GNF). Les montants affichés dans une autre devise sont indicatifs."
 }

@@ -18,7 +18,7 @@ import { useStripeCheckout } from "@/hooks/useStripeCheckout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, X, ArrowRight, ArrowLeft, Loader2, Sparkles, Rocket, Crown } from "lucide-react";
+import { Check, X, ArrowRight, ArrowLeft, Loader2, Sparkles, Rocket, Crown, Store } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/hooks/useCurrency";
 import { BrandLogo } from "@/components/shared/BrandMark";
@@ -29,11 +29,12 @@ const STEPS = ["welcome", "plan", "confirm"] as const;
 type Step = (typeof STEPS)[number];
 
 const PLAN_ICONS: Record<string, React.ReactNode> = {
+  essentiel: <Store className="h-8 w-8 text-primary" />,
   croissance: <Rocket className="h-8 w-8 text-warning" />,
   enterprise: <Crown className="h-8 w-8 text-highlight" />,
 };
 
-const PLAN_DESCRIPTION_IDS = new Set(["croissance", "enterprise"]);
+const PLAN_DESCRIPTION_IDS = new Set(["essentiel", "croissance", "enterprise"]);
 
 type PlanFeatureKey =
   | "has_advanced_reports" | "has_exports" | "has_supplier_management" | "has_custom_branding"
@@ -100,7 +101,7 @@ export default function Onboarding() {
 
   return (
     <main className="min-h-[100svh] bg-background flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-4xl">
+      <div className="w-full max-w-5xl">
         <div className="mb-6 flex justify-center">
           <BrandLogo />
         </div>
@@ -175,7 +176,7 @@ export default function Onboarding() {
                 <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
               </div>
             ) : (
-              <div className="grid md:grid-cols-2 gap-4 lg:gap-6">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
                 {plans?.map((plan) => {
                   const isSelected = selectedPlan === plan.id;
                   const isPopular = plan.id === "croissance";

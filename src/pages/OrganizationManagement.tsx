@@ -9,7 +9,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { usePlans, type Plan } from "@/hooks/useSubscription";
+import { useAssignablePlans, type Plan } from "@/hooks/useSubscription";
+import { formatContractPrice, planAmountDue, planDisplayName } from "@/lib/plans";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -90,7 +91,7 @@ export default function OrganizationManagement() {
   const { userRole } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { data: plans } = usePlans();
+  const { data: plans } = useAssignablePlans(userRole === "super_admin");
 
   const [search, setSearch] = useState("");
   const [changeDialogOpen, setChangeDialogOpen] = useState(false);
@@ -468,7 +469,7 @@ export default function OrganizationManagement() {
                   <SelectContent>
                     {plans?.map((plan: Plan) => (
                       <SelectItem key={plan.id} value={plan.id}>
-                        {plan.name} — {plan.price_monthly === 0 ? "Gratuit" : `${plan.price_monthly.toFixed(2).replace(".00", "")} EUR/mois`}
+                        {plan.name} — {plan.price_monthly === 0 ? "Gratuit" : `${formatContractPrice(plan.price_monthly, plan.currency)}/mois`}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -516,23 +517,16 @@ export default function OrganizationManagement() {
               {selectedPlan && (
                 <div className="p-3 bg-muted rounded-lg text-sm">
                   <p className="font-medium">
-                    {selectedPlan === "starter"
-                      ? "Essai gratuit"
-                      : selectedPlan === "croissance"
-                      ? "Croissance"
-                      : "Enterprise"}
+                    {planDisplayName(selectedPlan)}
                     {" — "}
-                    {selectedDuration === "1year"
-                      ? selectedPlan === "croissance"
-                        ? "399,00 EUR/an"
-                        : selectedPlan === "enterprise"
-                        ? "999,00 EUR/an"
-                        : "Gratuit"
-                      : selectedPlan === "croissance"
-                      ? "39,90 EUR/mois"
-                      : selectedPlan === "enterprise"
-                      ? "99,90 EUR/mois"
-                      : "Gratuit"}
+                    {(() => {
+                      const plan = plans?.find((p) => p.id === selectedPlan);
+                      if (!plan) return "prix indisponible";
+                      if (plan.price_monthly === 0) return "Gratuit";
+                      const yearly = selectedDuration === "1year";
+                      const amount = planAmountDue(plan, yearly ? "1_year" : "1_month") ?? plan.price_monthly;
+                      return `${formatContractPrice(amount, plan.currency)}${yearly ? "/an" : "/mois"}`;
+                    })()}
                   </p>
                 </div>
               )}

@@ -57,6 +57,7 @@ describe("i18n Phase 2 — clés t() de Pricing.tsx résolues en fr et en", () =
 
   it("les clés dynamiques (planHighlights.*, features.*) référencées dans le code existent bien dans les deux langues", () => {
     const dynamicKeyPaths = [
+      "planHighlights.essentiel",
       "planHighlights.croissance",
       "planHighlights.enterprise",
       "features.has_advanced_reports",

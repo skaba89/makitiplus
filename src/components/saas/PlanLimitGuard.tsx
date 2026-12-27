@@ -18,6 +18,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { planDisplayName } from "@/lib/plans";
 
 interface PlanLimitGuardProps {
   limitType: LimitType;
@@ -92,7 +93,7 @@ function UpgradePrompt({ limitType, currentCount, limitValue, planId }: UpgradeP
             Limite atteinte : {currentCount}/{limitValue ?? "∞"} {label}
           </p>
           <p className="text-xs text-muted-foreground">
-            Plan actuel : {planId === "starter" ? "Starter" : planId === "croissance" ? "Croissance" : "Enterprise"}
+            Plan actuel : {planDisplayName(planId)}
           </p>
         </div>
         <Button

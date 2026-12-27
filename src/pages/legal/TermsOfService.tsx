@@ -52,8 +52,8 @@ export default function TermsOfService() {
 
           <h2>3. Plans et paiement</h2>
           <p>
-            MakitiPlus propose plusieurs plans (Starter, Croissance,
-            Enterprise, ainsi qu'un plan Pilote National selon éligibilité).
+            MakitiPlus propose plusieurs plans (Essentiel, Croissance,
+            Enterprise, après un essai gratuit de 14 jours, ainsi qu'un plan Pilote National selon éligibilité).
             Le paiement peut s'effectuer par carte bancaire (lorsque cette
             option est activée), ou manuellement via Mobile Money (Orange
             Money, MTN Money...), espèces au bureau, ou virement bancaire,
