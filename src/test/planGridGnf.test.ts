@@ -51,9 +51,12 @@ describe("Aucun prix d'abonnement en dur dans l'interface", () => {
   const files = execFileSync("git", ["ls-files", "src"], { encoding: "utf8" })
     .trim().split("\n").filter((f) => /\.(tsx?|json)$/.test(f) && !f.startsWith("src/test/") && fs.existsSync(f));
   it("anciens prix en euros et montants GNF absents de src/", () => {
-    const forbidden = /39[.,]90|99[.,]90|399[.,]00|999[.,]00|EUR\/(mois|an)|\b(195|390|665)[\s_.]?000\b/;
+    const euros = /39[.,]90|99[.,]90|399[.,]00|999[.,]00|EUR\/(mois|an)/;
+    const gnf = /\b(195|390|665)[\s_.]?000\b/;
+    // Diagnostic.tsx cite la migration « 195000 » (heure 19:50:00), pas un prix.
+    const notAPrice = ["src/pages/Diagnostic.tsx"];
     expect(files.length).toBeGreaterThan(100);
-    expect(files.filter((f) => forbidden.test(read(f)))).toEqual([]);
+    expect(files.filter((f) => euros.test(read(f)) || (gnf.test(read(f)) && !notAPrice.includes(f)))).toEqual([]);
   });
 });
 
