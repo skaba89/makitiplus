@@ -36,6 +36,25 @@ AUTH_GUARDS = (
     re.compile(r"\bauth\.uid\s*\(\s*\)", re.I),
 )
 
+# Platform RPCs that act on ANY organization by design: the caller is a
+# super_admin, never a member of the target. Exact names only, decided by the
+# owner on 2026-12-27 (#97). The exemption holds only while SUPER_ADMIN_GATE
+# matches: the very first statement must reject every non super_admin, with no
+# initializer in DECLARE that could run before it.
+SUPER_ADMIN_RPCS = frozenset({"admin_update_organization_subscription"})
+FUNCTION_NAME = re.compile(r"\bFUNCTION\s+public\.([a-z_]\w*)\s*\(", re.IGNORECASE)
+SUPER_ADMIN_GATE = re.compile(
+    r"^AS\s+(\$\w*\$)\s*(?:DECLARE\b(?:(?!\bBEGIN\b|:=|=|\bDEFAULT\b)[\s\S])*)?"
+    r"BEGIN\s+IF\s+NOT\s+public\.is_super_admin\s*\(\s*\)\s+THEN\s+"
+    r"RAISE\s+EXCEPTION\s+'[^']*'\s*;\s*END\s+IF\s*;",
+    re.IGNORECASE,
+)
+
+def is_gated_super_admin_rpc(header: str, body: str) -> bool:
+    name = FUNCTION_NAME.search(header)
+    return bool(name and name.group(1).lower() in SUPER_ADMIN_RPCS
+                and SUPER_ADMIN_GATE.search(body))
+
 def without_comments(sql: str) -> str:
     """Ignore SQL comments so fake guards in comments cannot satisfy lint."""
     sql = re.sub(r"/\*[\s\S]*?\*/", " ", sql)
@@ -94,6 +113,8 @@ def audit_change(before: str, after: str) -> list[str]:
                     "get_user_organization_id(), is_member_of_organization(...), "
                     "is_super_admin() or auth.uid())."
                 )
+            continue
+        if is_gated_super_admin_rpc(header, body):
             continue
         # A generic auth.uid() or super_admin check is not sufficient on its own:
         # require explicit target-org scoping, or a combination of authenticated

@@ -66,24 +66,12 @@
     "dialogDescription": "Select the desired plan and duration. The subscription will be updated via the secured RPC.",
     "planLabel": "Plan",
     "planChoicePlaceholder": "Choose a plan",
-    "planStarter": "Starter — Free",
-    "planPilotNational": "National Pilot — Free (7 days)",
-    "planCroissance": "Croissance — €39.90/month",
-    "planEnterprise": "Enterprise — €99.90/month",
-    "planNameStarter": "Starter",
-    "planNameCroissance": "Croissance",
-    "planNameEnterprise": "Enterprise",
-    "planNamePilotNational": "National Pilot",
     "durationLabel": "Duration",
     "paymentRefLabel": "Payment reference (optional)",
     "paymentRefPlaceholder": "e.g.: MM-20260705-001",
     "reasonLabel": "Reason (optional)",
     "reasonPlaceholder": "e.g.: Mobile Money payment received",
     "priceSummaryFree": "Free",
-    "priceSummaryCroissanceMonth": "€39.90/month",
-    "priceSummaryCroissanceYear": "€399.00/year",
-    "priceSummaryEnterpriseMonth": "€99.90/month",
-    "priceSummaryEnterpriseYear": "€999.00/year",
     "cancelButton": "Cancel",
     "confirmButton": "Confirm change",
     "extendTitle": "Extend subscription",
@@ -91,7 +79,10 @@
     "extend1Month": "+1 month",
     "extend3Months": "+3 months",
     "extend1Year": "+1 year",
-    "auditNote": "Every change is logged in the audit trail (subscription_events) and requires the super_admin role server-side."
+    "auditNote": "Every change is logged in the audit trail (subscription_events) and requires the super_admin role server-side.",
+    "pricePerMonth": "{{price}}/month",
+    "amountDue": "{{price}} to collect for {{duration}}",
+    "priceUnavailable": "Price unavailable"
   },
   "manageSub": {
     "title": "Manage your subscription",
@@ -105,12 +96,9 @@
     "copiedButton": "Copied!"
   },
   "stripeCheckout": {
-    "chooseTitle": "Choose a plan to get started",
-    "chooseDescription": "Starting at €39.90/month — POS, stock management, credit customers",
-    "startButton": "Get started",
-    "upgradeTitle": "Upgrade to Enterprise for unlimited stores, API and priority support",
-    "upgradeDescription": "€99.90/month — Unlimited stores and users, AI assistant, loyalty program",
-    "upgradeButton": "Upgrade"
+    "title": "Choose your plan",
+    "description": "Monthly prices. The change takes effect after payment.",
+    "planButton": "{{plan}} — {{price}}/month"
   },
   "comparePlans": {
     "cardTitle": "Compare plans",
@@ -131,7 +119,8 @@
       "prioritySupport": "Priority support",
       "aiAssistant": "AI assistant",
       "loyaltyProgram": "Loyalty program"
-    }
+    },
+    "pricePerMonth": "{{price}}/month"
   },
   "toasts": {
     "genericErrorTitle": "Error",

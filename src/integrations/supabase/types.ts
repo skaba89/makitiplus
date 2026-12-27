@@ -580,6 +580,7 @@ export type Database = {
           has_supplier_management: boolean
           id: string
           is_active: boolean
+          is_public: boolean
           max_products: number | null
           max_sales_per_month: number | null
           max_stores: number | null
@@ -608,6 +609,7 @@ export type Database = {
           has_supplier_management?: boolean
           id: string
           is_active?: boolean
+          is_public?: boolean
           max_products?: number | null
           max_sales_per_month?: number | null
           max_stores?: number | null
@@ -636,6 +638,7 @@ export type Database = {
           has_supplier_management?: boolean
           id?: string
           is_active?: boolean
+          is_public?: boolean
           max_products?: number | null
           max_sales_per_month?: number | null
           max_stores?: number | null
@@ -2460,6 +2463,7 @@ export type Database = {
           has_supplier_management: boolean
           id: string
           is_active: boolean
+          is_public: boolean
           max_products: number | null
           max_sales_per_month: number | null
           max_stores: number | null
@@ -2826,7 +2830,7 @@ export type Database = {
         | "point_vente_telecom"
         | "salon_coiffure"
         | "autre"
-      subscription_plan: "starter" | "croissance" | "enterprise"
+      subscription_plan: "starter" | "essentiel" | "croissance" | "enterprise"
       sync_status: "synced" | "pending" | "conflict"
       user_role: "super_admin" | "admin" | "manager" | "vendeur" | "comptable"
     }
@@ -3026,7 +3030,7 @@ export const Constants = {
         "salon_coiffure",
         "autre",
       ],
-      subscription_plan: ["starter", "croissance", "enterprise"],
+      subscription_plan: ["starter", "essentiel", "croissance", "enterprise"],
       sync_status: ["synced", "pending", "conflict"],
       user_role: ["super_admin", "admin", "manager", "vendeur", "comptable"],
     },

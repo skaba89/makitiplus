@@ -97,5 +97,39 @@ THEN RAISE EXCEPTION 'denied' USING ERRCODE='42501'; END IF;"""
         self.assertEqual(guard.audit_change("", sql("PERFORM 1;").replace(
             "SECURITY DEFINER", "SECURITY INVOKER")), [])
 
+GATE = "IF NOT public.is_super_admin() THEN RAISE EXCEPTION 'denied'; END IF;"
+WRITE = "UPDATE public.organizations SET name = 'x' WHERE id = p_organization_id;"
+
+def admin_sql(body, name="admin_update_organization_subscription", declare=""):
+    return (sql(body).replace("change_credit", name)
+            .replace("$$ BEGIN", f"$$ {declare} BEGIN", 1))
+
+class SuperAdminExemptionTests(unittest.TestCase):
+    """The exemption is one exact name AND a super_admin gate placed first."""
+    def findings(self, *args, **kwargs):
+        return len(guard.audit_change("", admin_sql(*args, **kwargs)))
+
+    def test_accepts_listed_rpc_with_gate_first(self):
+        self.assertEqual(self.findings(GATE + WRITE), 0)
+        self.assertEqual(self.findings(GATE + WRITE, declare="DECLARE v_old TEXT;"), 0)
+
+    def test_rejects_same_gate_on_any_other_function(self):
+        self.assertEqual(self.findings(GATE + WRITE, name="change_credit"), 1)
+        self.assertEqual(self.findings(
+            GATE + WRITE, name="admin_update_organization_subscription_v2"), 1)
+
+    def test_rejects_listed_rpc_without_gate(self):
+        self.assertEqual(self.findings(WRITE), 1)
+        self.assertEqual(self.findings("PERFORM public.is_super_admin();" + WRITE), 1)
+
+    def test_rejects_gate_after_a_write(self):
+        self.assertEqual(self.findings(WRITE + GATE), 1)
+        self.assertEqual(self.findings(GATE, declare="DECLARE v INT := public.f();"), 1)
+
+    def test_rejects_weakened_gate(self):
+        self.assertEqual(self.findings(GATE.replace("()", "() AND FALSE") + WRITE), 1)
+        self.assertEqual(self.findings(GATE.replace("EXCEPTION", "NOTICE") + WRITE), 1)
+        self.assertEqual(self.findings("-- " + GATE + "\n" + WRITE), 1)
+
 if __name__ == "__main__":
     unittest.main()

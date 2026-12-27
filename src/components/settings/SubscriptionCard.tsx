@@ -9,7 +9,9 @@ import { reportError } from "@/lib/sentry";
 import { useToast } from "@/hooks/use-toast";
 
 const PLAN_LABELS: Record<string, { label: string; color: string }> = {
-  starter: { label: "Starter", color: "bg-muted text-foreground" },
+  starter: { label: "Essai gratuit", color: "bg-muted text-foreground" },
+  pilot_national: { label: "Pilote National", color: "bg-muted text-foreground" },
+  essentiel: { label: "Essentiel", color: "bg-success-soft text-success" },
   croissance: { label: "Croissance", color: "bg-info-soft text-info" },
   enterprise: { label: "Enterprise", color: "bg-highlight-soft text-highlight" },
 };

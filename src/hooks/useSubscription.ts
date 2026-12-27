@@ -294,6 +294,30 @@ export function usePlans() {
   });
 }
 
+// ─── useAssignablePlans ───────────────────────────────────────
+
+/**
+ * Forfaits qu'un super_admin peut affecter, y compris l'essai et le pilote qui
+ * ne sont plus proposés au public. La RLS de `plans` limite les autres rôles.
+ */
+export function useAssignablePlans(enabled: boolean) {
+  return useQuery({
+    queryKey: ["plans", "assignable"],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("plans")
+        .select("*")
+        .eq("is_active", true)
+        .order("sort_order");
+      if (error) throw error;
+      return data as Plan[];
+    },
+    staleTime: 30 * 60 * 1000,
+    retry: 1,
+  });
+}
+
 // ─── Helper: isWithinLimit ────────────────────────────────────
 
 /** Quick check: returns true if the action is allowed within the plan */

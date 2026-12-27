@@ -20,6 +20,7 @@ import { Check, X, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const PLAN_HIGHLIGHT_KEYS: Record<string, string> = {
+  essentiel: "planHighlights.essentiel",
   croissance: "planHighlights.croissance",
   enterprise: "planHighlights.enterprise",
 };
@@ -59,16 +60,17 @@ export default function Pricing() {
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             {t("subtitle")}
           </p>
+          <p className="mt-4 font-semibold text-primary">{t("trialNote")}</p>
         </div>
       </div>
 
       {/* Plans Grid */}
       <div className="max-w-6xl mx-auto px-4 pt-12 pb-16 sm:pt-16">
-        <div className="grid md:grid-cols-2 gap-6 lg:gap-8 max-w-4xl mx-auto items-stretch">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mx-auto items-stretch">
           {isLoading && (
             <div role="status" aria-live="polite" className="contents">
               <span className="sr-only">{t("loading")}</span>
-              {[0, 1].map((i) => (
+              {[0, 1, 2].map((i) => (
                 <div key={i} aria-hidden="true" className="flex min-h-[28rem] flex-col gap-4 rounded-2xl border border-border bg-card p-6">
                   <div className="mx-auto h-6 w-32 animate-pulse rounded bg-muted" />
                   <div className="mx-auto h-10 w-44 animate-pulse rounded bg-muted" />
@@ -81,7 +83,7 @@ export default function Pricing() {
             </div>
           )}
           {!isLoading && !plans?.length && (
-            <div role="status" className="md:col-span-2 rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
+            <div role="status" className="md:col-span-2 lg:col-span-3 rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
               <p className="font-semibold">{t("unavailableTitle")}</p>
               <p className="mt-2 text-sm text-muted-foreground">{t("unavailableBody")}</p>
             </div>
@@ -108,6 +110,7 @@ export default function Pricing() {
           <p className="text-muted-foreground mb-4">
             {t("footerIncludes")}
           </p>
+          <p className="text-sm text-muted-foreground mb-4">{t("currencyNote")}</p>
           <p className="text-sm text-muted-foreground">
             {t("customPlan")}{" "}
             <a href="mailto:contact@makitiplus.com" className="text-primary underline">
@@ -154,7 +157,7 @@ function PlanCard({ plan, highlight, isCurrent, onSelect }: PlanCardProps) {
   const { t } = useTranslation("pricing");
   const isPopular = plan.id === "croissance";
   const isEnterprise = plan.id === "enterprise";
-  // Les prix sont stockés dans plan.currency (USD) — convertis vers la devise
+  // Les prix sont fixés dans plan.currency (GNF) — convertis vers la devise
   // locale de l'utilisateur (déduite de son profil, ou Guinée/GNF par défaut
   // pour un visiteur non connecté) via le même système de taux de change que
   // le reste de l'app (useExchangeRates, base USD). Fallback gracieux : si les

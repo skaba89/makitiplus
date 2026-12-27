@@ -10,7 +10,7 @@
  */
 
 import { useTranslation } from "react-i18next";
-import { useSubscription, usePlanLimit, usePlans, formatLimit, type LimitType } from "@/hooks/useSubscription";
+import { useSubscription, usePlanLimit, usePlans, useAssignablePlans, formatLimit, type LimitType } from "@/hooks/useSubscription";
 import { useStripeCheckout } from "@/hooks/useStripeCheckout";
 import { useStripePortal } from "@/hooks/useStripePortal";
 import { useAuth } from "@/contexts/AuthContext";
@@ -44,6 +44,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { useCurrency } from "@/hooks/useCurrency";
+import { formatContractPrice, planAmountDue, planDisplayName, upgradePlansFor } from "@/lib/plans";
 
 const STATUS_VARIANTS: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
   active: "default",
@@ -66,7 +67,7 @@ export default function Billing() {
   const { data: plans } = usePlans();
   const { userRole, user } = useAuth();
   const { blockMutation } = useDemo();
-  useCurrency();
+  const { formatConvertedPrice } = useCurrency();
   const [searchParams, setSearchParams] = useSearchParams();
   const { checkout, isLoading: isCheckingOut, error: checkoutError, isStripeConfigured } = useStripeCheckout();
   const { openPortal, isLoading: isPortalLoading } = useStripePortal();
@@ -88,6 +89,7 @@ export default function Billing() {
   // SECURITY: Only super_admin can manually change plans — NOT admin
   const isPlatformSuperAdmin = userRole === "super_admin";
   const isTenantAdmin = userRole === "admin";
+  const { data: assignablePlans } = useAssignablePlans(isPlatformSuperAdmin);
 
   // Fetch toutes les organisations + leurs abonnements (super_admin seulement)
   const { data: allOrgs = [], isLoading: orgsLoading } = useQuery({
@@ -202,7 +204,7 @@ export default function Billing() {
       }
 
       const result = (Array.isArray(data) ? data[0] : data) as unknown as { event_type?: string } | undefined;
-      const planLabel = selectedPlan === "croissance" ? t("superAdmin.planNameCroissance") : selectedPlan === "enterprise" ? t("superAdmin.planNameEnterprise") : selectedPlan === "pilot_national" ? t("superAdmin.planNamePilotNational") : t("superAdmin.planNameStarter");
+      const planLabel = planDisplayName(selectedPlan);
       const targetOrgName = allOrgs.find((o) => o.id === orgIdToUse)?.name || "Organisation";
       const eventLabel = result?.event_type === "upgraded" ? t("toasts.eventUpgraded") : result?.event_type === "downgraded" ? t("toasts.eventDowngraded") : t("toasts.eventRenewed");
       toast({
@@ -333,6 +335,19 @@ export default function Billing() {
     : { label: t("statusLabels.noActivePlan"), variant: "destructive" as const };
 
   const planId = subscription?.plan_id || "";
+  const upgradePlans = upgradePlansFor(plans, planId);
+
+  // Montant à encaisser pour le forfait et la durée choisis (devise du contrat).
+  const planToAssign = assignablePlans?.find((p) => p.id === selectedPlan);
+  const amountDue = planToAssign ? planAmountDue(planToAssign, selectedDuration) : null;
+  const amountDueLabel = !planToAssign || amountDue === null
+    ? t("superAdmin.priceUnavailable")
+    : amountDue === 0
+      ? t("superAdmin.priceSummaryFree")
+      : t("superAdmin.amountDue", {
+          price: formatContractPrice(amountDue, planToAssign.currency),
+          duration: t(`durationOptions.${selectedDuration}`),
+        });
 
   return (
     <DashboardLayout>
@@ -610,10 +625,13 @@ export default function Billing() {
                           <SelectValue placeholder={t("superAdmin.planChoicePlaceholder")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="starter">{t("superAdmin.planStarter")}</SelectItem>
-                          <SelectItem value="pilot_national">{t("superAdmin.planPilotNational")}</SelectItem>
-                          <SelectItem value="croissance">{t("superAdmin.planCroissance")}</SelectItem>
-                          <SelectItem value="enterprise">{t("superAdmin.planEnterprise")}</SelectItem>
+                          {assignablePlans?.map((plan) => (
+                            <SelectItem key={plan.id} value={plan.id}>
+                              {planDisplayName(plan.id)} — {plan.price_monthly === 0
+                                ? t("superAdmin.priceSummaryFree")
+                                : t("superAdmin.pricePerMonth", { price: formatContractPrice(plan.price_monthly, plan.currency) })}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
@@ -653,12 +671,9 @@ export default function Billing() {
                     {selectedPlan && (
                       <div className="p-3 bg-muted rounded-lg text-sm">
                         <p className="font-medium">
-                          {selectedPlan === "starter" ? t("superAdmin.planNameStarter") : selectedPlan === "croissance" ? t("superAdmin.planNameCroissance") : t("superAdmin.planNameEnterprise")}
+                          {planDisplayName(selectedPlan)}
                           {" — "}
-                          {selectedDuration === "1_year"
-                            ? selectedPlan === "croissance" ? t("superAdmin.priceSummaryCroissanceYear") : selectedPlan === "enterprise" ? t("superAdmin.priceSummaryEnterpriseYear") : t("superAdmin.priceSummaryFree")
-                            : selectedPlan === "croissance" ? t("superAdmin.priceSummaryCroissanceMonth") : selectedPlan === "enterprise" ? t("superAdmin.priceSummaryEnterpriseMonth") : t("superAdmin.priceSummaryFree")
-                          }
+                          {amountDueLabel}
                         </p>
                       </div>
                     )}
@@ -679,7 +694,7 @@ export default function Billing() {
               <div className="flex-1">
                 <h4 className="font-medium">{t("superAdmin.extendTitle")}</h4>
                 <p className="text-sm text-muted-foreground">
-                  {t("superAdmin.extendDescription", { plan: planId === "enterprise" ? t("superAdmin.planNameEnterprise") : planId === "croissance" ? t("superAdmin.planNameCroissance") : t("superAdmin.planNameStarter") })}
+                  {t("superAdmin.extendDescription", { plan: planDisplayName(allOrgs.find((o) => o.id === effectiveTargetOrgId)?.plan_id ?? planId) })}
                 </p>
               </div>
               <div className="flex gap-2">
@@ -740,37 +755,27 @@ export default function Billing() {
       )}
 
       {/* Stripe Checkout for upgrade */}
-      {isStripeConfigured && !subscription && (
+      {isStripeConfigured && upgradePlans.length > 0 && (
         <Card className="border-primary/50 bg-primary/5">
-          <CardContent className="flex flex-wrap items-center justify-between p-6">
+          <CardContent className="space-y-4 p-6">
             <div>
-              <h3 className="font-semibold text-lg">{t("stripeCheckout.chooseTitle")}</h3>
-              <p className="text-sm text-muted-foreground mt-1">
-                {t("stripeCheckout.chooseDescription")}
-              </p>
+              <h3 className="font-semibold text-lg">{t("stripeCheckout.title")}</h3>
+              <p className="text-sm text-muted-foreground mt-1">{t("stripeCheckout.description")}</p>
             </div>
-            <Button size="lg" onClick={() => { if (blockMutation(t("demo.actions.subscribeToPlan", { ns: "common" }))) return; checkout("croissance"); }} disabled={isCheckingOut}>
-              {isCheckingOut ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              {t("stripeCheckout.startButton")}
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-      {isStripeConfigured && planId === "croissance" && (
-        <Card className="border-primary/50 bg-primary/5">
-          <CardContent className="flex flex-wrap items-center justify-between p-6">
-            <div>
-              <h3 className="font-semibold text-lg">
-                {t("stripeCheckout.upgradeTitle")}
-              </h3>
-              <p className="text-sm text-muted-foreground mt-1">
-                {t("stripeCheckout.upgradeDescription")}
-              </p>
+            <div className="flex flex-wrap gap-3">
+              {upgradePlans.map((plan) => (
+                <Button
+                  key={plan.id}
+                  className="h-auto min-h-11 whitespace-normal"
+                  variant={plan.id === "croissance" ? "default" : "outline"}
+                  onClick={() => { if (blockMutation(t("demo.actions.subscribeToPlan", { ns: "common" }))) return; checkout(plan.id); }}
+                  disabled={isCheckingOut}
+                >
+                  {isCheckingOut ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                  {t("stripeCheckout.planButton", { plan: plan.name, price: formatConvertedPrice(plan.price_monthly, plan.currency) })}
+                </Button>
+              ))}
             </div>
-            <Button size="lg" onClick={() => { if (blockMutation(t("demo.actions.subscribeToPlan", { ns: "common" }))) return; checkout("enterprise"); }} disabled={isCheckingOut}>
-              {isCheckingOut ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              {t("stripeCheckout.upgradeButton")}
-            </Button>
           </CardContent>
         </Card>
       )}
@@ -800,7 +805,7 @@ export default function Billing() {
                     <th key={plan.id} className="text-center py-2 px-2">
                       <div className="font-semibold">{plan.name}</div>
                       <div className="text-muted-foreground text-xs">
-                        {plan.price_monthly === 0 ? t("comparePlans.freeLabel") : `${plan.price_monthly.toFixed(2).replace('.00', '')} EUR/mois`}
+                        {plan.price_monthly === 0 ? t("comparePlans.freeLabel") : t("comparePlans.pricePerMonth", { price: formatConvertedPrice(plan.price_monthly, plan.currency) })}
                       </div>
                     </th>
                   ))}

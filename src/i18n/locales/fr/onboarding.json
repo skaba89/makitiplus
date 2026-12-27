@@ -27,6 +27,7 @@
     "redirecting": "Redirection vers le paiement…",
     "saving": "Enregistrement…",
     "descriptions": {
+      "essentiel": "Pour les petites boutiques — caisse, stock et crédit client.",
       "croissance": "Pour les boutiques qui grandissent — fournisseurs, rapports avancés, exports et multi-devises.",
       "enterprise": "Pour les chaînes et grossistes — boutiques illimitées, API, support prioritaire et assistant IA."
     },

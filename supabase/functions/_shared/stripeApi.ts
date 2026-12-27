@@ -11,11 +11,14 @@ const STRIPE_API = 'https://api.stripe.com/v1';
 
 // Price IDs (set in Supabase Edge Function secrets)
 export const PRICE_IDS: Record<string, string> = {
+  essentiel_monthly: Deno.env.get('STRIPE_PRICE_ID_ESSENTIEL_MONTHLY') ?? '',
+  essentiel_yearly: Deno.env.get('STRIPE_PRICE_ID_ESSENTIEL_YEARLY') ?? '',
   croissance_monthly: Deno.env.get('STRIPE_PRICE_ID_CROISSANCE_MONTHLY') ?? Deno.env.get('STRIPE_PRICE_ID_CROISSANCE') ?? '',
   croissance_yearly: Deno.env.get('STRIPE_PRICE_ID_CROISSANCE_YEARLY') ?? '',
   enterprise_monthly: Deno.env.get('STRIPE_PRICE_ID_ENTERPRISE_MONTHLY') ?? Deno.env.get('STRIPE_PRICE_ID_ENTERPRISE') ?? '',
   enterprise_yearly: Deno.env.get('STRIPE_PRICE_ID_ENTERPRISE_YEARLY') ?? '',
-  // Legacy aliases — map "croissance"/"enterprise" to monthly price
+  // Aliases — map a bare plan key to its monthly price
+  essentiel: Deno.env.get('STRIPE_PRICE_ID_ESSENTIEL_MONTHLY') ?? '',
   croissance: Deno.env.get('STRIPE_PRICE_ID_CROISSANCE_MONTHLY') ?? Deno.env.get('STRIPE_PRICE_ID_CROISSANCE') ?? '',
   enterprise: Deno.env.get('STRIPE_PRICE_ID_ENTERPRISE_MONTHLY') ?? Deno.env.get('STRIPE_PRICE_ID_ENTERPRISE') ?? '',
 };
@@ -33,13 +36,14 @@ export function resolvePriceId(planKey: string): string | null {
 }
 
 /**
- * Resolve a Stripe price ID back to a plan key.
+ * Resolve a Stripe price ID back to a plan ID of public.plans ('croissance',
+ * never 'croissance_monthly': subscriptions.plan_id is a foreign key).
  * Returns null if the price ID doesn't match any known plan.
  */
 export function resolvePlanFromPriceId(priceId: string | undefined | null): string | null {
   if (!priceId) return null;
   for (const [plan, pid] of Object.entries(PRICE_IDS)) {
-    if (pid && pid === priceId) return plan;
+    if (pid && pid === priceId) return plan.replace(/_(monthly|yearly)$/, '');
   }
   return null;
 }

@@ -9,7 +9,7 @@ import { stripeRequest, PRICE_IDS } from '../_shared/stripeApi.ts';
 const limiter = createRateLimiter('stripe-checkout', { maxRequests: 10, windowMs: 60_000 });
 
 interface CheckoutRequest {
-  planKey?: string;       // 'croissance' or 'enterprise'
+  planKey?: string;       // 'essentiel', 'croissance' or 'enterprise'
   plan_id?: string;       // Alias for planKey (retro-compat frontend)
   billing?: string;       // 'monthly' or 'yearly' (defaults to 'monthly')
   successUrl?: string;
@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     const priceId = PRICE_IDS[compositeKey] ?? PRICE_IDS[resolvedPlanKey];
 
     if (!priceId) {
-      return new Response(JSON.stringify({ error: 'Plan invalide. Plans disponibles : croissance, enterprise' }), {
+      return new Response(JSON.stringify({ error: 'Plan invalide. Plans disponibles : essentiel, croissance, enterprise' }), {
         status: 400,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       });

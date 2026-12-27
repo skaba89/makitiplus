@@ -27,6 +27,7 @@
     "redirecting": "Redirecting to payment…",
     "saving": "Saving…",
     "descriptions": {
+      "essentiel": "For small shops — point of sale, stock and customer credit.",
       "croissance": "For growing shops — suppliers, advanced reports, exports and multi-currency.",
       "enterprise": "For chains and wholesalers — unlimited stores, API, priority support and AI assistant."
     },

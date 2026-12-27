@@ -24,9 +24,12 @@ L'utilisation du Service implique l'acceptation pleine et entière des présente
 - Génération de reçus PDF et envoi WhatsApp
 
 ### 3.2 Plans d'abonnement
-- **Starter** (gratuit) : 1 boutique, 2 utilisateurs, 500 produits
-- **Croissance** (39,90 €/mois) : 3 boutiques, 10 utilisateurs, produits illimités
-- **Enterprise** (99,90 €/mois) : boutiques illimitées, utilisateurs illimités
+- **Essai gratuit** (14 jours) : 1 boutique, 2 utilisateurs, 2 000 produits, 500 ventes par mois
+- **Essentiel** (195 000 GNF/mois ou 1 950 000 GNF/an) : 1 boutique, 2 utilisateurs, 2 000 produits
+- **Croissance** (390 000 GNF/mois ou 3 900 000 GNF/an) : 3 boutiques, 10 utilisateurs, 20 000 produits
+- **Enterprise** (665 000 GNF/mois ou 6 650 000 GNF/an) : boutiques, utilisateurs et produits illimités
+
+Les prix sont fixés en francs guinéens (GNF). Tout montant affiché dans une autre devise est indicatif.
 
 Les fonctionnalités disponibles varient selon le plan souscrit.
 
