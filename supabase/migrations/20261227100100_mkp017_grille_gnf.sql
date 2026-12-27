@@ -98,4 +98,154 @@ CREATE POLICY plans_select_own_or_admin ON public.plans
     )
   );
 
+-- 6. Activation manuelle (Mobile Money, espèces, virement) ─────────────────
+--    organizations.subscription_plan est un enum : l'écriture d'un TEXT était
+--    refusée (42804). Même contrat et mêmes contrôles ; seul le cache change.
+--    'pilot_national' n'existe pas dans l'enum : le cache est alors conservé,
+--    la table subscriptions fait autorité.
+CREATE OR REPLACE FUNCTION public.admin_update_organization_subscription(
+  p_organization_id UUID,
+  p_plan_id TEXT,
+  p_duration TEXT DEFAULT '1_month',
+  p_payment_reference TEXT DEFAULT NULL,
+  p_reason TEXT DEFAULT NULL
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_old_plan_id TEXT;
+  v_old_status TEXT;
+  v_new_period_end TIMESTAMPTZ;
+  v_event_type TEXT;
+  v_duration_interval INTERVAL;
+  v_result JSONB;
+BEGIN
+  -- Guard: Only super_admin can call this
+  IF NOT public.is_super_admin() THEN
+    RAISE EXCEPTION 'Accès refusé : seuls les super_admin peuvent modifier les abonnements.';
+  END IF;
+
+  -- Validate plan_id
+  IF NOT EXISTS (SELECT 1 FROM public.plans WHERE id = p_plan_id AND is_active = TRUE) THEN
+    RAISE EXCEPTION 'Plan invalide : % n''existe pas ou est inactif.', p_plan_id;
+  END IF;
+
+  -- Validate duration
+  CASE p_duration
+    WHEN '1_month'  THEN v_duration_interval := INTERVAL '1 month';
+    WHEN '3_months' THEN v_duration_interval := INTERVAL '3 months';
+    WHEN '6_months' THEN v_duration_interval := INTERVAL '6 months';
+    WHEN '1_year'   THEN v_duration_interval := INTERVAL '1 year';
+    ELSE RAISE EXCEPTION 'Durée invalide : %. Valeurs acceptées : 1_month, 3_months, 6_months, 1_year.', p_duration;
+  END CASE;
+
+  -- Validate organization exists
+  IF NOT EXISTS (SELECT 1 FROM public.organizations WHERE id = p_organization_id) THEN
+    RAISE EXCEPTION 'Organisation introuvable : %', p_organization_id;
+  END IF;
+
+  -- Get current subscription info
+  SELECT plan_id, status INTO v_old_plan_id, v_old_status
+  FROM public.subscriptions
+  WHERE organization_id = p_organization_id
+  ORDER BY created_at DESC
+  LIMIT 1;
+
+  -- Calculate new period end
+  v_new_period_end := NOW() + v_duration_interval;
+
+  -- Determine event type
+  IF v_old_plan_id IS NULL THEN
+    v_event_type := 'created';
+  ELSIF v_old_plan_id = p_plan_id THEN
+    v_event_type := 'renewed';
+  ELSIF
+    (SELECT sort_order FROM public.plans WHERE id = p_plan_id)
+    >
+    (SELECT sort_order FROM public.plans WHERE id = v_old_plan_id)
+  THEN
+    v_event_type := 'upgraded';
+  ELSE
+    v_event_type := 'downgraded';
+  END IF;
+
+  -- Upsert subscription
+  INSERT INTO public.subscriptions (
+    organization_id, plan_id, status,
+    current_period_start, current_period_end,
+    trial_ends_at, grace_period_ends_at, cancelled_at
+  ) VALUES (
+    p_organization_id, p_plan_id, 'active',
+    NOW(), v_new_period_end,
+    NULL, NULL, NULL
+  )
+  ON CONFLICT (organization_id) DO UPDATE SET
+    plan_id = EXCLUDED.plan_id,
+    status = 'active',
+    current_period_start = NOW(),
+    current_period_end = EXCLUDED.current_period_end,
+    trial_ends_at = NULL,
+    grace_period_ends_at = NULL,
+    cancelled_at = NULL,
+    updated_at = NOW();
+
+  -- Update organizations cache columns (WITHOUT subscription_status which may not exist)
+  UPDATE public.organizations
+  SET
+    subscription_plan = CASE
+      WHEN p_plan_id = ANY (enum_range(NULL::public.subscription_plan)::text[])
+        THEN p_plan_id::public.subscription_plan
+      ELSE subscription_plan
+    END,
+    subscription_expires_at = v_new_period_end,
+    updated_at = NOW()
+  WHERE id = p_organization_id;
+
+  -- Also set subscription_status if the column exists
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'organizations' AND column_name = 'subscription_status'
+  ) THEN
+    UPDATE public.organizations
+    SET subscription_status = 'active'
+    WHERE id = p_organization_id;
+  END IF;
+
+  -- Audit log
+  INSERT INTO public.subscription_events (
+    organization_id, event_type,
+    from_plan, to_plan,
+    performed_by,
+    metadata
+  ) VALUES (
+    p_organization_id, v_event_type,
+    v_old_plan_id, p_plan_id,
+    auth.uid(),
+    jsonb_build_object(
+      'duration', p_duration,
+      'new_period_end', v_new_period_end,
+      'payment_reference', p_payment_reference,
+      'reason', p_reason,
+      'old_status', v_old_status
+    )
+  );
+
+  -- Return result
+  v_result := jsonb_build_object(
+    'success', TRUE,
+    'organization_id', p_organization_id,
+    'plan_id', p_plan_id,
+    'event_type', v_event_type,
+    'from_plan', v_old_plan_id,
+    'period_end', v_new_period_end,
+    'duration', p_duration
+  );
+
+  RETURN v_result;
+END;
+$$;
+
 NOTIFY pgrst, 'reload schema';
