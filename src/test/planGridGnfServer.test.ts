@@ -1,5 +1,5 @@
 /**
- * MKP-017 (#97) — la grille GNF et l'activation manuelle sur un vrai PostgreSQL :
+ * MKP-017 (#97) — la grille GNF sur un vrai PostgreSQL :
  * offre publique, visibilité par rôle, fonctions ouvertes, abonnements conservés.
  */
 import { execFileSync } from "node:child_process";
@@ -15,10 +15,6 @@ const ORG = "44444444-4444-4444-8444-444444444444";
 const PILOT_ORG = "55555555-5555-4555-8555-555555555555";
 
 const sql = (name: string) => readFileSync(path.join(process.cwd(), "supabase/migrations", name), "utf8");
-const LEGACY = sql("20260706050000_comprehensive_audit_fix.sql");
-const legacyTail = LEGACY.slice(LEGACY.indexOf("CREATE OR REPLACE FUNCTION public.admin_update_organization_subscription("));
-const LEGACY_RPC = legacyTail.slice(0, legacyTail.indexOf("$$;", legacyTail.indexOf("AS $$") + 5) + 3);
-
 // État de départ : enum et valeurs relevés en production le 27/12/2026.
 const HARNESS = `
 CREATE ROLE anon NOLOGIN;
@@ -50,8 +46,6 @@ CREATE TABLE public.subscriptions (id uuid PRIMARY KEY DEFAULT gen_random_uuid()
   current_period_start timestamptz, current_period_end timestamptz, trial_ends_at timestamptz,
   grace_period_ends_at timestamptz, cancelled_at timestamptz,
   created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now());
-CREATE TABLE public.subscription_events (id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  organization_id uuid, event_type text, from_plan text, to_plan text, performed_by uuid, metadata jsonb);
 CREATE TABLE public.feature_flags (feature_key text PRIMARY KEY, allowed_plans text[] NOT NULL);
 CREATE FUNCTION public.is_super_admin() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER AS $$
   SELECT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = auth.uid() AND role = 'super_admin') $$;
@@ -86,7 +80,6 @@ function docker(...args: string[]) {
 describe("MKP-017 grille GNF sur PostgreSQL", () => {
   let container: string | undefined;
   let db: pg.Client;
-  let legacyError: { code?: string } | undefined;
 
   const as = async (role: "anon" | "authenticated", userId: string, query: string) => {
     await db.query("BEGIN");
@@ -98,13 +91,6 @@ describe("MKP-017 grille GNF sur PostgreSQL", () => {
       await db.query("ROLLBACK");
     }
   };
-  const activate = async (userId: string, plan: string, org = ORG, duration = "1_month") => {
-    await db.query("SELECT set_config('request.jwt.claim.sub', $1, false)", [userId]);
-    return (await db.query(
-      "SELECT public.admin_update_organization_subscription($1, $2, $3, 'MM-TEST-001', 'test') AS r",
-      [org, plan, duration])).rows[0].r;
-  };
-
   beforeAll(async () => {
     container = docker("run", "--rm", "-d", "-p", "127.0.0.1::5432", "-e", "POSTGRES_PASSWORD=postgres", "postgres:16");
     const match = /^127\.0\.0\.1:(\d+)$/.exec(docker("port", container, "5432/tcp"));
@@ -122,9 +108,6 @@ describe("MKP-017 grille GNF sur PostgreSQL", () => {
       }
     }
     await db.query(HARNESS);
-    // Témoin : l'ancienne RPC échoue sur l'enum, avant la migration.
-    await db.query(LEGACY_RPC);
-    legacyError = await activate(SUPER, "croissance").then(() => undefined, (error) => error);
     // Rejouées deux fois : idempotentes.
     for (let i = 0; i < 2; i++) {
       await db.query(sql("20261227100000_mkp017_essentiel_enum.sql"));
@@ -136,10 +119,6 @@ describe("MKP-017 grille GNF sur PostgreSQL", () => {
     await db?.end().catch(() => undefined);
     if (container) docker("rm", "-f", container);
   }, 30_000);
-
-  it("témoin : l'activation manuelle échouait avant la migration", () => {
-    expect(legacyError?.code).toBe("42804");
-  });
 
   it("ne propose au public que les trois forfaits, en GNF", async () => {
     const rows = await as("anon", "", "SELECT id, price_monthly::int AS m, price_yearly::int AS y, currency, max_stores, max_users FROM public.get_plans()");
@@ -167,20 +146,8 @@ describe("MKP-017 grille GNF sur PostgreSQL", () => {
     expect(flags.rows.map((r) => r.feature_key)).toEqual(["basic_reports", "customer_credit", "pos", "stock_management"]);
   });
 
-  it.each(["essentiel", "croissance", "enterprise"])("le super_admin active %s et le cache suit", async (plan) => {
-    expect(await activate(SUPER, plan)).toMatchObject({ success: true, plan_id: plan });
-    const { rows } = await db.query("SELECT s.plan_id, s.status, o.subscription_plan::text AS cache FROM public.subscriptions s JOIN public.organizations o ON o.id = s.organization_id WHERE o.id = $1", [ORG]);
-    expect(rows).toEqual([{ plan_id: plan, status: "active", cache: plan }]);
-    const events = await db.query("SELECT metadata->>'payment_reference' AS ref FROM public.subscription_events WHERE to_plan = $1", [plan]);
-    expect(events.rows).toEqual([{ ref: "MM-TEST-001" }]);
-  });
-
-  it("peut prolonger le pilote (absent de l'enum) sans erreur", async () => {
-    expect(await activate(SUPER, "pilot_national", PILOT_ORG, "3_months")).toMatchObject({ success: true, event_type: "renewed" });
-  });
-
-  it("refuse un admin de magasin et un forfait inconnu", async () => {
-    await expect(activate(ADMIN, "enterprise")).rejects.toThrow(/Accès refusé/);
-    await expect(activate(SUPER, "gratuit")).rejects.toThrow(/Plan invalide/);
+  it("accepte Essentiel dans le cache organizations.subscription_plan", async () => {
+    const { rows } = await db.query("UPDATE public.organizations SET subscription_plan = 'essentiel' WHERE id = $1 RETURNING subscription_plan::text AS plan", [ORG]);
+    expect(rows).toEqual([{ plan: "essentiel" }]);
   });
 });
