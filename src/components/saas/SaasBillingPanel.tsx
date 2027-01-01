@@ -12,7 +12,7 @@ import { SaasInvoiceList } from "@/components/saas/SaasInvoiceList";
 import { useDemo } from "@/contexts/DemoContext";
 import { useToast } from "@/hooks/use-toast";
 import {
-  invoiceBalance, useBillingOverview, useSaasBillingMutations, useSaasInvoices,
+  invoiceBalance, useBillingOverview, useLastBillingRun, useSaasBillingMutations, useSaasInvoices,
   type BillingAction, type InvoiceEntry, type SaasInvoice,
 } from "@/hooks/useSaasBilling";
 import type { Plan } from "@/hooks/useSubscription";
@@ -35,6 +35,7 @@ export function SaasBillingPanel({ organizationId, organizationName, plans }: Pr
   const { blockMutation } = useDemo();
   const overview = useBillingOverview(true);
   const invoices = useSaasInvoices(organizationId);
+  const lastRun = useLastBillingRun(true);
   const { action, entry, today } = useSaasBillingMutations();
   const [pending, setPending] = useState<Pending | null>(null);
   const [planId, setPlanId] = useState("");
@@ -45,6 +46,8 @@ export function SaasBillingPanel({ organizationId, organizationName, plans }: Pr
   // La base n'a pas encore la facturation : le panneau n'apparaît pas.
   if (!overview.data) return null;
   const account = overview.data.find((row) => row.organization_id === organizationId);
+  // Sans passage récent, ni facture du mois suivant ni suspension.
+  const stopped = !lastRun.data || Date.now() - Date.parse(lastRun.data.ran_at) > 26 * 3_600_000;
   const late = overview.data.filter((row) => row.state !== "ok" || row.overpaid_count > 0 || row.anomaly_count > 0);
   const ended = !!account?.service_end && account.service_end < today();
   const money = (value: number) => formatContractPrice(value, "GNF");
@@ -134,6 +137,11 @@ export function SaasBillingPanel({ organizationId, organizationName, plans }: Pr
         <CardDescription>{t("saas.description")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {!lastRun.isLoading && (stopped || !!lastRun.data?.errors.length) && (
+          <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive-soft p-3 text-sm">
+            {stopped ? t("saas.runStopped") : t("saas.runErrors", { count: lastRun.data?.errors.length })}
+          </p>
+        )}
         {late.length > 0 && (
           <ul className="space-y-1 rounded-lg border p-3 text-sm" aria-label={t("saas.toFollow")}>
             {late.map((row) => (
@@ -156,7 +164,7 @@ export function SaasBillingPanel({ organizationId, organizationName, plans }: Pr
           {account?.service_end && <span className="text-sm">{t("saas.serviceEnd", { date: formatCalendarDate(account.service_end) })}</span>}
         </div>
         <div className="flex flex-wrap gap-2">
-          {(!account || ended) && <Button onClick={() => open({ type: "action", action: "enroll" })}>{t("saas.action.enroll")}</Button>}
+          {(!account || ended) && <Button disabled={stopped} onClick={() => open({ type: "action", action: "enroll" })}>{t("saas.action.enroll")}</Button>}
           {account && !account.service_end && !account.suspended_on && (
             <Button variant="outline" onClick={() => open({ type: "action", action: "change" })}>{t("saas.action.change")}</Button>
           )}

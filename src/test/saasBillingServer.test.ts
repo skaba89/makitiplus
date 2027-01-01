@@ -12,7 +12,8 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const read = (file: string) => readFileSync(path.join(process.cwd(), file), "utf8");
-const MIGRATION = read("supabase/migrations/20270101060000_saas_billing_invoices.sql");
+const MIGRATION = read("supabase/migrations/20270101060000_saas_billing_invoices.sql")
+  + read("supabase/migrations/20270101080000_saas_billing_daily_run.sql");
 
 interface Step {
   day: string;
@@ -372,6 +373,37 @@ describe("Facturation des abonnements sur PostgreSQL", () => {
       expect((await one("SELECT public.process_subscription_lifecycle() AS r")).r).toMatchObject({ read_only_to_expired: 1 });
       await db.query("RESET ROLE");
       expect([(await subscription()).status, (await subscription(OTHER)).status]).toEqual(["read_only", "expired"]);
+    });
+  });
+
+  it("garde une trace de chaque passage, lisible par le super_admin seulement", async () => {
+    await sandbox(async () => {
+      await login("", "service_role");
+      for (let i = 0; i < 2; i++) expect(await attempt("SELECT public.run_saas_billing()")).toBeNull();
+      const count = async () => (await one("SELECT count(*)::int AS n FROM public.saas_billing_runs WHERE errors = '[]'")).n;
+      await login(SUPER);
+      expect(await count()).toBe(2);
+      await login(ADMIN);
+      expect(await count()).toBe(0);
+      expect(await attempt("DELETE FROM public.saas_billing_runs")).toBe("42501");
+      for (const role of ["authenticated", "service_role"]) {
+        await login(SUPER, role);
+        expect(await attempt("SELECT public.schedule_saas_billing()"), role).toBe("42501");
+      }
+    });
+  });
+
+  it("planifie une seule tâche, même relancé", async () => {
+    await sandbox(async () => {
+      await db.query(`CREATE SCHEMA cron;
+        CREATE TABLE cron.job (jobid bigserial, jobname text PRIMARY KEY, schedule text, command text);
+        CREATE FUNCTION cron.schedule(text, text, text) RETURNS bigint LANGUAGE sql AS $$
+          INSERT INTO cron.job (jobname, schedule, command) VALUES ($1, $2, $3)
+          ON CONFLICT (jobname) DO UPDATE SET schedule = $2, command = $3 RETURNING jobid $$;`);
+      for (let i = 0; i < 2; i++) expect(await attempt("SELECT public.schedule_saas_billing()")).toBeNull();
+      const { rows } = await db.query("SELECT schedule, command FROM cron.job");
+      expect(rows).toEqual([{ schedule: "20 * * * *", command: "SELECT public.run_saas_billing()" }]);
+      expect(await attempt(rows[0].command)).toBeNull();
     });
   });
 
