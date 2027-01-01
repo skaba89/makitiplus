@@ -147,5 +147,75 @@
     "subscriptionExtendedDescription": "{{orgPrefix}}Plan {{plan}} prolongé de {{duration}}.",
     "subscriptionExtendErrorFallback": "Impossible de prolonger l'abonnement.",
     "manualPlanChangeReason": "Prolongation manuelle"
+  },
+  "saas": {
+    "suspendedTitle": "Abonnement suspendu",
+    "suspendedText": "Une facture est impayée. Vous pouvez consulter et exporter vos données, mais pas vendre ni modifier. L'accès revient dès l'enregistrement du paiement.",
+    "seeInvoices": "Voir mes factures",
+    "myInvoices": "Mes factures d'abonnement",
+    "noInvoice": "Aucune facture.",
+    "title": "Facturation mensuelle",
+    "description": "Factures automatiques en début de mois, pour les seules organisations activées ici.",
+    "toFollow": "Clients à suivre",
+    "enrolled": "Facturation active : {{plan}}",
+    "notEnrolled": "Facturation non activée",
+    "ended": "Service terminé",
+    "nextPlan": "Mois prochain : {{plan}}",
+    "serviceEnd": "Fin de service : {{date}}",
+    "late": "{{days}} jours de retard, {{amount}} impayés",
+    "anomaly": "Anomalie à vérifier",
+    "period": "Du {{start}} au {{end}}",
+    "dueOn": "à payer le {{date}}",
+    "amounts": "Dû : {{due}} · Payé : {{paid}}",
+    "plan": "Forfait",
+    "received": "Montant reçu (GNF)",
+    "rightAmount": "Montant juste de la facture (GNF)",
+    "date": "Date",
+    "reference": "Référence (facultatif)",
+    "back": "Annuler",
+    "confirm": "Confirmer",
+    "saved": "Enregistré",
+    "reactivated": "Enregistré, accès rétabli",
+    "failed": "Opération refusée",
+    "kind": {
+      "subscription": "abonnement",
+      "upgrade": "changement de forfait"
+    },
+    "status": {
+      "paid": "Payée",
+      "unpaid": "Impayée",
+      "overpaid": "Trop-perçu"
+    },
+    "state": {
+      "reminder_1": "1re relance à faire",
+      "reminder_2": "2e relance à faire",
+      "suspended": "Suspendu"
+    },
+    "action": {
+      "enroll": "Activer la facturation",
+      "change": "Changer de forfait",
+      "cancel": "Résilier",
+      "resume": "Annuler la résiliation"
+    },
+    "entry": {
+      "payment": "Paiement reçu",
+      "refund": "Rembourser le trop-perçu",
+      "credit_note": "Corriger la facture",
+      "reversal": "Annuler cette ligne"
+    },
+    "help": {
+      "action": {
+        "enroll": "une première facture est créée aujourd'hui, pour les jours restants du mois.",
+        "change": "une hausse s'applique aujourd'hui avec la différence à payer ; une baisse s'applique le mois prochain.",
+        "cancel": "le service s'arrête à la fin du mois facturé, sans remboursement.",
+        "resume": "l'abonnement continue le mois prochain."
+      },
+      "entry": {
+        "payment": "note un paiement déjà reçu. Aucun argent n'est prélevé.",
+        "refund": "note le remboursement du trop-perçu exact. L'argent est à rendre par vos moyens habituels.",
+        "credit_note": "le nouveau montant doit être plus bas que le montant dû.",
+        "reversal": "à utiliser pour un paiement rejeté ou une erreur de saisie."
+      }
+    }
   }
 }

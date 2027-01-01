@@ -44,6 +44,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { useCurrency } from "@/hooks/useCurrency";
+import { MySaasInvoices } from "@/components/saas/MySaasInvoices";
+import { SaasBillingPanel } from "@/components/saas/SaasBillingPanel";
 import { formatContractPrice, planAmountDue, planDisplayName, upgradePlansFor } from "@/lib/plans";
 
 const STATUS_VARIANTS: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
@@ -518,6 +520,17 @@ export default function Billing() {
             )}
           </CardContent>
         </Card>
+      )}
+
+      {isTenantAdmin && <MySaasInvoices />}
+
+      {isPlatformSuperAdmin && effectiveTargetOrgId && (
+        <SaasBillingPanel
+          key={effectiveTargetOrgId}
+          organizationId={effectiveTargetOrgId}
+          organizationName={allOrgs.find((o) => o.id === effectiveTargetOrgId)?.name ?? ""}
+          plans={assignablePlans ?? []}
+        />
       )}
 
       {/* ─── Super Admin: Manual Plan Change Card ────────────────── */}
