@@ -137,6 +137,9 @@ export function isAmbiguousInsertConflict(m: Pick<QueuedMutation, "operation" | 
 
 const MAX_AUTO_RETRIES = 5;
 
+/** Code SQL des écritures refusées à un client suspendu (20270101070000_saas_billing_suspension.sql). */
+export const SUSPENDED_CODE = "MKSUS";
+
 // ---------------------------------------------------------------------------
 // Mutation Queue (generic table-level operations)
 // ---------------------------------------------------------------------------
@@ -489,7 +492,16 @@ async function flushRPCQueue(
     await updateMutationStatus(mutation.id, "syncing", undefined, true);
 
     try {
-      const { data: rpcData, error: rpcError } = await supabase.rpc(mutation.rpcName as never, mutation.data as never);
+      let { data: rpcData, error: rpcError } = await supabase.rpc(mutation.rpcName as never, mutation.data as never);
+      // Client suspendu : une vente faite avant la suspension reste enregistrable.
+      // Faite après, elle est refusée, reste dans la file et passera une fois la facture réglée.
+      if (critical && rpcError?.code === SUSPENDED_CODE) {
+        ({ data: rpcData, error: rpcError } = await supabase.rpc("record_sale_before_suspension" as never, {
+          p_rpc: mutation.rpcName,
+          p_args: mutation.data,
+          p_queued_at: mutation.createdAt,
+        } as never));
+      }
 
       if (rpcError) {
         await updateMutationStatus(mutation.id, "failed", rpcError.message, true);

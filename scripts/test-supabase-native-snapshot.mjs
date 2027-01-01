@@ -1203,6 +1203,8 @@ try {
   next.push(['20261227100100_mkp017_grille_gnf.sql','754621ce49187eca28b225e4b9a03c0b4a570a53b1c2ff53105596f38bb61f49']);
   // Monthly SaaS billing: accounts, invoices, entries. Enrolls nobody, schedules nothing.
   next.push(['20270101060000_saas_billing_invoices.sql','b654e39ceb671fdfa68daebe53c820340d1beab2866986b6194048450d81bee6']);
+  // Suspended billing customers: read-only guard on every business table.
+  next.push(['20270101070000_saas_billing_suspension.sql','ab9c3b45f802c839bfc5480ab1bf6de808b93a97c06aeafdaad940cd47454ae8']);
   // Match SQL filename order while retaining every reviewed SHA-256 pin.
   next.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');
