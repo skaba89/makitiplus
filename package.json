@@ -131,7 +131,7 @@
   },
   "overrides": {
     "dompurify": "^3.5.0",
-    "ws": "^8.23.0"
+    "ws": "^8.23.4"
   },
   "engines": {
     "node": ">=22"
