@@ -50,6 +50,7 @@ import { MobileBottomNav } from "./MobileBottomNav";
 import { ALL_ROLES, ADMIN_ROLES, MANAGEMENT_ROLES, FINANCIAL_ROLES, POS_ROLES, STORE_ROLES, PRODUCT_MANAGEMENT_ROLES, CASH_CLOSING_ACCESS_ROLES, SALE_RETURN_ROLES } from "@/types";
 import { useInactivityTimeout } from "@/hooks/useInactivityTimeout";
 import { OfflineIndicator, OfflineBanner } from "@/components/ui/offline-indicator";
+import { SuspensionBanner } from "@/components/saas/SuspensionBanner";
 import { PWAInstallPrompt } from "@/components/ui/pwa-install-prompt";
 import { StoreSwitcher } from "@/components/shared/StoreSwitcher";
 import { useDemo } from "@/contexts/DemoContext";
@@ -608,6 +609,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             )}
           </div>
         </div>
+        <SuspensionBanner />
         <div className="p-3 sm:p-4 lg:p-8 pb-28 sm:pb-24 lg:pb-8">{children}</div>
       </main>
 

@@ -31,6 +31,7 @@ import { useOnlineStatus } from "@/contexts/OfflineContext";
 import { enqueueRPCMutation, cacheData, decrementLocalStock, OFFLINE_STORES } from "@/lib/offlineQueue";
 import { activeSellerName, registerSessionKey, type RegisterSession } from "@/lib/registerSeller";
 import { loyaltyRedeemErrorMessage, normalizeLoyaltyRedeem, type LoyaltyRedeem } from "@/lib/loyaltyRedeem";
+import { SUSPENSION_KEY } from "@/hooks/useSaasBilling";
 import { useOrgTaxRate } from "@/hooks/useOrgTaxRate";
 import { computeTax } from "@/lib/taxUtils";
 import { useCurrency } from "@/hooks/useCurrency";
@@ -279,6 +280,12 @@ export function useOfflineSale(options?: {
         const split = isSplitSale ? { splitPayments } : {};
         const redeemed = redeem ? { loyaltyRedeemed: { points: redeem.points, amount: loyaltyAmount } } : {};
         return { sale, changeAmount, creditUpdateFailed: false, offline: false, ...split, ...redeemed };
+      }
+
+      // En ligne, la base refuse elle-même. Hors ligne, dernière réponse connue (SuspensionBanner). Une vente
+      // déjà envoyée (coupure pendant l'envoi) est toujours gardée.
+      if (!queuedAfterNetworkFailure && queryClient.getQueryData([SUSPENSION_KEY, user?.id]) === true) {
+        throw new Error("Abonnement suspendu pour impayé : consultation seule");
       }
 
       // ─── OFFLINE PATH: one queued RPC per sale, never two for credit ───

@@ -147,5 +147,75 @@
     "subscriptionExtendedDescription": "{{orgPrefix}}{{plan}} plan extended by {{duration}}.",
     "subscriptionExtendErrorFallback": "Unable to extend the subscription.",
     "manualPlanChangeReason": "Manual extension"
+  },
+  "saas": {
+    "suspendedTitle": "Subscription suspended",
+    "suspendedText": "An invoice is unpaid. You can view and export your data, but cannot sell or edit. Access returns as soon as the payment is recorded.",
+    "seeInvoices": "View my invoices",
+    "myInvoices": "My subscription invoices",
+    "noInvoice": "No invoices.",
+    "title": "Monthly billing",
+    "description": "Automatic invoices at the start of each month, only for organizations enabled here.",
+    "toFollow": "Customers to follow up",
+    "enrolled": "Billing active: {{plan}}",
+    "notEnrolled": "Billing not enabled",
+    "ended": "Service ended",
+    "nextPlan": "Next month: {{plan}}",
+    "serviceEnd": "Service ends: {{date}}",
+    "late": "{{days}} days late, {{amount}} unpaid",
+    "anomaly": "Anomaly to check",
+    "period": "From {{start}} to {{end}}",
+    "dueOn": "due on {{date}}",
+    "amounts": "Due: {{due}} · Paid: {{paid}}",
+    "plan": "Plan",
+    "received": "Amount received (GNF)",
+    "rightAmount": "Correct invoice amount (GNF)",
+    "date": "Date",
+    "reference": "Reference (optional)",
+    "back": "Cancel",
+    "confirm": "Confirm",
+    "saved": "Saved",
+    "reactivated": "Saved, access restored",
+    "failed": "Operation refused",
+    "kind": {
+      "subscription": "subscription",
+      "upgrade": "plan upgrade"
+    },
+    "status": {
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "overpaid": "Overpaid"
+    },
+    "state": {
+      "reminder_1": "1st reminder due",
+      "reminder_2": "2nd reminder due",
+      "suspended": "Suspended"
+    },
+    "action": {
+      "enroll": "Enable billing",
+      "change": "Change plan",
+      "cancel": "Cancel subscription",
+      "resume": "Undo cancellation"
+    },
+    "entry": {
+      "payment": "Payment received",
+      "refund": "Refund overpayment",
+      "credit_note": "Correct invoice",
+      "reversal": "Reverse this line"
+    },
+    "help": {
+      "action": {
+        "enroll": "a first invoice is created today, for the remaining days of the month.",
+        "change": "an upgrade applies today with the difference due; a downgrade applies next month.",
+        "cancel": "service stops at the end of the billed month, without refund.",
+        "resume": "the subscription continues next month."
+      },
+      "entry": {
+        "payment": "records a payment already received. No money is collected.",
+        "refund": "records the refund of the exact overpayment. You return the money by your usual means.",
+        "credit_note": "the new amount must be lower than the amount due.",
+        "reversal": "use for a rejected payment or an entry mistake."
+      }
+    }
   }
 }
