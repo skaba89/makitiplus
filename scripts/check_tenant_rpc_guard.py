@@ -41,7 +41,7 @@ AUTH_GUARDS = (
 # owner on 2026-12-27 (#97). The exemption holds only while SUPER_ADMIN_GATE
 # matches: the very first statement must reject every non super_admin, with no
 # initializer in DECLARE that could run before it.
-# admin_saas_billing_action (2027-01-01): same shape, pending the owner's review.
+# admin_saas_billing_action (2027-01-01): same shape, decided under the owner's delegation.
 SUPER_ADMIN_RPCS = frozenset({"admin_update_organization_subscription", "admin_saas_billing_action"})
 FUNCTION_NAME = re.compile(r"\bFUNCTION\s+public\.([a-z_]\w*)\s*\(", re.IGNORECASE)
 SUPER_ADMIN_GATE = re.compile(
