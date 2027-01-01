@@ -1201,6 +1201,8 @@ try {
   // MKP-017 (#97): GNF price grid, public offer flag, enum-safe manual activation.
   next.push(['20261227100000_mkp017_essentiel_enum.sql','d825e0565dfa3319092ad70b356d9389d223927ea46364bbd0e37841853a0c17']);
   next.push(['20261227100100_mkp017_grille_gnf.sql','754621ce49187eca28b225e4b9a03c0b4a570a53b1c2ff53105596f38bb61f49']);
+  // Monthly SaaS billing: accounts, invoices, entries. Enrolls nobody, schedules nothing.
+  next.push(['20270101060000_saas_billing_invoices.sql','b654e39ceb671fdfa68daebe53c820340d1beab2866986b6194048450d81bee6']);
   // Match SQL filename order while retaining every reviewed SHA-256 pin.
   next.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   assert.deepEqual(numbered.slice(prefix.length),next.map(([name])=>name),'New migration requires explicit native replay review');
