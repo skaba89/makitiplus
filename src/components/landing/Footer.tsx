@@ -29,7 +29,7 @@ export const Footer = () => {
               <li><Link to="/pricing" className={link}>Tarifs</Link></li>
             </ul>
           </nav>
-          <div id="contact" className="scroll-mt-24">
+          <div>
             <p className="font-semibold mb-3">Contact</p>
             <p><ContactPhones className={`${link} underline underline-offset-4`} /></p>
             <p className="text-muted-foreground mt-1">Conakry, République de Guinée</p>

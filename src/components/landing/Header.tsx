@@ -16,7 +16,7 @@ export const Header = () => {
   ) : (
     <>
       <Button asChild variant="ghost"><Link to="/auth" onClick={close}>Connexion</Link></Button>
-      <Button asChild><a href="#contact" onClick={close}>Démonstration</a></Button>
+      <Button asChild><a href="/#contact" onClick={close}>Démonstration</a></Button>
     </>
   );
 
