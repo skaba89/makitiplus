@@ -1,5 +1,6 @@
 import { Check, Minus } from "lucide-react";
-import { CONTACT_EMAIL, CONTACT_MAILTO } from "./content";
+import { ContactPhones } from "@/components/ContactPhones";
+import { CONTACT_PHONES } from "@/lib/contact";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
@@ -19,7 +20,7 @@ const notYet = [
 const faq = [
   ["Que se passe-t-il pendant une coupure Internet ?", "Vous continuez à vendre. Les ventes restent sur l'appareil et partent au retour du réseau. Ne videz pas les données du navigateur tant que des ventes sont en attente."],
   ["Les paiements Mobile Money sont-ils vérifiés ?", "Pas automatiquement. Le vendeur contrôle la réception sur le téléphone, puis saisit la référence de la transaction."],
-  ["Comment ouvrir un compte ?", "Les comptes sont ouverts avec notre équipe. Écrivez-nous en indiquant votre ville et votre type de commerce."],
+  ["Comment ouvrir un compte ?", "Les comptes sont ouverts avec notre équipe. Appelez-nous en indiquant votre ville et votre type de commerce."],
 ];
 
 export const Clarity = () => (
@@ -73,12 +74,12 @@ export const CTA = () => (
         <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-balance">Votre prochain chapitre commence avec MakitiPlus</h2>
         <p className="mt-4 max-w-xl text-sidebar-foreground/80">Découvrez le produit avec notre équipe et échangez sur les besoins de votre commerce.</p>
         <p className="mt-3">
-          Écrivez à{" "}
-          <a className="underline underline-offset-4 font-semibold" href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
+          Appelez-nous au{" "}
+          <ContactPhones className="underline underline-offset-4 font-semibold" />
         </p>
       </div>
       <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-        <Button asChild size="lg" className="h-auto min-h-14 px-5 sm:px-8 whitespace-normal text-center"><a href={CONTACT_MAILTO}>Demander une démonstration</a></Button>
+        <Button asChild size="lg" className="h-auto min-h-14 px-5 sm:px-8 whitespace-normal text-center"><a href={CONTACT_PHONES[0].href}>Demander une démonstration</a></Button>
         <Button asChild size="lg" variant="secondary"><Link to="/pricing">Comparer les offres</Link></Button>
       </div>
     </div>

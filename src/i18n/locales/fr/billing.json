@@ -43,11 +43,11 @@
     "cardTitle": "Comment upgrader votre plan",
     "description": "Pour passer à un plan supérieur, contactez l'équipe MakitiPlus.",
     "mobileMoneyLabel": "Mobile Money (Orange Money / MTN)",
-    "mobileMoneyDescription": "Envoyez le montant au numéro MakitiPlus et communiquez la référence.",
+    "mobileMoneyDescription": "Appelez-nous pour obtenir le numéro de paiement, puis communiquez la référence.",
     "cashLabel": "Paiement en espèces",
     "cashDescription": "Rendez-vous au bureau MakitiPlus le plus proche avec votre référence organisation.",
     "bankTransferLabel": "Virement bancaire",
-    "bankTransferDescription": "Contactez support@makitiplus.com pour les coordonnées bancaires.",
+    "bankTransferDescription": "Appelez-nous pour obtenir les coordonnées bancaires.",
     "stripeNote": "Vous pouvez aussi payer en ligne via Stripe en utilisant les boutons ci-dessous."
   },
   "superAdmin": {
@@ -92,8 +92,7 @@
   "contactUpgrade": {
     "title": "Améliorer votre plan",
     "description": "Contactez votre administrateur pour changer de plan ou activer des fonctionnalités supplémentaires.",
-    "button": "Nous contacter",
-    "copiedButton": "Copié !"
+    "button": "Appeler"
   },
   "stripeCheckout": {
     "title": "Choisissez votre forfait",

@@ -1,6 +1,7 @@
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Header } from "@/components/landing/Header";
 import { Footer } from "@/components/landing/Footer";
+import { ContactPhones } from "@/components/ContactPhones";
 
 /**
  * Politique de confidentialité — audit produit du 2026-08-10.
@@ -44,7 +45,7 @@ export default function PrivacyPolicy() {
             compléter], immatriculée sous le numéro [RCCM/registre du
             commerce à compléter], dont le siège social est situé
             [adresse à compléter]. Contact :{" "}
-            <a href="mailto:contact@makitiplus.com">contact@makitiplus.com</a>.
+            <ContactPhones />.
           </p>
 
           <h2>2. Données que nous collectons</h2>
@@ -126,8 +127,8 @@ export default function PrivacyPolicy() {
           <p>
             Vous pouvez à tout moment demander l'accès, la rectification, la
             portabilité ou la suppression de vos données personnelles en
-            nous contactant à{" "}
-            <a href="mailto:contact@makitiplus.com">contact@makitiplus.com</a>.
+            nous contactant au{" "}
+            <ContactPhones />.
             Un mécanisme d'export/suppression en libre-service n'est pas
             encore disponible directement dans l'interface : ces demandes
             sont traitées manuellement par notre équipe.
@@ -156,7 +157,7 @@ export default function PrivacyPolicy() {
           <h2>10. Contact</h2>
           <p>
             Pour toute question relative à cette politique ou à vos données :{" "}
-            <a href="mailto:contact@makitiplus.com">contact@makitiplus.com</a>.
+            <ContactPhones />.
           </p>
         </div>
       </main>

@@ -33,7 +33,7 @@ describe("a11y phase 7", () => {
     ["src/pages/PurchaseOrders.tsx", /aria-label="Filtrer par statut"/],
     ["src/pages/Expenses.tsx", /aria-label="Filtrer par catégorie"/],
     ["src/pages/SellerActivity.tsx", /aria-label="Actualiser"/],
-    ["src/pages/Billing.tsx", /aria-label="Copier l'adresse e-mail"/],
+    ["src/components/ContactPhones.tsx", />\{phone\.label\}<\/a>/],
     ["src/pages/Settings.tsx", /aria-labelledby="nfc-label"/],
     ["src/pages/CashClosing.tsx", /<SelectTrigger id="filter-status">/],
   ])("%s : le contrôle a un nom accessible", (file, pattern) => {

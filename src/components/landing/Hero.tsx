@@ -2,7 +2,6 @@ import { ArrowRight, Check, WifiOff, ShoppingCart, Package, BarChart3 } from "lu
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/shared/BrandMark";
-import { CONTACT_MAILTO } from "./content";
 
 const points = [
   "Vente enregistrée sur l'appareil, envoyée au retour du réseau",
@@ -42,7 +41,7 @@ export const Hero = () => (
         </ul>
         <div className="flex flex-col sm:flex-row gap-3 mt-8">
           <Button asChild size="lg" className="h-auto min-h-14 px-5 sm:px-8 whitespace-normal text-center">
-            <a href={CONTACT_MAILTO}>
+            <a href="#contact">
               Demander une démonstration
               <ArrowRight aria-hidden="true" />
             </a>

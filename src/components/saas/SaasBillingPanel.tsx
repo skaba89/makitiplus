@@ -38,6 +38,8 @@ export function SaasBillingPanel({ organizationId, organizationName, plans }: Pr
   const lastRun = useLastBillingRun(true);
   const { action, entry, today } = useSaasBillingMutations();
   const [pending, setPending] = useState<Pending | null>(null);
+  // Séparé de `pending` : le contenu reste affiché pendant la fermeture de la fenêtre.
+  const [isOpen, setIsOpen] = useState(false);
   const [planId, setPlanId] = useState("");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState("");
@@ -61,6 +63,7 @@ export function SaasBillingPanel({ organizationId, organizationName, plans }: Pr
     const balance = next.type === "entry" ? invoiceBalance(next.invoice) : null;
     setAmount(balance && next.type === "entry" && next.kind === "payment" && balance.due > balance.paid ? String(balance.due - balance.paid) : "");
     setPending(next);
+    setIsOpen(true);
   };
   const openEntry = (kind: InvoiceEntry["kind"], invoice: SaasInvoice, reverses?: InvoiceEntry) =>
     open({ type: "entry", id: crypto.randomUUID(), kind, invoice, reverses });
@@ -71,7 +74,7 @@ export function SaasBillingPanel({ organizationId, organizationName, plans }: Pr
   const ready = (!needsPlan || !!planId) && (!needsAmount || /^\d{1,15}$/.test(amount)) && (!needsDate || !!date);
 
   const submit = async () => {
-    if (!pending || !ready || busy || blockMutation(t("saas.title"))) return;
+    if (!isOpen || !pending || !ready || busy || blockMutation(t("saas.title"))) return;
     try {
       let reactivated = false;
       if (pending.type === "action") {
@@ -89,7 +92,7 @@ export function SaasBillingPanel({ organizationId, organizationName, plans }: Pr
         reactivated = result.reactivated;
       }
       toast({ title: t(reactivated ? "saas.reactivated" : "saas.saved"), description: organizationName });
-      setPending(null);
+      setIsOpen(false);
     } catch (error) {
       toast({ title: t("saas.failed"), description: (error as { message?: string }).message, variant: "destructive" });
     }
@@ -178,7 +181,7 @@ export function SaasBillingPanel({ organizationId, organizationName, plans }: Pr
 
         {invoices.data && (account || invoices.data.length > 0) && <SaasInvoiceList invoices={invoices.data} actions={entryActions} />}
 
-        <Dialog open={pending !== null} onOpenChange={(isOpen) => !isOpen && !busy && setPending(null)}>
+        <Dialog open={isOpen} onOpenChange={(next) => !next && !busy && setIsOpen(false)}>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>{t(`saas.${pendingKey}`)}</DialogTitle>
@@ -213,7 +216,7 @@ export function SaasBillingPanel({ organizationId, organizationName, plans }: Pr
               </div>
             )}
             <DialogFooter>
-              <Button variant="outline" onClick={() => setPending(null)} disabled={busy}>{t("saas.back")}</Button>
+              <Button variant="outline" onClick={() => setIsOpen(false)} disabled={busy}>{t("saas.back")}</Button>
               <Button onClick={submit} disabled={!ready || busy}>{t("saas.confirm")}</Button>
             </DialogFooter>
           </DialogContent>

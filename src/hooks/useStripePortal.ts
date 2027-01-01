@@ -7,6 +7,7 @@
  * Falls back gracefully if Stripe is not configured.
  */
 
+import { CONTACT_PHONES_TEXT } from "@/lib/contact";
 import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -43,7 +44,7 @@ export function useStripePortal(): UseStripePortalReturn {
     if (!isStripeConfigured) {
       setError(
         "Les paiements en ligne ne sont pas encore configurés. " +
-        "Contactez contact@makitiplus.com pour gérer votre abonnement."
+        `Appelez le ${CONTACT_PHONES_TEXT} pour gérer votre abonnement.`
       );
       return;
     }

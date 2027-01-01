@@ -7,6 +7,7 @@
  * Falls back gracefully if Stripe is not configured (VITE_STRIPE_PUBLISHABLE_KEY empty).
  */
 
+import { CONTACT_PHONES_TEXT } from "@/lib/contact";
 import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -51,7 +52,7 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
     if (!isStripeConfigured) {
       setError(
         "Les paiements en ligne ne sont pas encore configurés. " +
-        "Contactez contact@makitiplus.com pour finaliser votre abonnement."
+        `Appelez le ${CONTACT_PHONES_TEXT} pour finaliser votre abonnement.`
       );
       return;
     }
@@ -71,7 +72,7 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
         // Edge function error (e.g. STRIPE_SECRET_KEY not set)
         // Stripe 400 are expected when Stripe is not configured server-side
         const message = fnError.message?.includes("Stripe")
-          ? "Les paiements Stripe ne sont pas configurés côté serveur. Contactez contact@makitiplus.com."
+          ? `Les paiements Stripe ne sont pas configurés côté serveur. Appelez le ${CONTACT_PHONES_TEXT}.`
           : (fnError.message || "Erreur lors de la création de la session de paiement.");
         setError(message);
         // Only report to Sentry if it's NOT a Stripe config issue

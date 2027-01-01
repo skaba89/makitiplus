@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { BrandLogo } from "@/components/shared/BrandMark";
-import { CONTACT_EMAIL, CONTACT_MAILTO, navLinks } from "./content";
+import { ContactPhones } from "@/components/ContactPhones";
+import { navLinks } from "./content";
 
 export const Footer = () => {
   const footerLinks = {
@@ -30,7 +31,7 @@ export const Footer = () => {
           </nav>
           <div>
             <p className="font-semibold mb-3">Contact</p>
-            <a href={CONTACT_MAILTO} className={`${link} break-all underline underline-offset-4`}>{CONTACT_EMAIL}</a>
+            <p><ContactPhones className={`${link} underline underline-offset-4`} /></p>
             <p className="text-muted-foreground mt-1">Conakry, République de Guinée</p>
           </div>
           <nav aria-label="Légal">
