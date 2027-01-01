@@ -508,6 +508,12 @@ export default function Billing() {
                   {copied ? <Check className="h-3 w-3" aria-hidden="true" /> : <Copy className="h-3 w-3" aria-hidden="true" />}
                 </button>
               </div>
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <Phone className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                <a href="tel:+224615554009" className="hover:underline">+224 615 55 40 09</a>
+                <span aria-hidden="true">·</span>
+                <a href="tel:+224622952155" className="hover:underline">+224 622 95 21 55</a>
+              </div>
             </div>
             {isStripeConfigured && (
               <p className="text-xs text-muted-foreground pt-2 border-t">
