@@ -37,7 +37,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, CheckCircle, AlertTriangle, CreditCard, Calendar, TrendingUp, Clock, Shield, Mail, Phone, Banknote, Copy, Check, Building2, Store } from "lucide-react";
+import { ContactPhones } from "@/components/ContactPhones";
+import { CONTACT_PHONES } from "@/lib/contact";
+import { Loader2, CheckCircle, AlertTriangle, CreditCard, Calendar, TrendingUp, Clock, Shield, Phone, Banknote, Building2, Store } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { useEffect, useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -83,7 +85,6 @@ export default function Billing() {
   const [changeDialogOpen, setChangeDialogOpen] = useState(false);
   const [paymentRef, setPaymentRef] = useState("");
   const [changeReason, setChangeReason] = useState("");
-  const [copied, setCopied] = useState(false);
 
   // Super admin: sélection d'une organisation cible
   const [targetOrgId, setTargetOrgId] = useState<string>("");
@@ -315,13 +316,6 @@ export default function Billing() {
     }
   }, [blockMutation, subscription, paymentRef, changeReason, user, queryClient, toast, isPlatformSuperAdmin, effectiveTargetOrgId, allOrgs, t]);
 
-  // Copy contact info
-  const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   if (subLoading) {
     return (
       <DashboardLayout>
@@ -501,18 +495,9 @@ export default function Billing() {
               </div>
             </div>
             <div className="flex flex-col gap-2 pt-2 border-t">
-              <div className="flex items-center gap-2 text-sm">
-                <Mail className="h-4 w-4 text-muted-foreground" />
-                <span>contact@makitiplus.com</span>
-                <button type="button" onClick={() => handleCopy("contact@makitiplus.com")} aria-label="Copier l'adresse e-mail" className="text-muted-foreground hover:text-foreground">
-                  {copied ? <Check className="h-3 w-3" aria-hidden="true" /> : <Copy className="h-3 w-3" aria-hidden="true" />}
-                </button>
-              </div>
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <Phone className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                <a href="tel:+224615554009" className="hover:underline">+224 615 55 40 09</a>
-                <span aria-hidden="true">·</span>
-                <a href="tel:+224622952155" className="hover:underline">+224 622 95 21 55</a>
+                <span><ContactPhones className="hover:underline" /></span>
               </div>
             </div>
             {isStripeConfigured && (
@@ -761,9 +746,11 @@ export default function Billing() {
                 {t("contactUpgrade.description")}
               </p>
             </div>
-            <Button variant="outline" onClick={() => handleCopy("contact@makitiplus.com")}>
-              <Mail className="h-4 w-4 mr-2" />
-              {copied ? t("contactUpgrade.copiedButton") : t("contactUpgrade.button")}
+            <Button asChild variant="outline">
+              <a href={CONTACT_PHONES[0].href}>
+                <Phone className="h-4 w-4 mr-2" />
+                {t("contactUpgrade.button")} · {CONTACT_PHONES[0].label}
+              </a>
             </Button>
           </CardContent>
         </Card>

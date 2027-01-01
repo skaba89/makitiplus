@@ -1,6 +1,7 @@
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Header } from "@/components/landing/Header";
 import { Footer } from "@/components/landing/Footer";
+import { ContactPhones } from "@/components/ContactPhones";
 
 /**
  * Conditions générales d'utilisation — audit produit du 2026-08-10.
@@ -131,7 +132,7 @@ export default function TermsOfService() {
 
           <h2>11. Contact</h2>
           <p>
-            <a href="mailto:contact@makitiplus.com">contact@makitiplus.com</a>
+            <ContactPhones />
           </p>
         </div>
       </main>

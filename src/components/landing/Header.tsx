@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/shared/BrandMark";
 import { useAuth } from "@/contexts/AuthContext";
-import { CONTACT_MAILTO, navLinks } from "./content";
+import { navLinks } from "./content";
 
 export const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -16,7 +16,7 @@ export const Header = () => {
   ) : (
     <>
       <Button asChild variant="ghost"><Link to="/auth" onClick={close}>Connexion</Link></Button>
-      <Button asChild><a href={CONTACT_MAILTO} onClick={close}>Démonstration</a></Button>
+      <Button asChild><a href="#contact" onClick={close}>Démonstration</a></Button>
     </>
   );
 

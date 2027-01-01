@@ -10,6 +10,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePlans, useSubscription } from "@/hooks/useSubscription";
 import { Header } from "@/components/landing/Header";
 import { Footer } from "@/components/landing/Footer";
+import { ContactPhones } from "@/components/ContactPhones";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useNavigate } from "react-router-dom";
@@ -113,9 +114,8 @@ export default function Pricing() {
           <p className="text-sm text-muted-foreground mb-4">{t("currencyNote")}</p>
           <p className="text-sm text-muted-foreground">
             {t("customPlan")}{" "}
-            <a href="mailto:contact@makitiplus.com" className="text-primary underline">
-              {t("contactUs")}
-            </a>
+            {t("contactUs")}{" "}
+            <ContactPhones className="text-primary underline" />
           </p>
         </div>
       </div>
