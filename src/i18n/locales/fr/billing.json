@@ -163,6 +163,8 @@
     "nextPlan": "Mois prochain : {{plan}}",
     "serviceEnd": "Fin de service : {{date}}",
     "late": "{{days}} jours de retard, {{amount}} impayés",
+    "runStopped": "Le traitement quotidien ne tourne pas : aucune facture ni suspension automatique. Activation impossible pour l'instant.",
+    "runErrors": "Clients non traités au dernier passage : {{count}}.",
     "anomaly": "Anomalie à vérifier",
     "period": "Du {{start}} au {{end}}",
     "dueOn": "à payer le {{date}}",

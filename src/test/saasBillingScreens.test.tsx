@@ -13,6 +13,7 @@ import type { Plan } from "@/hooks/useSubscription";
 const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
   invoices: { data: [] as unknown, error: null as unknown },
+  runs: { data: [] as unknown, error: null as unknown },
   auth: { user: { id: "u1" }, userRole: "admin", profile: { organization_id: "org-1" } },
   toast: vi.fn(),
   demo: false,
@@ -20,7 +21,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     rpc: mocks.rpc,
-    from: () => ({ select: () => ({ eq: () => ({ order: async () => mocks.invoices }) }) }),
+    from: () => ({ select: () => ({
+      eq: () => ({ order: async () => mocks.invoices }),
+      order: () => ({ limit: async () => mocks.runs }),
+    }) }),
   },
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => mocks.auth }));
@@ -55,6 +59,7 @@ beforeEach(() => {
   mocks.toast.mockReset();
   mocks.demo = false;
   mocks.invoices = { data: [], error: null };
+  mocks.runs = { data: [{ ran_at: new Date().toISOString(), errors: [] }], error: null };
   mocks.auth.userRole = "admin";
 });
 
@@ -103,9 +108,29 @@ describe("Super administrateur", () => {
   it("demande confirmation et un forfait avant d'activer", async () => {
     answers({ admin_saas_billing_overview: [], admin_saas_billing_action: {} });
     panel();
-    fireEvent.click(await screen.findByRole("button", { name: "Activer la facturation" }));
+    const enroll = await screen.findByRole("button", { name: "Activer la facturation" });
+    await waitFor(() => expect(enroll).toBeEnabled());
+    fireEvent.click(enroll);
     expect(screen.getByRole("button", { name: "Confirmer" })).toBeDisabled();
     expect(calls("admin_saas_billing_action")).toEqual([]);
+  });
+
+  it.each([
+    ["jamais lancé", []],
+    ["arrêté depuis deux jours", [{ ran_at: new Date(Date.now() - 48 * 3_600_000).toISOString(), errors: [] }]],
+  ])("empêche d'activer un client si le traitement quotidien est %s", async (_, runs) => {
+    mocks.runs = { data: runs, error: null };
+    answers({ admin_saas_billing_overview: [] });
+    panel();
+    expect(await screen.findByRole("alert")).toHaveTextContent("traitement quotidien");
+    expect(screen.getByRole("button", { name: "Activer la facturation" })).toBeDisabled();
+  });
+
+  it("signale les clients non traités", async () => {
+    mocks.runs = { data: [{ ran_at: new Date().toISOString(), errors: [{ organization_id: "x", code: "22023" }] }], error: null };
+    answers({ admin_saas_billing_overview: [] });
+    panel();
+    expect(await screen.findByRole("alert")).toHaveTextContent("1");
   });
 
   it("propose le reste à payer et garde la même clé si l'envoi est répété", async () => {

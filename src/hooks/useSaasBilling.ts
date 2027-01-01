@@ -83,6 +83,29 @@ export function useBillingOverview(enabled: boolean) {
   });
 }
 
+export interface BillingRun {
+  ran_at: string;
+  errors: { organization_id: string; code: string }[];
+}
+
+/** Dernier passage du traitement quotidien ; null s'il n'a jamais tourné. */
+export function useLastBillingRun(enabled: boolean) {
+  return useQuery({
+    queryKey: [KEY, "last-run"],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("saas_billing_runs" as never)
+        .select("ran_at, errors")
+        .order("id", { ascending: false })
+        .limit(1);
+      if (error) throw error;
+      return ((data as unknown as BillingRun[])[0] ?? null);
+    },
+    retry: false,
+  });
+}
+
 export function useSaasInvoices(organizationId: string | null | undefined) {
   return useQuery({
     queryKey: [KEY, "invoices", organizationId],

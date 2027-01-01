@@ -163,6 +163,8 @@
     "nextPlan": "Next month: {{plan}}",
     "serviceEnd": "Service ends: {{date}}",
     "late": "{{days}} days late, {{amount}} unpaid",
+    "runStopped": "The daily run is not working: no automatic invoice or suspension. Enabling is unavailable for now.",
+    "runErrors": "Customers not processed in the last run: {{count}}.",
     "anomaly": "Anomaly to check",
     "period": "From {{start}} to {{end}}",
     "dueOn": "due on {{date}}",
