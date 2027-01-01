@@ -62,6 +62,7 @@ test("le super_admin active un client puis note son paiement", async ({ page }, 
   await page.screenshot({ path: info.outputPath("g20-billing-paiement.png") });
   await page.getByRole("button", { name: "Confirmer" }).click();
   await expect(page.getByText("Payée", { exact: true })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("g20-billing-facture.png") });
 
   expect(calls).toMatchObject([
